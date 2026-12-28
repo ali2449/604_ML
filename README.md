@@ -37,11 +37,39 @@ pip install -r requirements.txt
 
 Module 12 needs PyTorch; install it from pytorch.org for your machine (Colab already has it). The optional autoencoder example in Module 10 uses TensorFlow. The word2vec example in Module 14 uses gensim (`pip install gensim`).
 
+## Notebooks
+
+Each module has a companion notebook in `notebooks/`: detailed explanations, small numeric examples worked by hand and then checked in code, a realistic example on a dataset, and exercises with solutions. Every notebook loads its data from this repository's raw GitHub URL, so it runs top to bottom in a fresh Google Colab (Runtime > Run all). The module pages link to them with an Open in Colab button (added by `js/course-nav.js`).
+
+| # | Notebook |
+|---|----------|
+| 1 | `notebooks/Module01_Foundations_AI_ML_Python.ipynb` |
+| 2 | `notebooks/Module02_Statistics_Sampling.ipynb` |
+| 3 | `notebooks/Module03_Linear_Algebra_Regression.ipynb` |
+| 4 | `notebooks/Module04_Data_Cleaning_Preprocessing.ipynb` |
+| 5 | `notebooks/Module05_Regression.ipynb` |
+| 6 | `notebooks/Module06_Classification.ipynb` |
+| 7 | `notebooks/Module07_Clustering.ipynb` |
+| 8 | `notebooks/Module08_Feature_Selection.ipynb` |
+| 9 | `notebooks/Module09_Feature_Engineering.ipynb` |
+| 10 | `notebooks/Module10_Dimensionality_Reduction.ipynb` |
+| 11 | `notebooks/Module11_Simple_Neural_Network.ipynb` |
+| 12 | `notebooks/Module12_PyTorch.ipynb` |
+| 13 | `notebooks/Module13_NLP_Text_Preprocessing.ipynb` |
+| 14 | `notebooks/Module14_NLP_Classification_Topics_Embeddings.ipynb` |
+| — | `notebooks/Final_Project_RF_XGBoost_Starter.ipynb` (starter scaffold, not a solution) |
+
 ## Datasets
 
 - `housing_sample_dataset.csv`: practice data for regression (Modules 2 and 5).
 - `movie_reviews.csv`: Modules 13 and 14. Movie Review Polarity dataset v2.0 (Bo Pang and Lillian Lee, Cornell), as distributed with NLTK; 2,000 reviews, columns `review_id`, `review`, `sentiment` (1,000 positive, 1,000 negative). Also available as `nltk.corpus.movie_reviews`.
 - `breast_cancer_wisconsin.csv`: final project data. Breast Cancer Wisconsin (Diagnostic), UCI Machine Learning Repository; 569 patients, 30 features, target `diagnosis` (Malignant/Benign). Also available as `sklearn.datasets.load_breast_cancer()`.
+- `data/m02_ab_test_ecommerce.csv`: synthetic A/B test data for Module 2 (10,000 users).
+- `data/m04_messy_customers.csv`: synthetic customer data with deliberate problems (missing values, duplicates, inconsistent text, bad dates, outliers) for Module 4.
+- `data/m07_customers.csv`: synthetic customer segmentation data for Module 7 (420 customers).
+- `data/m09_trips.csv`: synthetic Raleigh, NC ride trips with timestamps and coordinates for Module 9 (1,500 trips).
+
+The files in `data/` are synthetic and generated with a fixed seed; each notebook's appendix shows the code that made them.
 
 ## Navigation
 
