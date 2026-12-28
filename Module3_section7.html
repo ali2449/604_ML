@@ -1219,7 +1219,8 @@ def demonstrate_power_analysis():
     
     # Minimum detectable effect (MDE) calculation
     print(f"\nMinimum Detectable Effect with 1000 per group:")
-    mde = power_analyzer.solve_effect_size(
+    mde = power_analyzer.solve_power(
+        effect_size=None,
         nobs1=1000,
         alpha=0.05,
         power=0.8,
@@ -1639,7 +1640,7 @@ def create_visualizations():
     
     positions = [1, 2]
     axes[2, 0].boxplot([control_data, treatment_data], positions=positions, 
-                        labels=['Control', 'Treatment'], widths=0.6)
+                        tick_labels=['Control', 'Treatment'], widths=0.6)
     
     # Add mean markers
     axes[2, 0].scatter([1], [np.mean(control_data)], color='red', zorder=3, s=100, marker='D', label='Mean')

@@ -1733,7 +1733,7 @@ df[<span class="hljs-string">'device_encoded'</span>] = label_encoder.fit_transf
 <span class="hljs-built_in">print</span>(<span class="hljs-string">"Creating derived features..."</span>)
 df[<span class="hljs-string">'spending_per_visit'</span>] = df[<span class="hljs-string">'total_spent'</span>] / df[<span class="hljs-string">'visits_last_month'</span>].replace(<span class="hljs-number">0</span>, <span class="hljs-number">1</span>)
 df[<span class="hljs-string">'conversion_flag'</span>] = df[<span class="hljs-string">'converted'</span>].apply(<span class="hljs-keyword">lambda</span> x: <span class="hljs-string">'Yes'</span> <span class="hljs-keyword">if</span> x == <span class="hljs-number">1</span> <span class="hljs-keyword">else</span> <span class="hljs-string">'No'</span>)
-df[<span class="hljs-string">'customer_segment'</span>] = pd.qcut(df[<span class="hljs-string">'total_spent'</span>], 
+df[<span class="hljs-string">'customer_segment'</span>] = pd.qcut(df[<span class="hljs-string">'total_spent'</span>].rank(method=<span class="hljs-string">'first'</span>), 
                                    q=[<span class="hljs-number">0</span>, <span class="hljs-number">0.7</span>, <span class="hljs-number">0.9</span>, <span class="hljs-number">1</span>], 
                                    labels=[<span class="hljs-string">'Low'</span>, <span class="hljs-string">'Medium'</span>, <span class="hljs-string">'High'</span>])
 

@@ -2117,7 +2117,7 @@ fig, axes = plt.subplots(1, 2, figsize=(14, 5))
 
 # Box plot
 axes[0].boxplot([model_a_accuracy, model_b_accuracy], 
-                labels=['Model A (Control)', 'Model B (Treatment)'])
+                tick_labels=['Model A (Control)', 'Model B (Treatment)'])
 axes[0].set_title('A/B Test: Model Accuracy Comparison', fontweight='bold')
 axes[0].set_ylabel('Accuracy')
 axes[0].grid(True, alpha=0.3)

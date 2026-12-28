@@ -977,7 +977,7 @@ plt.colorbar(im, ax=axes[1, 1])
 
 # 6) Multiple box plots by bedrooms
 bedroom_groups = data.groupby('bedrooms')['price'].apply(list)
-axes[1, 2].boxplot(bedroom_groups.values, labels=bedroom_groups.index)
+axes[1, 2].boxplot(bedroom_groups.values, tick_labels=bedroom_groups.index)
 axes[1, 2].set_title('Price Distribution by Bedrooms')
 axes[1, 2].set_xlabel('Number of Bedrooms')
 axes[1, 2].set_ylabel('Price ($)')

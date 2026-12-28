@@ -1748,7 +1748,7 @@ X_test_scaled = scaler.<span class="function">transform</span>(X_test)
 
 <span class="comment"># Create and train model</span>
 model = LogisticRegression(
-    penalty='l2',           <span class="comment"># Regularization: 'l1', 'l2', 'elasticnet', or None</span>
+    l1_ratio=0.0,            <span class="comment"># Regularization mix: 0 = L2 (ridge), 1 = L1 (lasso), between = elastic net</span>
     C=1.0,                   <span class="comment"># Inverse of regularization strength (smaller = stronger)</span>
     solver='lbfgs',          <span class="comment"># Algorithm for optimization</span>
     max_iter=100,            <span class="comment"># Maximum iterations for convergence</span>
@@ -5494,7 +5494,6 @@ xgb_model = xgb.XGBClassifier(
     reg_lambda=1.0,  <span class="comment"># L2 regularization</span>
     reg_alpha=0.0,   <span class="comment"># L1 regularization</span>
     random_state=42,
-    use_label_encoder=False,
     eval_metric='logloss'
 )
 
@@ -5592,7 +5591,6 @@ xgb_early = xgb.XGBClassifier(
     max_depth=3,
     early_stopping_rounds=50,
     random_state=42,
-    use_label_encoder=False,
     eval_metric='logloss'
 )
 
