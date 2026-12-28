@@ -13,6 +13,8 @@
     { file: "Module9.html", label: "Module 10", title: "Dimensionality Reduction" },
     { file: "Module10.html", label: "Module 11", title: "Simple Neural Network" },
     { file: "PyTorch.html", label: "Module 12", title: "PyTorch: Regression to Neural Networks" },
+    { file: "NLP1.html", label: "Module 13", title: "Classic NLP I: Text Preprocessing & Representation" },
+    { file: "NLP2.html", label: "Module 14", title: "Classic NLP II: Classification, Topics & Embeddings" },
     { file: "Project01.html", label: "Final Project", title: "Random Forest & XGBoost" }
   ];
   var SECTIONS = [

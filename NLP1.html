@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Module 13: Classic NLP I: Text Preprocessing & Representation | IAF 604</title>
+  <meta name="description" content="IAF 604 Module 13: tokenization, normalization, stopwords, stemming, lemmatization, n-grams, bag of words and TF-IDF." />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/clipboard@2.0.11/dist/clipboard.min.js"></script>
+  <style>
+    :root {
+      --bg0: #070A12; --bg1: #0B1020; --panel: #0F172A; --panel2: #0B1226;
+      --text: #EAF0FF; --muted: rgba(234,240,255,0.75); --border: rgba(148,163,184,0.14);
+      --primary: #60A5FA; --secondary: #A78BFA; --success: #34D399; --danger: #FB7185;
+      --warning: #FBBF24; --radius: 16px; --mono: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', monospace;
+    }
+    [data-theme="day"] {
+      --bg0: #F8FAFC; --bg1: #F1F5F9; --panel: #FFFFFF; --panel2: #F8FAFC;
+      --text: #0F172A; --muted: rgba(15,23,42,0.75); --border: rgba(148,163,184,0.25);
+      --primary: #2563EB; --secondary: #7C3AED;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg0); color: var(--text); line-height: 1.7;
+      transition: background 0.3s, color 0.3s;
+    }
+    .container { max-width: 1500px; margin: 0 auto; padding: 22px; }
+    .theme-toggle-container { position: fixed; top: 20px; right: 20px; z-index: 1000; }
+    .theme-toggle {
+      display: inline-flex; align-items: center; gap: 10px; padding: 12px 18px;
+      border-radius: 50px; background: var(--panel); border: 1px solid var(--border);
+      cursor: pointer; backdrop-filter: blur(10px);
+    }
+    header {
+      background: linear-gradient(135deg, color-mix(in srgb, var(--panel) 94%, var(--primary) 6%), color-mix(in srgb, var(--panel2) 92%, var(--secondary) 8%));
+      padding: 28px; border-radius: 22px; margin-bottom: 24px; border: 1px solid var(--border);
+    }
+    .badge { display: inline-flex; gap: 10px; padding: 8px 16px; background: color-mix(in srgb, var(--panel2) 84%, transparent); border-radius: 50px; margin-top: 12px; }
+    .module-nav { display: flex; gap: 10px; margin: 20px 0; flex-wrap: wrap; }
+    .nav-btn {
+      padding: 12px 20px; border-radius: 50px; background: var(--panel);
+      border: 1px solid var(--border); color: var(--text); font-weight: 600; cursor: pointer;
+      transition: all 0.2s;
+    }
+    .nav-btn.active { background: linear-gradient(135deg, var(--primary), var(--secondary)); color: white; border: none; }
+    .module-content { display: none; animation: fadeIn 0.4s ease; }
+    .module-content.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    .panel { background: var(--panel); border-radius: var(--radius); border: 1px solid var(--border); margin-bottom: 24px; overflow: hidden; }
+    .section { padding: 24px; }
+    .section h3 { font-size: 1.5rem; margin-bottom: 20px; display: flex; gap: 12px; border-bottom: 1px solid var(--border); padding-bottom: 12px; }
+    .section h4 { font-size: 1.2rem; margin: 20px 0 12px 0; color: var(--primary); }
+    .info-box, .pro-tip, .common-pitfall, .explanation-box, .performance-box {
+      padding: 20px; margin: 20px 0; border-radius: 0 var(--radius) var(--radius) 0; position: relative;
+    }
+    .info-box { border-left: 4px solid var(--primary); background: rgba(96,165,250,0.05); }
+    .info-box::before { content: '📖 Key Concept'; position: absolute; top: -10px; left: 20px; background: var(--panel); padding: 0 10px; font-size: 12px; }
+    .pro-tip { border-left: 4px solid var(--success); background: rgba(52,211,153,0.05); }
+    .pro-tip::before { content: '💡 Pro Tip'; position: absolute; top: -10px; left: 20px; background: var(--panel); padding: 0 10px; }
+    .common-pitfall { border-left: 4px solid var(--danger); background: rgba(251,113,133,0.05); }
+    .common-pitfall::before { content: '⚠️ Watch Out!'; position: absolute; top: -10px; left: 20px; background: var(--panel); padding: 0 10px; }
+    .performance-box { border-left: 4px solid var(--warning); background: rgba(251,191,36,0.05); }
+    .performance-box::before { content: '📊 Performance Impact'; position: absolute; top: -10px; left: 20px; background: var(--panel); padding: 0 10px; }
+    .concept-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; margin: 20px 0; }
+    .concept-card { background: var(--panel2); padding: 20px; border-radius: var(--radius); border: 1px solid var(--border); }
+    .detailed-table { width: 100%; border-collapse: separate; border-spacing: 0; border-radius: 12px; border: 1px solid var(--border); background: var(--panel2); margin: 16px 0; }
+    .detailed-table th, .detailed-table td { padding: 12px 16px; border-bottom: 1px solid var(--border); text-align: left; }
+    .detailed-table tr:last-child td { border-bottom: none; }
+    .dataframe-table { width: 100%; border-collapse: collapse; font-size: 13px; font-family: var(--mono); background: var(--panel2); border-radius: 12px; overflow: hidden; }
+    .dataframe-table th, .dataframe-table td { padding: 8px 12px; border: 1px solid var(--border); text-align: center; }
+    .dataframe-table th { background: var(--primary); color: white; font-weight: 600; }
+    .code-container { position: relative; margin: 20px 0; }
+    .code-block {
+      background: #1E1E2E; padding: 20px; border-radius: var(--radius); font-family: var(--mono);
+      font-size: 13px; overflow-x: auto; border: 1px solid var(--border);
+      color: #e0e0e0; line-height: 1.5;
+    }
+    [data-theme="day"] .code-block { background: #282C34; color: #ABB2BF; }
+    .copy-btn {
+      position: absolute; top: 10px; right: 10px; background: var(--primary);
+      color: white; border: none; padding: 6px 12px; border-radius: 6px;
+      cursor: pointer; font-size: 12px; z-index: 10;
+    }
+    .keyword { color: #C678DD; } .string { color: #98C379; } .comment { color: #5C6370; font-style: italic; }
+    .function { color: #61AFEF; } .number { color: #D19A66; }
+    .btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 20px; border-radius: 12px; font-weight: 600; cursor: pointer; background: var(--panel); border: 1px solid var(--border); }
+    .btn-primary { background: linear-gradient(135deg, var(--primary), var(--secondary)); color: white; border: none; }
+    .metric-card { background: linear-gradient(135deg, var(--panel2), var(--panel)); padding: 20px; border-radius: var(--radius); text-align: center; border: 1px solid var(--border); }
+    .metric-value { font-size: 32px; font-weight: bold; color: var(--primary); }
+    .math-equation { text-align: center; margin: 15px 0; font-size: 1.1rem; }
+    .badge-success { background: var(--success); color: #000; padding: 4px 8px; border-radius: 20px; font-size: 12px; }
+    footer { text-align: center; margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--border); color: var(--muted); }
+  
+    .output-label { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: -8px 0 6px 4px; }
+    .output-block { background: var(--panel2); border: 1px dashed var(--border); border-radius: 12px; padding: 14px 16px; font-family: var(--mono); font-size: 12.5px; line-height: 1.45; overflow-x: auto; white-space: pre; margin-bottom: 20px; }
+    .section p { margin: 10px 0; }
+    .section ul, .section ol { margin: 10px 0 10px 24px; }
+    .pipeline { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 18px 0; }
+    .pipeline .step { background: var(--panel2); border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px; font-weight: 600; }
+    .pipeline .arrow { color: var(--muted); }
+    .playground textarea, .playground input[type=text] { width: 100%; background: var(--panel2); color: var(--text); border: 1px solid var(--border); border-radius: 12px; padding: 12px; font: 14px/1.5 var(--mono); }
+    .playground label { margin-right: 16px; white-space: nowrap; }
+    .playground select { background: var(--panel2); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 4px 8px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+    .chip { font-family: var(--mono); font-size: 13px; padding: 3px 10px; border-radius: 20px; background: color-mix(in srgb, var(--primary) 18%, transparent); border: 1px solid color-mix(in srgb, var(--primary) 40%, transparent); }
+    .chip.pos { background: rgba(52,211,153,.18); border-color: rgba(52,211,153,.5); }
+    .chip.neg { background: rgba(251,113,133,.18); border-color: rgba(251,113,133,.5); }
+    .chip.neutral { opacity: .55; }
+    .stat-row { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 8px; color: var(--muted); font-size: 14px; }
+    .meter { height: 14px; border-radius: 10px; background: linear-gradient(90deg, var(--danger), var(--warning), var(--success)); position: relative; margin: 14px 0 6px; }
+    .meter .needle { position: absolute; top: -5px; width: 4px; height: 24px; background: var(--text); border-radius: 2px; transform: translateX(-2px); transition: left .3s; }
+    .exercise { border: 1px solid var(--secondary); border-radius: var(--radius); padding: 20px; background: color-mix(in srgb, var(--secondary) 6%, transparent); }
+    details.solution { margin-top: 16px; }
+    details.solution summary { cursor: pointer; font-weight: 600; color: var(--primary); }
+    .quiz-q { background: var(--panel2); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 18px; margin: 14px 0; }
+    .quiz-q label { display: block; margin: 6px 0; cursor: pointer; }
+    .quiz-feedback { margin-top: 8px; border-radius: 8px; }
+    .nav-btn:focus-visible, .btn:focus-visible, .copy-btn:focus-visible, .theme-toggle:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+    img.figure { max-width: 100%; border-radius: 12px; border: 1px solid var(--border); background: #fff; display: block; margin: 8px auto 20px; }
+  </style>
+  <script src="js/course-nav.js" defer></script>
+</head>
+<body data-theme="night">
+<div class="theme-toggle-container"><button class="theme-toggle" id="themeToggle" aria-label="Switch between night and day mode"><span class="label">Night Mode</span></button></div>
+<div class="container">
+  <header>
+    <h1>📝 Module 13: Classic NLP I: Text Preprocessing &amp; Representation</h1>
+    <h2>From raw text to numbers a model can learn from</h2>
+    <div class="badge"><i class="fas fa-language"></i> Tokenization | Normalization | Stopwords | Stemming &amp; Lemmatization | N-grams | Bag of Words | TF-IDF</div>
+    <p><strong>🎯 Learning objectives:</strong> explain why text needs special preprocessing, build a cleaning pipeline in Python, turn documents into bag-of-words and TF-IDF matrices, measure document similarity, and see how each choice changes the vocabulary of a real dataset.</p>
+  </header>
+
+  <div class="module-nav" role="tablist">
+    <button class="nav-btn active" data-module="intro" role="tab" aria-selected="true">1. Text as Data</button>
+    <button class="nav-btn" data-module="tokens" role="tab" aria-selected="false">2. Tokens &amp; Normalization</button>
+    <button class="nav-btn" data-module="stems" role="tab" aria-selected="false">3. Stopwords, Stems &amp; Lemmas</button>
+    <button class="nav-btn" data-module="bow" role="tab" aria-selected="false">4. Bag of Words &amp; N-grams</button>
+    <button class="nav-btn" data-module="tfidf" role="tab" aria-selected="false">5. TF-IDF &amp; Similarity</button>
+    <button class="nav-btn" data-module="hands" role="tab" aria-selected="false">6. Hands-On: Movie Reviews</button>
+    <button class="nav-btn" data-module="quiz" role="tab" aria-selected="false">7. Exercise &amp; Quiz</button>
+  </div>
+
+<!-- ================= 1. TEXT AS DATA ================= -->
+<div id="intro" class="module-content active">
+  <div class="panel section">
+    <h3><i class="fas fa-file-lines"></i> 1.1 Why text is different</h3>
+    <p>Every model in this course so far took a table of numbers: rows are examples, columns are features. Text has no columns. A review, an email or a clinical note is a sequence of characters of any length, with spelling variants, punctuation, abbreviations and meaning that depends on word order.</p>
+    <p><strong>Natural Language Processing (NLP)</strong> is the set of methods that turn text into something a model can use. This module and the next cover <em>classic</em> NLP: the counting-based methods that came before transformers. They are still the right first tool for many jobs, because they are fast, cheap, easy to explain and surprisingly strong on small datasets.</p>
+    <div class="info-box">Classic NLP represents a document by <strong>which words it contains and how often</strong>, not by what the words mean in context. That simple idea, plus a linear model, is a hard baseline to beat on tasks like spam filtering, sentiment and topic labelling.</div>
+    <h4>The classic NLP pipeline</h4>
+    <div class="pipeline">
+      <span class="step">Raw text</span><span class="arrow">→</span>
+      <span class="step">Tokenize</span><span class="arrow">→</span>
+      <span class="step">Normalize</span><span class="arrow">→</span>
+      <span class="step">Remove stopwords</span><span class="arrow">→</span>
+      <span class="step">Stem / lemmatize</span><span class="arrow">→</span>
+      <span class="step">Vectorize (BoW, TF-IDF)</span><span class="arrow">→</span>
+      <span class="step">Model (Module 14)</span>
+    </div>
+    <p>Every step is a <strong>choice</strong>, not a rule. Removing "not" can flip the meaning of a review; stemming can merge "university" and "universe". You will see these trade-offs on real data in Section 6.</p>
+  </div>
+
+  <div class="panel section">
+    <h3><i class="fas fa-briefcase-medical"></i> 1.2 Where classic NLP is used</h3>
+    <div class="concept-grid">
+      <div class="concept-card"><h5>📧 Filtering &amp; routing</h5><p>Spam detection, routing support tickets, flagging urgent messages.</p></div>
+      <div class="concept-card"><h5>⭐ Sentiment &amp; feedback</h5><p>Product and movie reviews, survey comments, social media monitoring.</p></div>
+      <div class="concept-card"><h5>🏥 Clinical text</h5><p>Finding symptoms or diagnoses in notes, matching terms to vocabularies like SNOMED CT, cohort search.</p></div>
+      <div class="concept-card"><h5>🔎 Search &amp; topics</h5><p>Document search with TF-IDF, grouping documents into topics, finding near-duplicates.</p></div>
+    </div>
+  </div>
+
+  <div class="panel section">
+    <h3><i class="fas fa-database"></i> 1.3 The dataset for Modules 13 and 14</h3>
+    <p>We use the <strong>Movie Review Polarity dataset (v2.0)</strong> by Bo Pang and Lillian Lee (Cornell): 2,000 full-length movie reviews, 1,000 positive and 1,000 negative. It is a standard sentiment benchmark and ships with NLTK.</p>
+    <p>📁 <strong>Download:</strong> <a href="movie_reviews.csv" download>movie_reviews.csv</a> (2,000 rows; columns <code>review_id</code>, <code>review</code>, <code>sentiment</code>). The code in both modules loads it from your folder if you downloaded it, or straight from the course site otherwise, so it also runs in Google Colab as is.</p>
+    <div class="common-pitfall">The reviews were already <strong>lowercased and tokenized</strong> by the authors (for example <code>isn't</code> appears as <code>isn't</code> but punctuation is split off with spaces). Real-world text is messier, so Sections 2 and 3 practice on raw sentences first.</div>
+    <p><strong>Setup:</strong> everything runs with the course <a href="requirements.txt">requirements.txt</a> plus <code>nltk</code> (already in Colab). The first time, NLTK downloads small data files with <code>nltk.download(...)</code>; the code does this for you.</p>
+  </div>
+</div>
+
+<!-- ================= 2. TOKENS ================= -->
+<div id="tokens" class="module-content">
+  <div class="panel section">
+    <h3><i class="fas fa-scissors"></i> 2.1 Tokenization: splitting text into units</h3>
+    <p>A <strong>token</strong> is the unit we count: usually a word, sometimes a number, punctuation mark or sub-word. Tokenization sounds trivial until you meet "Dr.", "isn't", "$1,299", dates and links. Compare three tokenizers on the same sentence:</p>
+<h4>Three ways to tokenize the same sentence</h4>
+<div class="code-container">
+  <button class="copy-btn" data-clipboard-target="#code1">Copy</button>
+  <pre class="code-block" id="code1"><code><span class="keyword">import</span> re
+<span class="keyword">import</span> nltk
+<span class="keyword">from</span> nltk.tokenize <span class="keyword">import</span> word_tokenize
+nltk.download(<span class="string">&quot;punkt_tab&quot;</span>, quiet=<span class="keyword">True</span>)   <span class="comment"># tokenizer models (one-time download)</span>
+
+text = <span class="string">&quot;Dr. Smith&#x27;s new phone isn&#x27;t cheap: $1,299! Pre-orders open 03/15. Visit https://example.com :)&quot;</span>
+
+<span class="comment"># 1) Naive: split on whitespace</span>
+<span class="function">print</span>(<span class="string">&quot;split():      &quot;</span>, text.split())
+
+<span class="comment"># 2) Regular expression: keep runs of letters, digits and apostrophes</span>
+<span class="function">print</span>(<span class="string">&quot;regex:        &quot;</span>, re.findall(<span class="string">r&quot;[A-Za-z0-9&#x27;]+&quot;</span>, text))
+
+<span class="comment"># 3) NLTK&#x27;s word tokenizer (Penn Treebank rules)</span>
+<span class="function">print</span>(<span class="string">&quot;word_tokenize:&quot;</span>, word_tokenize(text))</code></pre>
+</div>
+<div class="output-label">Output</div>
+<pre class="output-block">split():       [&#x27;Dr.&#x27;, &quot;Smith&#x27;s&quot;, &#x27;new&#x27;, &#x27;phone&#x27;, &quot;isn&#x27;t&quot;, &#x27;cheap:&#x27;, &#x27;$1,299!&#x27;, &#x27;Pre-orders&#x27;, &#x27;open&#x27;, &#x27;03/15.&#x27;, &#x27;Visit&#x27;, &#x27;https://example.com&#x27;, &#x27;:)&#x27;]
+regex:         [&#x27;Dr&#x27;, &quot;Smith&#x27;s&quot;, &#x27;new&#x27;, &#x27;phone&#x27;, &quot;isn&#x27;t&quot;, &#x27;cheap&#x27;, &#x27;1&#x27;, &#x27;299&#x27;, &#x27;Pre&#x27;, &#x27;orders&#x27;, &#x27;open&#x27;, &#x27;03&#x27;, &#x27;15&#x27;, &#x27;Visit&#x27;, &#x27;https&#x27;, &#x27;example&#x27;, &#x27;com&#x27;]
+word_tokenize: [&#x27;Dr.&#x27;, &#x27;Smith&#x27;, &quot;&#x27;s&quot;, &#x27;new&#x27;, &#x27;phone&#x27;, &#x27;is&#x27;, &quot;n&#x27;t&quot;, &#x27;cheap&#x27;, &#x27;:&#x27;, &#x27;$&#x27;, &#x27;1,299&#x27;, &#x27;!&#x27;, &#x27;Pre-orders&#x27;, &#x27;open&#x27;, &#x27;03/15&#x27;, &#x27;.&#x27;, &#x27;Visit&#x27;, &#x27;https&#x27;, &#x27;:&#x27;, &#x27;//example.com&#x27;, &#x27;:&#x27;, &#x27;)&#x27;]</pre>
+    <div class="pro-tip"><code>str.split()</code> keeps punctuation glued to words ("cheap:" and "cheap" become different tokens). A regular expression is fast and predictable. NLTK's <code>word_tokenize</code> follows linguistic rules (it splits "isn't" into "is" + "n't" and keeps "1,299" together) but is slower. scikit-learn's vectorizers use a regex by default: tokens of two or more letters or digits.</div>
+  </div>
+
+  <div class="panel section">
+    <h3><i class="fas fa-broom"></i> 2.2 Normalization: making equal things look equal</h3>
+    <p>Normalization reduces meaningless variation so that "LOVED", "Loved" and "loved" count as one word. Common steps:</p>
+    <table class="detailed-table">
+      <thead><tr><th>Step</th><th>Example</th><th>Watch out for</th></tr></thead>
+      <tbody>
+        <tr><td>Lowercasing</td><td>LOVED → loved</td><td>"US" (country) vs "us"; drug names in caps</td></tr>
+        <tr><td>Replace links, numbers, emails</td><td>https://… → url, 10/10 → num num</td><td>Numbers can matter ("10/10", dosages)</td></tr>
+        <tr><td>Expand contractions</td><td>didn't → did not</td><td>Keeps the negation as its own token</td></tr>
+        <tr><td>Remove punctuation</td><td>"great!!!" → great</td><td>"!!!" and ":)" can carry sentiment</td></tr>
+      </tbody>
+    </table>
+<h4>A simple normalization function</h4>
+<div class="code-container">
+  <button class="copy-btn" data-clipboard-target="#code2">Copy</button>
+  <pre class="code-block" id="code2"><code><span class="keyword">import</span> re
+
+<span class="keyword">def</span> <span class="function">normalize</span>(text):
+    text = text.lower()                                   <span class="comment"># case folding</span>
+    text = re.sub(<span class="string">r&quot;https?://\S+|www\.\S+&quot;</span>, <span class="string">&quot; URL &quot;</span>, text) <span class="comment"># replace links</span>
+    text = re.sub(<span class="string">r&quot;\d+([.,]\d+)*&quot;</span>, <span class="string">&quot; NUM &quot;</span>, text)         <span class="comment"># replace numbers</span>
+    text = re.sub(<span class="string">r&quot;n&#x27;t\b&quot;</span>, <span class="string">&quot; not&quot;</span>, text)                  <span class="comment"># isn&#x27;t -&gt; is not</span>
+    text = re.sub(<span class="string">r&quot;[^a-z\s]&quot;</span>, <span class="string">&quot; &quot;</span>, text.replace(<span class="string">&quot;URL&quot;</span>, <span class="string">&quot;url&quot;</span>).replace(<span class="string">&quot;NUM&quot;</span>, <span class="string">&quot;num&quot;</span>))
+    <span class="keyword">return</span> re.sub(<span class="string">r&quot;\s+&quot;</span>, <span class="string">&quot; &quot;</span>, text).strip()               <span class="comment"># collapse spaces</span>
+
+samples = [
+    <span class="string">&quot;Dr. Smith&#x27;s new phone isn&#x27;t cheap: $1,299! Visit https://example.com :)&quot;</span>,
+    <span class="string">&quot;LOVED it!!! 10/10 would watch again&quot;</span>,
+    <span class="string">&quot;Didn&#x27;t like the ending... at ALL.&quot;</span>,
+]
+<span class="keyword">for</span> s <span class="keyword">in</span> samples:
+    <span class="function">print</span>(<span class="string">f&quot;</span>{s!r:<span class="string">75</span>}<span class="string"> -&gt; </span>{normalize(s)!r}<span class="string">&quot;</span>)</code></pre>
+</div>
+<div class="output-label">Output</div>
+<pre class="output-block">&quot;Dr. Smith&#x27;s new phone isn&#x27;t cheap: $1,299! Visit https://example.com :)&quot;   -&gt; &#x27;dr smith s new phone is not cheap num visit url&#x27;
+&#x27;LOVED it!!! 10/10 would watch again&#x27;                                       -&gt; &#x27;loved it num num would watch again&#x27;
+&quot;Didn&#x27;t like the ending... at ALL.&quot;                                         -&gt; &#x27;did not like the ending at all&#x27;</pre>
+  </div>
+
+  <div class="panel section">
+    <h3><i class="fas fa-flask"></i> 2.3 Interactive: preprocessing playground</h3>
+    <p>Type any text and switch steps on and off to see how the token list changes. (The "suffix stripping" option is a rough stand-in for a real stemmer, just to show the idea; Section 3 uses the real Porter stemmer.)</p>
+    <div class="playground">
+      <textarea id="pgText" rows="3" aria-label="Text to preprocess">I didn't LOVE this movie... the acting wasn't great, but the visuals were stunning!!! 8/10 https://example.com</textarea>
+      <div style="margin-top:10px">
+        <label><input type="checkbox" id="pgLower" checked> Lowercase</label>
+        <label><input type="checkbox" id="pgContr" checked> Expand n't → not</label>
+        <label><input type="checkbox" id="pgPunct" checked> Remove punctuation, links &amp; numbers</label>
+        <label><input type="checkbox" id="pgStop"> Remove stopwords</label>
+        <label><input type="checkbox" id="pgKeepNeg" checked> Keep negations</label>
+        <label><input type="checkbox" id="pgStem"> Suffix stripping</label>
+        <label>N-grams <select id="pgN" aria-label="N-gram size"><option value="1">1 (unigrams)</option><option value="2">2 (bigrams)</option><option value="3">3 (trigrams)</option></select></label>
+      </div>
+      <div class="chips" id="pgOut" aria-live="polite"></div>
+      <div class="stat-row" id="pgStats"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= 3. STOPWORDS / STEMS ================= -->
+<div id="stems" class="module-content">
+  <div class="panel section">
+    <h3><i class="fas fa-ban"></i> 3.1 Stopwords</h3>
+    <p><strong>Stopwords</strong> are very frequent function words ("the", "is", "of") that appear in almost every document and say little about its topic. Removing them shrinks the vocabulary and the noise. But a standard list is written for search engines, not for your task:</p>
+<h4>Stopword lists and the negation trap</h4>
+<div class="code-container">
+  <button class="copy-btn" data-clipboard-target="#code3">Copy</button>
+  <pre class="code-block" id="code3"><code><span class="keyword">import</span> nltk
+<span class="keyword">from</span> nltk.corpus <span class="keyword">import</span> stopwords
+<span class="keyword">from</span> sklearn.feature_extraction.text <span class="keyword">import</span> ENGLISH_STOP_WORDS
+nltk.download(<span class="string">&quot;stopwords&quot;</span>, quiet=<span class="keyword">True</span>)
+
+nltk_stops = <span class="function">set</span>(stopwords.words(<span class="string">&quot;english&quot;</span>))
+<span class="function">print</span>(<span class="string">&quot;NLTK stopwords:&quot;</span>, <span class="function">len</span>(nltk_stops), <span class="string">&quot;| scikit-learn stopwords:&quot;</span>, <span class="function">len</span>(ENGLISH_STOP_WORDS))
+
+review = <span class="string">&quot;this movie was not good and i did not enjoy it at all&quot;</span>.split()
+<span class="function">print</span>(<span class="string">&quot;Original:        &quot;</span>, review)
+<span class="function">print</span>(<span class="string">&quot;Stopwords removed:&quot;</span>, [w <span class="keyword">for</span> w <span class="keyword">in</span> review <span class="keyword">if</span> w <span class="keyword">not</span> <span class="keyword">in</span> nltk_stops])
+
+<span class="comment"># Negation words are in the default list, so sentiment can flip!</span>
+<span class="function">print</span>(<span class="string">&quot;&#x27;not&#x27; in NLTK list?&quot;</span>, <span class="string">&quot;not&quot;</span> <span class="keyword">in</span> nltk_stops)
+
+<span class="comment"># Safer for sentiment: keep negations</span>
+keep = {<span class="string">&quot;not&quot;</span>, <span class="string">&quot;no&quot;</span>, <span class="string">&quot;nor&quot;</span>, <span class="string">&quot;never&quot;</span>}
+custom_stops = nltk_stops - keep
+<span class="function">print</span>(<span class="string">&quot;Custom list:      &quot;</span>, [w <span class="keyword">for</span> w <span class="keyword">in</span> review <span class="keyword">if</span> w <span class="keyword">not</span> <span class="keyword">in</span> custom_stops])</code></pre>
+</div>
+<div class="output-label">Output</div>
+<pre class="output-block">NLTK stopwords: 198 | scikit-learn stopwords: 318
+Original:         [&#x27;this&#x27;, &#x27;movie&#x27;, &#x27;was&#x27;, &#x27;not&#x27;, &#x27;good&#x27;, &#x27;and&#x27;, &#x27;i&#x27;, &#x27;did&#x27;, &#x27;not&#x27;, &#x27;enjoy&#x27;, &#x27;it&#x27;, &#x27;at&#x27;, &#x27;all&#x27;]
+Stopwords removed: [&#x27;movie&#x27;, &#x27;good&#x27;, &#x27;enjoy&#x27;]
+&#x27;not&#x27; in NLTK list? True
+Custom list:       [&#x27;movie&#x27;, &#x27;not&#x27;, &#x27;good&#x27;, &#x27;not&#x27;, &#x27;enjoy&#x27;]</pre>
+    <div class="common-pitfall">"This movie was not good" becomes "movie good" with the default NLTK list. For sentiment, opinion or clinical text ("no fever", "denies chest pain"), keep negation words or handle negation explicitly. In clinical NLP this is so important that it has its own algorithms (for example NegEx).</div>
+  </div>
+
+  <div class="panel section">
+    <h3><i class="fas fa-seedling"></i> 3.2 Stemming vs. lemmatization</h3>
+    <p>Both reduce related word forms to one base so they are counted together:</p>
+    <div class="concept-grid">
+      <div class="concept-card"><h5>✂️ Stemming</h5><p>Chops suffixes with rules (Porter, Snowball). Fast and needs no dictionary, but the result is often not a real word ("studi") and unrelated words can collide ("university", "universe" → "univers").</p></div>
+      <div class="concept-card"><h5>📖 Lemmatization</h5><p>Looks words up in a dictionary (WordNet) and returns the real base form, the <em>lemma</em> ("studies" → "study", "was" → "be"). More accurate, slower, and it needs the part of speech to work well.</p></div>
+    </div>
+<h4>Porter, Snowball and WordNet side by side</h4>
+<div class="code-container">
+  <button class="copy-btn" data-clipboard-target="#code4">Copy</button>
+  <pre class="code-block" id="code4"><code><span class="keyword">import</span> nltk
+<span class="keyword">from</span> nltk.stem <span class="keyword">import</span> PorterStemmer, SnowballStemmer, WordNetLemmatizer
+nltk.download(<span class="string">&quot;wordnet&quot;</span>, quiet=<span class="keyword">True</span>)
+
+porter, snowball, lemma = PorterStemmer(), SnowballStemmer(<span class="string">&quot;english&quot;</span>), WordNetLemmatizer()
+words = [<span class="string">&quot;running&quot;</span>, <span class="string">&quot;runs&quot;</span>, <span class="string">&quot;ran&quot;</span>, <span class="string">&quot;studies&quot;</span>, <span class="string">&quot;studying&quot;</span>, <span class="string">&quot;better&quot;</span>, <span class="string">&quot;generously&quot;</span>, <span class="string">&quot;university&quot;</span>, <span class="string">&quot;universe&quot;</span>, <span class="string">&quot;was&quot;</span>]
+
+<span class="function">print</span>(<span class="string">f&quot;</span>{<span class="string">&#x27;word&#x27;</span>:<span class="string">12</span>}<span class="string"> </span>{<span class="string">&#x27;Porter&#x27;</span>:<span class="string">10</span>}<span class="string"> </span>{<span class="string">&#x27;Snowball&#x27;</span>:<span class="string">10</span>}<span class="string"> </span>{<span class="string">&#x27;Lemma (n)&#x27;</span>:<span class="string">10</span>}<span class="string"> </span>{<span class="string">&#x27;Lemma (v)&#x27;</span>:<span class="string">10</span>}<span class="string">&quot;</span>)
+<span class="keyword">for</span> w <span class="keyword">in</span> words:
+    <span class="function">print</span>(<span class="string">f&quot;</span>{w:<span class="string">12</span>}<span class="string"> </span>{porter.stem(w):<span class="string">10</span>}<span class="string"> </span>{snowball.stem(w):<span class="string">10</span>}<span class="string"> </span><span class="string">&quot;</span>
+          <span class="string">f&quot;</span>{lemma.lemmatize(w):<span class="string">10</span>}<span class="string"> </span>{lemma.lemmatize(w, pos=<span class="string">&#x27;v&#x27;</span>):<span class="string">10</span>}<span class="string">&quot;</span>)
+
+<span class="comment"># Adjectives need pos=&#x27;a&#x27;</span>
+<span class="function">print</span>(<span class="string">&quot;better -&gt;&quot;</span>, lemma.lemmatize(<span class="string">&quot;better&quot;</span>, pos=<span class="string">&quot;a&quot;</span>))</code></pre>
+</div>
+<div class="output-label">Output</div>
+<pre class="output-block">word         Porter     Snowball   Lemma (n)  Lemma (v) 
+running      run        run        running    run       
+runs         run        run        run        run       
+ran          ran        ran        ran        run       
+studies      studi      studi      study      study     
+studying     studi      studi      studying   study     
+better       better     better     better     better    
+generously   gener      generous   generously generously
+university   univers    univers    university university
+universe     univers    univers    universe   universe  
+was          wa         was        wa         be        
+better -&gt; good</pre>
+    <div class="pro-tip">The WordNet lemmatizer assumes every word is a noun unless you pass <code>pos=</code>. That is why "running" stays "running" with the default and becomes "run" with <code>pos='v'</code>. In practice, run a part-of-speech tagger first (NLTK's <code>pos_tag</code> or spaCy) and pass its tag. spaCy does tokenization, tagging and lemmatization in one step and is the usual choice in production.</div>
+    <table class="detailed-table">
+      <thead><tr><th></th><th>Stemming</th><th>Lemmatization</th></tr></thead>
+      <tbody>
+        <tr><td>Output</td><td>Stem, may not be a word</td><td>Dictionary word</td></tr>
+        <tr><td>Speed</td><td>Very fast</td><td>Slower</td></tr>
+        <tr><td>Vocabulary reduction</td><td>Larger</td><td>Smaller</td></tr>
+        <tr><td>Good for</td><td>Search, quick baselines</td><td>When people read the features, or meaning matters</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ================= 4. BOW ================= -->
+<div id="bow" class="module-content">
+  <div class="panel section">
+    <h3><i class="fas fa-bag-shopping"></i> 4.1 Bag of Words</h3>
+    <p>The <strong>bag-of-words (BoW)</strong> model throws away word order and keeps only counts. Each document becomes a row, each word in the vocabulary becomes a column, and each cell is how many times that word appears. This is the <strong>document-term matrix</strong>.</p>
+    <div class="math-equation">\[ X_{d,t} = \text{count of term } t \text{ in document } d \]</div>
+<h4>CountVectorizer on four tiny reviews</h4>
+<div class="code-container">
+  <button class="copy-btn" data-clipboard-target="#code5">Copy</button>
+  <pre class="code-block" id="code5"><code><span class="keyword">import</span> pandas <span class="keyword">as</span> pd
+<span class="keyword">from</span> sklearn.feature_extraction.text <span class="keyword">import</span> CountVectorizer
+
+docs = [
+    <span class="string">&quot;the movie was great and the acting was great&quot;</span>,
+    <span class="string">&quot;the movie was boring&quot;</span>,
+    <span class="string">&quot;great acting but a boring plot&quot;</span>,
+    <span class="string">&quot;not a great movie&quot;</span>,
+]
+
+cv = CountVectorizer()                       <span class="comment"># unigrams, lowercase, default token pattern</span>
+X = cv.fit_transform(docs)                   <span class="comment"># sparse document-term matrix</span>
+bow = pd.DataFrame(X.toarray(), columns=cv.get_feature_names_out(),
+                   index=[<span class="string">f&quot;</span><span class="string">doc</span>{i+<span class="number">1</span>}<span class="string">&quot;</span> <span class="keyword">for</span> i <span class="keyword">in</span> <span class="function">range</span>(<span class="function">len</span>(docs))])
+<span class="function">print</span>(bow)
+<span class="function">print</span>(<span class="string">f&quot;</span><span class="string">\nShape: </span>{X.shape}<span class="string"> | non-zero cells: </span>{X.nnz}<span class="string"> of </span>{X.shape[<span class="number">0</span>]*X.shape[<span class="number">1</span>]}<span class="string">&quot;</span>)
+
+<span class="comment"># Bigrams keep a little word order: &quot;not great&quot; becomes a feature</span>
+cv2 = CountVectorizer(ngram_range=(<span class="number">1</span>, <span class="number">2</span>))
+cv2.fit(docs)
+<span class="function">print</span>(<span class="string">&quot;\nWith bigrams:&quot;</span>, <span class="function">len</span>(cv2.vocabulary_), <span class="string">&quot;features, e.g.&quot;</span>,
+      [f <span class="keyword">for</span> f <span class="keyword">in</span> cv2.get_feature_names_out() <span class="keyword">if</span> <span class="string">&quot; &quot;</span> <span class="keyword">in</span> f][:<span class="number">6</span>])</code></pre>
+</div>
+<div class="output-label">Output</div>
+<pre class="output-block">      acting  and  boring  but  great  movie  not  plot  the  was
+doc1       1    1       0    0      2      1    0     0    2    2
+doc2       0    0       1    0      0      1    0     0    1    1
+doc3       1    0       1    1      1      0    0     1    0    0
+doc4       0    0       0    0      1      1    1     0    0    0
+
+Shape: (4, 10) | non-zero cells: 18 of 40
+
+With bigrams: 24 features, e.g. [&#x27;acting but&#x27;, &#x27;acting was&#x27;, &#x27;and the&#x27;, &#x27;boring plot&#x27;, &#x27;but boring&#x27;, &#x27;great acting&#x27;]</pre>
+    <div class="info-box">Real document-term matrices are huge and <strong>sparse</strong>: a 2,000-review corpus has about 40,000 distinct words, but each review uses only a few hundred of them, so over 99% of the cells are zero. scikit-learn stores them as a SciPy sparse matrix; never call <code>.toarray()</code> on a large one.</div>
+    <div class="common-pitfall">Notice that "a" vanished: scikit-learn's default token pattern ignores one-character tokens. Fit the vectorizer on the <strong>training data only</strong>, then use <code>.transform()</code> on new data. Words never seen in training are silently ignored.</div>
+  </div>
+
+  <div class="panel section">
+    <h3><i class="fas fa-link"></i> 4.2 N-grams: keeping a little word order</h3>
+    <p>An <strong>n-gram</strong> is a run of <em>n</em> consecutive tokens. Bigrams (n = 2) let a bag-of-words model tell "not good" apart from "good", and "new york" apart from "new" and "york".</p>
+<h4>Unigrams, bigrams and trigrams</h4>
+<div class="code-container">
+  <button class="copy-btn" data-clipboard-target="#code6">Copy</button>
+  <pre class="code-block" id="code6"><code><span class="keyword">from</span> nltk.util <span class="keyword">import</span> ngrams
+
+tokens = <span class="string">&quot;the movie was not good at all&quot;</span>.split()
+<span class="keyword">for</span> n <span class="keyword">in</span> (<span class="number">1</span>, <span class="number">2</span>, <span class="number">3</span>):
+    <span class="function">print</span>(<span class="string">f&quot;</span>{n}<span class="string">-grams:</span><span class="string">&quot;</span>, [<span class="string">&quot; &quot;</span>.join(g) <span class="keyword">for</span> g <span class="keyword">in</span> ngrams(tokens, n)])</code></pre>
+</div>
+<div class="output-label">Output</div>
+<pre class="output-block">1-grams: [&#x27;the&#x27;, &#x27;movie&#x27;, &#x27;was&#x27;, &#x27;not&#x27;, &#x27;good&#x27;, &#x27;at&#x27;, &#x27;all&#x27;]
+2-grams: [&#x27;the movie&#x27;, &#x27;movie was&#x27;, &#x27;was not&#x27;, &#x27;not good&#x27;, &#x27;good at&#x27;, &#x27;at all&#x27;]
+3-grams: [&#x27;the movie was&#x27;, &#x27;movie was not&#x27;, &#x27;was not good&#x27;, &#x27;not good at&#x27;, &#x27;good at all&#x27;]</pre>
+    <div class="performance-box">Each extra n multiplies the vocabulary. With <code>CountVectorizer(ngram_range=(1, 2))</code> the four tiny documents above already go from 10 to 24 features. On real data, combine n-grams with <code>min_df</code> (drop terms that appear in fewer than <em>k</em> documents) to keep the matrix manageable.</div>
+  </div>
+</div>
+
+<!-- ================= 5. TFIDF ================= -->
+<div id="tfidf" class="module-content">
+  <div class="panel section">
+    <h3><i class="fas fa-scale-balanced"></i> 5.1 TF-IDF: weighting words by how informative they are</h3>
+    <p>Raw counts give "the" the biggest weight in almost every document. <strong>TF-IDF</strong> (term frequency × inverse document frequency) fixes this: a word gets a high weight when it is frequent <em>in this document</em> but rare <em>across the corpus</em>.</p>
+    <div class="concept-grid">
+      <div class="concept-card">
+        <h5>Term frequency</h5>
+        <div class="math-equation">\[ \text{tf}(t,d) = \text{count of } t \text{ in } d \]</div>
+        <p>Optionally <code>sublinear_tf=True</code> uses \(1 + \log(\text{tf})\), so the 10th "great" adds less than the 1st.</p>
+      </div>
+      <div class="concept-card">
+        <h5>Inverse document frequency (scikit-learn default)</h5>
+        <div class="math-equation">\[ \text{idf}(t) = \ln\frac{1 + n}{1 + \text{df}(t)} + 1 \]</div>
+        <p>\(n\) = number of documents, \(\text{df}(t)\) = documents containing \(t\). Each row is then scaled to length 1 (L2 norm).</p>
+      </div>
+    </div>
+<h4>TF-IDF by hand, checked against scikit-learn</h4>
+<div class="code-container">
+  <button class="copy-btn" data-clipboard-target="#code7">Copy</button>
+  <pre class="code-block" id="code7"><code><span class="keyword">import</span> numpy <span class="keyword">as</span> np
+<span class="keyword">import</span> pandas <span class="keyword">as</span> pd
+<span class="keyword">from</span> sklearn.feature_extraction.text <span class="keyword">import</span> CountVectorizer, TfidfVectorizer
+
+docs = [
+    <span class="string">&quot;the movie was great and the acting was great&quot;</span>,
+    <span class="string">&quot;the movie was boring&quot;</span>,
+    <span class="string">&quot;great acting but a boring plot&quot;</span>,
+    <span class="string">&quot;not a great movie&quot;</span>,
+]
+
+<span class="comment"># --- TF-IDF by hand (scikit-learn&#x27;s default formula) ---</span>
+cv = CountVectorizer()
+tf = cv.fit_transform(docs).toarray()                 <span class="comment"># raw term counts</span>
+n = tf.shape[<span class="number">0</span>]
+df = (tf &gt; <span class="number">0</span>).<span class="function">sum</span>(axis=<span class="number">0</span>)                             <span class="comment"># document frequency</span>
+idf = np.log((<span class="number">1</span> + n) / (<span class="number">1</span> + df)) + <span class="number">1</span>                  <span class="comment"># smooth idf</span>
+manual = tf * idf
+manual = manual / np.linalg.norm(manual, axis=<span class="number">1</span>, keepdims=<span class="keyword">True</span>)   <span class="comment"># L2 normalize rows</span>
+
+<span class="comment"># --- TF-IDF with scikit-learn ---</span>
+tfidf = TfidfVectorizer()
+X = tfidf.fit_transform(docs)
+<span class="function">print</span>(<span class="string">&quot;Hand-made equals scikit-learn:&quot;</span>, np.allclose(manual, X.toarray()))
+
+<span class="function">print</span>(pd.Series(tfidf.idf_, index=tfidf.get_feature_names_out()).<span class="function">round</span>(<span class="number">3</span>).sort_values())
+<span class="function">print</span>()
+<span class="function">print</span>(pd.DataFrame(X.toarray(), columns=tfidf.get_feature_names_out(),
+                   index=[<span class="string">f&quot;</span><span class="string">doc</span>{i+<span class="number">1</span>}<span class="string">&quot;</span> <span class="keyword">for</span> i <span class="keyword">in</span> <span class="function">range</span>(n)]).<span class="function">round</span>(<span class="number">2</span>))</code></pre>
+</div>
+<div class="output-label">Output</div>
+<pre class="output-block">Hand-made equals scikit-learn: True
+movie     1.223
+great     1.223
+acting    1.511
+boring    1.511
+was       1.511
+the       1.511
+but       1.916
+and       1.916
+plot      1.916
+not       1.916
+dtype: float64
+
+      acting   and  boring   but  great  movie   not  plot   the   was
+doc1    0.27  0.34    0.00  0.00   0.43   0.22  0.00  0.00  0.54  0.54
+doc2    0.00  0.00    0.52  0.00   0.00   0.42  0.00  0.00  0.52  0.52
+doc3    0.41  0.00    0.41  0.52   0.33   0.00  0.00  0.52  0.00  0.00
+doc4    0.00  0.00    0.00  0.00   0.47   0.47  0.74  0.00  0.00  0.00</pre>
+    <div class="pro-tip">"movie" and "great" appear in 3 of 4 documents, so they get the lowest idf. "not" appears once, so in doc4 it gets the highest weight (0.74): it is what makes that review different. Useful <code>TfidfVectorizer</code> options: <code>min_df</code>, <code>max_df</code> (drop terms in more than, say, 80% of documents), <code>ngram_range</code>, <code>stop_words</code>, <code>sublinear_tf</code>.</div>
+  </div>
+
+  <div class="panel section">
+    <h3><i class="fas fa-magnifying-glass"></i> 5.2 Cosine similarity and a tiny search engine</h3>
+    <p>Once documents are vectors, we can compare them. <strong>Cosine similarity</strong> measures the angle between two vectors, so a long and a short document about the same thing still score high:</p>
+    <div class="math-equation">\[ \cos(\mathbf{a}, \mathbf{b}) = \frac{\mathbf{a} \cdot \mathbf{b}}{\lVert\mathbf{a}\rVert \, \lVert\mathbf{b}\rVert} \]</div>
+    <p>Because TF-IDF rows already have length 1, cosine similarity is just the dot product. This is the core of classic search engines: turn the query into a TF-IDF vector with the <em>same</em> fitted vectorizer and rank documents by similarity.</p>
+<h4>Searching short clinical-style notes</h4>
+<div class="code-container">
+  <button class="copy-btn" data-clipboard-target="#code8">Copy</button>
+  <pre class="code-block" id="code8"><code><span class="keyword">from</span> sklearn.feature_extraction.text <span class="keyword">import</span> TfidfVectorizer
+<span class="keyword">from</span> sklearn.metrics.pairwise <span class="keyword">import</span> cosine_similarity
+
+docs = [
+    <span class="string">&quot;Patient reports chest pain and shortness of breath&quot;</span>,
+    <span class="string">&quot;Shortness of breath after climbing stairs&quot;</span>,
+    <span class="string">&quot;Mild headache and fever for two days&quot;</span>,
+    <span class="string">&quot;Severe chest pain radiating to the left arm&quot;</span>,
+    <span class="string">&quot;Fever, cough and sore throat&quot;</span>,
+]
+vec = TfidfVectorizer(stop_words=<span class="string">&quot;english&quot;</span>)
+D = vec.fit_transform(docs)
+
+<span class="keyword">def</span> <span class="function">search</span>(query, k=<span class="number">3</span>):
+    q = vec.transform([query])                 <span class="comment"># use the SAME fitted vocabulary</span>
+    scores = cosine_similarity(q, D).ravel()
+    <span class="keyword">for</span> i <span class="keyword">in</span> scores.argsort()[::-<span class="number">1</span>][:k]:
+        <span class="function">print</span>(<span class="string">f&quot;</span><span class="string">  </span>{scores[i]:<span class="string">.3f</span>}<span class="string">  </span>{docs[i]}<span class="string">&quot;</span>)
+
+<span class="function">print</span>(<span class="string">&quot;Query: &#x27;chest pain&#x27;&quot;</span>);      search(<span class="string">&quot;chest pain&quot;</span>)
+<span class="function">print</span>(<span class="string">&quot;Query: &#x27;fever and cough&#x27;&quot;</span>); search(<span class="string">&quot;fever and cough&quot;</span>)</code></pre>
+</div>
+<div class="output-label">Output</div>
+<pre class="output-block">Query: &#x27;chest pain&#x27;
+  0.532  Patient reports chest pain and shortness of breath
+  0.496  Severe chest pain radiating to the left arm
+  0.000  Fever, cough and sore throat
+Query: &#x27;fever and cough&#x27;
+  0.672  Fever, cough and sore throat
+  0.265  Mild headache and fever for two days
+  0.000  Severe chest pain radiating to the left arm</pre>
+    <div class="common-pitfall">TF-IDF matches <strong>words, not meaning</strong>. A query for "dyspnea" will not find "shortness of breath". Synonyms are why clinical NLP maps words to concept vocabularies, and why Module 14 introduces word embeddings.</div>
+  </div>
+
+  <div class="panel section">
+    <h3><i class="fas fa-flask"></i> 5.3 Interactive: TF-IDF search</h3>
+    <p>This runs the same calculation as the Python above (scikit-learn's English stopword list, smooth idf, L2 normalization) on the five notes. Try "chest", "breath", "fever cough" or "pain arm".</p>
+    <div class="playground">
+      <input type="text" id="srQuery" value="chest pain" aria-label="Search query">
+      <table class="detailed-table" id="srTable" aria-live="polite"></table>
+      <p class="stat-row" id="srTerms"></p>
+    </div>
+  </div>
+</div>
+
+<!-- ================= 6. HANDS ON ================= -->
+<div id="hands" class="module-content">
+  <div class="panel section">
+    <h3><i class="fas fa-film"></i> 6.1 Explore the reviews</h3>
+<h4>Load the data, count words and check Zipf's law</h4>
+<div class="code-container">
+  <button class="copy-btn" data-clipboard-target="#code9">Copy</button>
+  <pre class="code-block" id="code9"><code><span class="keyword">import</span> os
+<span class="keyword">import</span> pandas <span class="keyword">as</span> pd
+<span class="keyword">import</span> matplotlib
+<span class="keyword">import</span> matplotlib.pyplot <span class="keyword">as</span> plt
+<span class="keyword">from</span> collections <span class="keyword">import</span> Counter
+
+<span class="comment"># Load the data: local copy if you downloaded it, otherwise straight from the course site</span>
+path = <span class="string">&quot;movie_reviews.csv&quot;</span> <span class="keyword">if</span> os.path.exists(<span class="string">&quot;movie_reviews.csv&quot;</span>) \
+       <span class="keyword">else</span> <span class="string">&quot;https://ali2449.github.io/604_ML/movie_reviews.csv&quot;</span>
+df = pd.read_csv(path)
+<span class="function">print</span>(df.shape)
+<span class="function">print</span>(df[<span class="string">&quot;sentiment&quot;</span>].value_counts())
+<span class="function">print</span>(df[<span class="string">&quot;review&quot;</span>].<span class="function">str</span>[:<span class="number">90</span>].head(<span class="number">3</span>).to_string())
+
+df[<span class="string">&quot;n_words&quot;</span>] = df[<span class="string">&quot;review&quot;</span>].<span class="function">str</span>.split().<span class="function">str</span>.<span class="function">len</span>()
+<span class="function">print</span>(<span class="string">&quot;\nWords per review:&quot;</span>)
+<span class="function">print</span>(df.groupby(<span class="string">&quot;sentiment&quot;</span>)[<span class="string">&quot;n_words&quot;</span>].describe()[[<span class="string">&quot;mean&quot;</span>, <span class="string">&quot;50%&quot;</span>, <span class="string">&quot;min&quot;</span>, <span class="string">&quot;max&quot;</span>]].<span class="function">round</span>(<span class="number">0</span>))
+
+<span class="comment"># Zipf&#x27;s law: a few words are extremely common, most words are rare</span>
+counts = Counter(w <span class="keyword">for</span> text <span class="keyword">in</span> df[<span class="string">&quot;review&quot;</span>] <span class="keyword">for</span> w <span class="keyword">in</span> text.split())
+<span class="function">print</span>(<span class="string">f&quot;</span><span class="string">\nTokens: </span>{<span class="function">sum</span>(counts.values()):<span class="string">,</span>}<span class="string"> | distinct words: </span>{<span class="function">len</span>(counts):<span class="string">,</span>}<span class="string">&quot;</span>)
+<span class="function">print</span>(<span class="string">&quot;Top 10:&quot;</span>, counts.most_common(<span class="number">10</span>))
+once = <span class="function">sum</span>(<span class="number">1</span> <span class="keyword">for</span> c <span class="keyword">in</span> counts.values() <span class="keyword">if</span> c == <span class="number">1</span>)
+<span class="function">print</span>(<span class="string">f&quot;</span><span class="string">Words that appear only once: </span>{once:<span class="string">,</span>}<span class="string"> (</span>{once/<span class="function">len</span>(counts):<span class="string">.0%</span>}<span class="string"> of the vocabulary)</span><span class="string">&quot;</span>)
+
+freqs = <span class="function">sorted</span>(counts.values(), reverse=<span class="keyword">True</span>)
+plt.figure(figsize=(<span class="number">7</span>, <span class="number">4</span>))
+plt.loglog(<span class="function">range</span>(<span class="number">1</span>, <span class="function">len</span>(freqs) + <span class="number">1</span>), freqs)
+plt.xlabel(<span class="string">&quot;Rank of word (log)&quot;</span>); plt.ylabel(<span class="string">&quot;Frequency (log)&quot;</span>)
+plt.title(<span class="string">&quot;Zipf&#x27;s law in 2,000 movie reviews&quot;</span>)
+plt.tight_layout(); plt.show()</code></pre>
+</div>
+<div class="output-label">Output</div>
+<pre class="output-block">(2000, 3)
+sentiment
+negative    1000
+positive    1000
+Name: count, dtype: int64
+0    plot : two teen couples go to a church party ,...
+1    films adapted from comic books have had plenty...
+2    every now and then a movie comes along from a ...
+
+Words per review:
+            mean    50%    min     max
+sentiment                             
+negative   706.0  668.0   17.0  2181.0
+positive   787.0  732.0  130.0  2678.0
+
+Tokens: 1,492,681 | distinct words: 50,920
+Top 10: [(&#x27;,&#x27;, 77717), (&#x27;the&#x27;, 76178), (&#x27;.&#x27;, 65876), (&#x27;a&#x27;, 37934), (&#x27;and&#x27;, 35343), (&#x27;of&#x27;, 33970), (&#x27;to&#x27;, 31759), (&#x27;is&#x27;, 25163), (&#x27;in&#x27;, 21591), (&#x27;&quot;&#x27;, 17612)]
+Words that appear only once: 22,424 (44% of the vocabulary)</pre>
+    <img class="figure" src="img/nlp_zipf.png" alt="Log-log plot of word frequency against word rank: a nearly straight downward line, showing a few words are very common and most are rare." width="700">
+    <div class="info-box"><strong>Zipf's law:</strong> word frequency falls roughly as 1 / rank, a straight line on a log-log plot. The top words are punctuation and stopwords; almost half of all distinct words appear only once. That long tail is why <code>min_df</code> is so effective at shrinking the vocabulary.</div>
+  </div>
+
+  <div class="panel section">
+    <h3><i class="fas fa-sliders"></i> 6.2 How preprocessing choices change the vocabulary</h3>
+    <p>Here each preprocessing choice from Sections 2 to 4 is applied to all 2,000 reviews. A custom tokenizer plugs into scikit-learn with <code>tokenizer=</code> (set <code>token_pattern=None</code> so scikit-learn does not warn).</p>
+<h4>Vocabulary size under six preprocessing settings</h4>
+<div class="code-container">
+  <button class="copy-btn" data-clipboard-target="#code10">Copy</button>
+  <pre class="code-block" id="code10"><code><span class="keyword">import</span> os, re
+<span class="keyword">import</span> pandas <span class="keyword">as</span> pd
+<span class="keyword">from</span> nltk.corpus <span class="keyword">import</span> stopwords
+<span class="keyword">from</span> nltk.stem <span class="keyword">import</span> PorterStemmer, WordNetLemmatizer
+<span class="keyword">from</span> sklearn.feature_extraction.text <span class="keyword">import</span> CountVectorizer
+
+path = <span class="string">&quot;movie_reviews.csv&quot;</span> <span class="keyword">if</span> os.path.exists(<span class="string">&quot;movie_reviews.csv&quot;</span>) \
+       <span class="keyword">else</span> <span class="string">&quot;https://ali2449.github.io/604_ML/movie_reviews.csv&quot;</span>
+df = pd.read_csv(path)
+
+stops = <span class="function">set</span>(stopwords.words(<span class="string">&quot;english&quot;</span>)) - {<span class="string">&quot;not&quot;</span>, <span class="string">&quot;no&quot;</span>, <span class="string">&quot;nor&quot;</span>, <span class="string">&quot;never&quot;</span>}
+stemmer, lemmatizer = PorterStemmer(), WordNetLemmatizer()
+token_re = re.compile(<span class="string">r&quot;[a-z]+&quot;</span>)
+
+<span class="keyword">def</span> <span class="function">tokens_stem</span>(text):
+    <span class="keyword">return</span> [stemmer.stem(t) <span class="keyword">for</span> t <span class="keyword">in</span> token_re.findall(text.lower()) <span class="keyword">if</span> t <span class="keyword">not</span> <span class="keyword">in</span> stops]
+
+<span class="keyword">def</span> <span class="function">tokens_lemma</span>(text):
+    <span class="keyword">return</span> [lemmatizer.lemmatize(t) <span class="keyword">for</span> t <span class="keyword">in</span> token_re.findall(text.lower()) <span class="keyword">if</span> t <span class="keyword">not</span> <span class="keyword">in</span> stops]
+
+settings = {
+    <span class="string">&quot;raw unigrams&quot;</span>:              CountVectorizer(),
+    <span class="string">&quot;+ stopwords removed&quot;</span>:       CountVectorizer(stop_words=<span class="function">list</span>(stops)),
+    <span class="string">&quot;+ lemmatized&quot;</span>:              CountVectorizer(tokenizer=tokens_lemma, token_pattern=<span class="keyword">None</span>),
+    <span class="string">&quot;+ stemmed&quot;</span>:                 CountVectorizer(tokenizer=tokens_stem, token_pattern=<span class="keyword">None</span>),
+    <span class="string">&quot;stemmed, min_df=5&quot;</span>:         CountVectorizer(tokenizer=tokens_stem, token_pattern=<span class="keyword">None</span>, min_df=<span class="number">5</span>),
+    <span class="string">&quot;unigrams+bigrams, min_df=5&quot;</span>:CountVectorizer(ngram_range=(<span class="number">1</span>, <span class="number">2</span>), min_df=<span class="number">5</span>),
+}
+rows = []
+<span class="keyword">for</span> name, vec <span class="keyword">in</span> settings.items():
+    X = vec.fit_transform(df[<span class="string">&quot;review&quot;</span>])
+    rows.append({<span class="string">&quot;setting&quot;</span>: name, <span class="string">&quot;features&quot;</span>: X.shape[<span class="number">1</span>],
+                 <span class="string">&quot;sparsity&quot;</span>: <span class="string">f&quot;</span>{<span class="number">1</span> - X.nnz / (X.shape[<span class="number">0</span>] * X.shape[<span class="number">1</span>]):<span class="string">.2%</span>}<span class="string">&quot;</span>})
+<span class="function">print</span>(pd.DataFrame(rows).to_string(index=<span class="keyword">False</span>))</code></pre>
+</div>
+<div class="output-label">Output</div>
+<pre class="output-block">                   setting  features sparsity
+              raw unigrams     39659   99.16%
+       + stopwords removed     39519   99.32%
+              + lemmatized     34382   99.24%
+                 + stemmed     25299   99.00%
+         stemmed, min_df=5      9477   97.47%
+unigrams+bigrams, min_df=5     45447   98.69%</pre>
+    <div class="performance-box">Stemming cuts the vocabulary by about a third, and <code>min_df=5</code> cuts it by another 60%. Fewer features means faster models and less overfitting, but each step can also merge or drop useful signals. Module 14 measures which settings actually help a classifier.</div>
+  </div>
+
+  <div class="panel section">
+    <h3><i class="fas fa-ranking-star"></i> 6.3 TF-IDF on the full corpus</h3>
+<h4>Class-typical terms and the most similar review</h4>
+<div class="code-container">
+  <button class="copy-btn" data-clipboard-target="#code11">Copy</button>
+  <pre class="code-block" id="code11"><code><span class="keyword">import</span> os
+<span class="keyword">import</span> numpy <span class="keyword">as</span> np
+<span class="keyword">import</span> pandas <span class="keyword">as</span> pd
+<span class="keyword">from</span> sklearn.feature_extraction.text <span class="keyword">import</span> TfidfVectorizer
+<span class="keyword">from</span> sklearn.metrics.pairwise <span class="keyword">import</span> cosine_similarity
+
+path = <span class="string">&quot;movie_reviews.csv&quot;</span> <span class="keyword">if</span> os.path.exists(<span class="string">&quot;movie_reviews.csv&quot;</span>) \
+       <span class="keyword">else</span> <span class="string">&quot;https://ali2449.github.io/604_ML/movie_reviews.csv&quot;</span>
+df = pd.read_csv(path)
+
+tfidf = TfidfVectorizer(stop_words=<span class="string">&quot;english&quot;</span>, min_df=<span class="number">5</span>, max_df=<span class="number">0.8</span>, sublinear_tf=<span class="keyword">True</span>)
+X = tfidf.fit_transform(df[<span class="string">&quot;review&quot;</span>])
+terms = tfidf.get_feature_names_out()
+<span class="function">print</span>(<span class="string">&quot;Matrix:&quot;</span>, X.shape)
+
+<span class="comment"># Average TF-IDF weight of each term within each class</span>
+<span class="keyword">for</span> label <span class="keyword">in</span> [<span class="string">&quot;positive&quot;</span>, <span class="string">&quot;negative&quot;</span>]:
+    mask = (df[<span class="string">&quot;sentiment&quot;</span>] == label).to_numpy()
+    other = ~mask
+    diff = np.asarray(X[mask].mean(axis=<span class="number">0</span>) - X[other].mean(axis=<span class="number">0</span>)).ravel()
+    top = terms[diff.argsort()[::-<span class="number">1</span>][:<span class="number">12</span>]]
+    <span class="function">print</span>(<span class="string">f&quot;</span><span class="string">More typical of </span>{label}<span class="string"> reviews:</span><span class="string">&quot;</span>, <span class="string">&quot;, &quot;</span>.join(top))
+
+<span class="comment"># Top terms of one review</span>
+i = <span class="number">1</span>
+row = X[i].toarray().ravel()
+<span class="function">print</span>(<span class="string">f&quot;</span><span class="string">\nReview </span>{i}<span class="string"> starts: </span>{df.review[i][:<span class="number">80</span>]}<span class="string">...</span><span class="string">&quot;</span>)
+<span class="function">print</span>(<span class="string">&quot;Its top TF-IDF terms:&quot;</span>, <span class="string">&quot;, &quot;</span>.join(terms[row.argsort()[::-<span class="number">1</span>][:<span class="number">8</span>]]))
+
+<span class="comment"># The most similar review (cosine similarity on TF-IDF vectors)</span>
+sims = cosine_similarity(X[i], X).ravel()
+sims[i] = -<span class="number">1</span>
+j = sims.argmax()
+<span class="function">print</span>(<span class="string">f&quot;</span><span class="string">\nMost similar review (</span>{sims[j]:<span class="string">.2f</span>}<span class="string">): </span>{df.review[j][:<span class="number">120</span>]}<span class="string">...</span><span class="string">&quot;</span>)</code></pre>
+</div>
+<div class="output-label">Output</div>
+<pre class="output-block">Matrix: (2000, 13022)
+More typical of positive reviews: life, great, perfect, world, family, excellent, true, war, performance, best, perfectly, american
+More typical of negative reviews: bad, worst, boring, stupid, plot, supposed, waste, movie, script, reason, awful, mess
+
+Review 1 starts: films adapted from comic books have had plenty of success , whether they&#x27;re abou...
+Its top TF-IDF terms: campbell, ghetto, moore, depp, hughes, graham, hell, london
+
+Most similar review (0.19): plot : during a 10-week span in london in the fall of 1888 , jack the ripper , a man whose identity was never uncovered ...</pre>
+    <div class="pro-tip">Even without a model, TF-IDF already separates the classes: "excellent", "perfect" and "best" lean positive; "worst", "boring" and "waste" lean negative. The top terms of a single review are mostly names (actors, places): that is TF-IDF doing its job, finding what is <em>specific</em> to one document. In Module 14 a classifier learns which terms matter for sentiment.</div>
+  </div>
+</div>
+
+<!-- ================= 7. EXERCISE & QUIZ ================= -->
+<div id="quiz" class="module-content">
+  <div class="panel section">
+    <h3><i class="fas fa-pen-to-square"></i> 7.1 Exercise: your own preprocessing and search</h3>
+    <div class="exercise">
+      <p>Use <code>movie_reviews.csv</code>.</p>
+      <ol>
+        <li>Write a function <code>clean(text)</code> that lowercases, expands "n't" to "not", keeps only letters, removes NLTK stopwords <strong>except</strong> negations, drops one-letter tokens and lemmatizes. Test it on: <em>"The actors weren't convincing, but the special effects were AMAZING!"</em></li>
+        <li>Build a <code>TfidfVectorizer</code> that uses your function (<code>tokenizer=clean, token_pattern=None, min_df=3</code>). How many features does it have compared with the default <code>TfidfVectorizer(min_df=3)</code>?</li>
+        <li>Write <code>search(query, k=3)</code> that returns the three most similar reviews. Try <em>"funny animated movie for kids"</em>. Are the results about animation? Which sentiment are they?</li>
+        <li>In two or three sentences: name one case where your cleaning would <em>hurt</em> and one where it helps.</li>
+      </ol>
+      <details class="solution"><summary>Show a solution</summary>
+<h4>One possible solution</h4>
+<div class="code-container">
+  <button class="copy-btn" data-clipboard-target="#code12">Copy</button>
+  <pre class="code-block" id="code12"><code><span class="keyword">import</span> os, re
+<span class="keyword">import</span> pandas <span class="keyword">as</span> pd
+<span class="keyword">import</span> nltk
+<span class="keyword">from</span> nltk.corpus <span class="keyword">import</span> stopwords
+<span class="keyword">from</span> nltk.stem <span class="keyword">import</span> WordNetLemmatizer
+<span class="keyword">from</span> sklearn.feature_extraction.text <span class="keyword">import</span> TfidfVectorizer
+<span class="keyword">from</span> sklearn.metrics.pairwise <span class="keyword">import</span> cosine_similarity
+nltk.download(<span class="string">&quot;stopwords&quot;</span>, quiet=<span class="keyword">True</span>); nltk.download(<span class="string">&quot;wordnet&quot;</span>, quiet=<span class="keyword">True</span>)
+
+path = <span class="string">&quot;movie_reviews.csv&quot;</span> <span class="keyword">if</span> os.path.exists(<span class="string">&quot;movie_reviews.csv&quot;</span>) \
+       <span class="keyword">else</span> <span class="string">&quot;https://ali2449.github.io/604_ML/movie_reviews.csv&quot;</span>
+df = pd.read_csv(path)
+
+<span class="comment"># 1) Your own preprocessing function</span>
+stops = <span class="function">set</span>(stopwords.words(<span class="string">&quot;english&quot;</span>)) - {<span class="string">&quot;not&quot;</span>, <span class="string">&quot;no&quot;</span>, <span class="string">&quot;nor&quot;</span>, <span class="string">&quot;never&quot;</span>}
+lemmatizer = WordNetLemmatizer()
+
+<span class="keyword">def</span> <span class="function">clean</span>(text):
+    text = re.sub(<span class="string">r&quot;n&#x27;t\b&quot;</span>, <span class="string">&quot; not&quot;</span>, text.lower())
+    tokens = re.findall(<span class="string">r&quot;[a-z]+&quot;</span>, text)
+    <span class="keyword">return</span> [lemmatizer.lemmatize(t) <span class="keyword">for</span> t <span class="keyword">in</span> tokens <span class="keyword">if</span> t <span class="keyword">not</span> <span class="keyword">in</span> stops <span class="keyword">and</span> <span class="function">len</span>(t) &gt; <span class="number">1</span>]
+
+<span class="function">print</span>(clean(<span class="string">&quot;The actors weren&#x27;t convincing, but the special effects were AMAZING!&quot;</span>))
+
+<span class="comment"># 2) TF-IDF with your tokenizer vs. the default</span>
+mine = TfidfVectorizer(tokenizer=clean, token_pattern=<span class="keyword">None</span>, min_df=<span class="number">3</span>, sublinear_tf=<span class="keyword">True</span>)
+X = mine.fit_transform(df[<span class="string">&quot;review&quot;</span>])
+default = TfidfVectorizer(min_df=<span class="number">3</span>).fit(df[<span class="string">&quot;review&quot;</span>])
+<span class="function">print</span>(<span class="string">&quot;Vocabulary - mine:&quot;</span>, X.shape[<span class="number">1</span>], <span class="string">&quot;| default:&quot;</span>, <span class="function">len</span>(default.vocabulary_))
+
+<span class="comment"># 3) A tiny search engine</span>
+<span class="keyword">def</span> <span class="function">search</span>(query, k=<span class="number">3</span>):
+    scores = cosine_similarity(mine.transform([query]), X).ravel()
+    <span class="keyword">for</span> i <span class="keyword">in</span> scores.argsort()[::-<span class="number">1</span>][:k]:
+        <span class="function">print</span>(<span class="string">f&quot;</span><span class="string">  </span>{scores[i]:<span class="string">.3f</span>}<span class="string"> [</span>{df.sentiment[i]}<span class="string">] </span>{df.review[i][:<span class="number">90</span>]}<span class="string">...</span><span class="string">&quot;</span>)
+
+search(<span class="string">&quot;funny animated movie for kids&quot;</span>)</code></pre>
+</div>
+<div class="output-label">Output</div>
+<pre class="output-block">[&#x27;actor&#x27;, &#x27;not&#x27;, &#x27;convincing&#x27;, &#x27;special&#x27;, &#x27;effect&#x27;, &#x27;amazing&#x27;]
+Vocabulary - mine: 16377 | default: 18597
+  0.187 [positive] anastasia contains something that has been lacking from all of the recent disney releases ...
+  0.159 [positive] back in 1998 dreamworks unveiled their first computer animated movie &quot; antz &quot; .  the film ...
+  0.140 [negative] although i had not been a viewer of the &quot; rugrats &quot; television series , i went into their ...</pre>
+      </details>
+    </div>
+  </div>
+
+  <div class="panel section">
+    <h3><i class="fas fa-question-circle"></i> 7.2 Knowledge check</h3>
+<div class="quiz-q" data-answer="B" data-explain="The default list contains not, no and nor. For sentiment or clinical text, keep negations or handle them explicitly."><p><strong>Q1.</strong> You remove NLTK's English stopwords before training a sentiment model. What is the main risk?</p><label><input type="radio" name="q1" value="A"> A) The vocabulary gets larger</label><label><input type="radio" name="q1" value="B"> B) Negations like "not" are removed, so "not good" looks like "good"</label><label><input type="radio" name="q1" value="C"> C) Stemming no longer works</label><label><input type="radio" name="q1" value="D"> D) TF-IDF can no longer be computed</label><div class="quiz-feedback" aria-live="polite"></div></div>
+<div class="quiz-q" data-answer="C" data-explain="A stemmer cuts suffixes by rule and can produce non-words such as studi. Lemmatization returns dictionary forms."><p><strong>Q2.</strong> Which output is typical of <strong>stemming</strong> but not lemmatization?</p><label><input type="radio" name="q2" value="A"> A) studies → study</label><label><input type="radio" name="q2" value="B"> B) was → be</label><label><input type="radio" name="q2" value="C"> C) studies → studi</label><label><input type="radio" name="q2" value="D"> D) better → good</label><div class="quiz-feedback" aria-live="polite"></div></div>
+<div class="quiz-q" data-answer="A" data-explain="idf falls as document frequency rises. A term found in every document gets the minimum idf, because it does not help tell documents apart."><p><strong>Q3.</strong> In TF-IDF, which term gets the <strong>lowest</strong> idf?</p><label><input type="radio" name="q3" value="A"> A) A term that appears in every document</label><label><input type="radio" name="q3" value="B"> B) A term that appears in one document</label><label><input type="radio" name="q3" value="C"> C) A term that appears many times in one document</label><label><input type="radio" name="q3" value="D"> D) A misspelled term</label><div class="quiz-feedback" aria-live="polite"></div></div>
+<div class="quiz-q" data-answer="B" data-explain="The vocabulary and idf weights are learned parameters. Fit them on training data and only transform the test data; a Pipeline does this for you."><p><strong>Q4.</strong> Why should a vectorizer be fit on the training set only?</p><label><input type="radio" name="q4" value="A"> A) It is faster</label><label><input type="radio" name="q4" value="B"> B) Fitting on test data leaks information (vocabulary and idf) from the test set into training</label><label><input type="radio" name="q4" value="C"> C) Test data cannot be tokenized</label><label><input type="radio" name="q4" value="D"> D) scikit-learn requires it</label><div class="quiz-feedback" aria-live="polite"></div></div>
+<div class="quiz-q" data-answer="B" data-explain="Bigrams keep two-word order, so &quot;not good&quot; and &quot;good&quot; become different features."><p><strong>Q5.</strong> Why does adding bigrams help a bag-of-words sentiment model?</p><label><input type="radio" name="q5" value="A"> A) It removes stopwords</label><label><input type="radio" name="q5" value="B"> B) It keeps short phrases such as "not good" as their own features</label><label><input type="radio" name="q5" value="C"> C) It makes the matrix denser</label><label><input type="radio" name="q5" value="D"> D) It replaces TF-IDF</label><div class="quiz-feedback" aria-live="polite"></div></div>
+<div class="quiz-q" data-answer="B" data-explain="Bag-of-words methods only match identical tokens. Concept vocabularies or embeddings (Module 14) are needed for synonyms."><p><strong>Q6.</strong> A query for "heart attack" does not find a note that says "myocardial infarction". Why?</p><label><input type="radio" name="q6" value="A"> A) Cosine similarity was computed wrongly</label><label><input type="radio" name="q6" value="B"> B) TF-IDF matches exact terms and knows nothing about synonyms</label><label><input type="radio" name="q6" value="C"> C) The note is too long</label><label><input type="radio" name="q6" value="D"> D) The stopword list removed "heart"</label><div class="quiz-feedback" aria-live="polite"></div></div>  </div>
+
+  <div class="panel section">
+    <h3><i class="fas fa-list-check"></i> 7.3 Summary</h3>
+    <ul>
+      <li>Text must be tokenized, normalized and vectorized before a model can use it, and every step is a choice to test, not a rule.</li>
+      <li>Stopword lists and aggressive cleaning can delete meaning; keep negations for sentiment and clinical text.</li>
+      <li>Stemming is fast and rough; lemmatization is slower and returns real words.</li>
+      <li>Bag of words counts terms and ignores order; n-grams bring back short phrases.</li>
+      <li>TF-IDF down-weights words that appear everywhere; cosine similarity on TF-IDF vectors powers classic search.</li>
+    </ul>
+    <p><strong>Next:</strong> <a href="NLP2.html">Module 14</a> trains classifiers on these features, then finds topics and learns word embeddings.</p>
+  </div>
+</div>
+
+  <footer><p>📝 Module 13: Classic NLP I: Text Preprocessing &amp; Representation · IAF 604 · UNC Greensboro</p></footer>
+</div>
+<script>
+
+  // Theme (shared key with the other modules' night/day toggle pattern)
+  const body = document.body;
+  const themeBtn = document.getElementById('themeToggle');
+  function setTheme(theme) { body.setAttribute('data-theme', theme); localStorage.setItem('nlp-theme', theme); themeBtn.querySelector('.label').textContent = theme === 'day' ? 'Day Mode' : 'Night Mode'; }
+  themeBtn.addEventListener('click', () => setTheme(body.getAttribute('data-theme') === 'day' ? 'night' : 'day'));
+  setTheme(localStorage.getItem('nlp-theme') || 'night');
+
+  // Section tabs
+  document.querySelectorAll('.nav-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.nav-btn').forEach(b => { b.classList.remove('active'); b.setAttribute('aria-selected', 'false'); });
+      document.querySelectorAll('.module-content').forEach(c => c.classList.remove('active'));
+      btn.classList.add('active'); btn.setAttribute('aria-selected', 'true');
+      document.getElementById(btn.dataset.module).classList.add('active');
+      window.scrollTo({ top: document.querySelector('.module-nav').offsetTop - 10, behavior: 'smooth' });
+    });
+  });
+  document.querySelectorAll('[data-goto]').forEach(a => a.addEventListener('click', e => {
+    e.preventDefault(); document.querySelector('.nav-btn[data-module="' + a.dataset.goto + '"]').click();
+  }));
+
+  // Copy buttons
+  if (typeof ClipboardJS !== 'undefined') {
+    const clip = new ClipboardJS('.copy-btn');
+    clip.on('success', e => { const t = e.trigger.textContent; e.trigger.textContent = 'Copied!'; setTimeout(() => e.trigger.textContent = t, 1200); e.clearSelection(); });
+  }
+
+  // Quiz: each question has data-answer and per-option explanations
+  document.querySelectorAll('.quiz-q').forEach(q => {
+    q.querySelectorAll('input[type=radio]').forEach(r => r.addEventListener('change', () => {
+      const fb = q.querySelector('.quiz-feedback');
+      const ok = r.value === q.dataset.answer;
+      fb.innerHTML = (ok ? '✓ Correct. ' : '✗ Not quite. ') + q.dataset.explain;
+      fb.style.color = ok ? 'var(--success)' : 'var(--danger)';
+      fb.style.padding = '8px';
+    }));
+  });
+
+  // ---------- Preprocessing playground ----------
+  const STOP = new Set(["a", "about", "above", "after", "again", "against", "ain", "all", "am", "an", "and", "any", "are", "aren", "aren't", "as", "at", "be", "because", "been", "before", "being", "below", "between", "both", "but", "by", "can", "couldn", "couldn't", "d", "did", "didn", "didn't", "do", "does", "doesn", "doesn't", "doing", "don", "don't", "down", "during", "each", "few", "for", "from", "further", "had", "hadn", "hadn't", "has", "hasn", "hasn't", "have", "haven", "haven't", "having", "he", "he'd", "he'll", "he's", "her", "here", "hers", "herself", "him", "himself", "his", "how", "i", "i'd", "i'll", "i'm", "i've", "if", "in", "into", "is", "isn", "isn't", "it", "it'd", "it'll", "it's", "its", "itself", "just", "ll", "m", "ma", "me", "mightn", "mightn't", "more", "most", "mustn", "mustn't", "my", "myself", "needn", "needn't", "no", "nor", "not", "now", "o", "of", "off", "on", "once", "only", "or", "other", "our", "ours", "ourselves", "out", "over", "own", "re", "s", "same", "shan", "shan't", "she", "she'd", "she'll", "she's", "should", "should've", "shouldn", "shouldn't", "so", "some", "such", "t", "than", "that", "that'll", "the", "their", "theirs", "them", "themselves", "then", "there", "these", "they", "they'd", "they'll", "they're", "they've", "this", "those", "through", "to", "too", "under", "until", "up", "ve", "very", "was", "wasn", "wasn't", "we", "we'd", "we'll", "we're", "we've", "were", "weren", "weren't", "what", "when", "where", "which", "while", "who", "whom", "why", "will", "with", "won", "won't", "wouldn", "wouldn't", "y", "you", "you'd", "you'll", "you're", "you've", "your", "yours", "yourself", "yourselves"]);
+  const NEG = new Set(['not', 'no', 'nor', 'never']);
+  function strip(w) {
+    if (w.length <= 4) return w;
+    for (const s of ['ational','ization','fulness','ousness','iveness','ingly','ments','ement','ness','ment','ing','ies','ied','edly','ed','ly','es','s']) {
+      if (w.endsWith(s) && w.length - s.length >= 3) return s === 'ies' || s === 'ied' ? w.slice(0, -3) + 'i' : w.slice(0, -s.length);
+    }
+    return w;
+  }
+  function esc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+  function runPlayground() {
+    let t = document.getElementById('pgText').value;
+    const $ = id => document.getElementById(id);
+    const lower = $('pgLower').checked, contr = $('pgContr').checked, punct = $('pgPunct').checked;
+    if (lower) t = t.toLowerCase();
+    if (contr) t = t.replace(/n't\b/gi, ' not');
+    let tokens;
+    if (punct) {
+      t = t.replace(/https?:\/\/\S+|www\.\S+/gi, ' ').replace(/[0-9]+/g, ' ');
+      tokens = t.match(/[A-Za-z]+/g) || [];
+    } else {
+      tokens = t.match(/https?:\/\/\S+|[A-Za-z0-9]+(?:'[A-Za-z]+)?|[^\sA-Za-z0-9]/g) || [];
+    }
+    const raw = tokens.length;
+    if ($('pgStop').checked) tokens = tokens.filter(w => !STOP.has(w.toLowerCase()) || ($('pgKeepNeg').checked && NEG.has(w.toLowerCase())));
+    if ($('pgStem').checked) tokens = tokens.map(w => strip(w));
+    const n = +$('pgN').value, grams = [];
+    for (let i = 0; i + n <= tokens.length; i++) grams.push(tokens.slice(i, i + n).join(' '));
+    document.getElementById('pgOut').innerHTML = grams.map(g => '<span class="chip">' + esc(g) + '</span>').join('') || '<em>(no tokens)</em>';
+    document.getElementById('pgStats').innerHTML = '<span>Tokens before filtering: <strong>' + raw + '</strong></span><span>After: <strong>' + tokens.length + '</strong></span><span>' + n + '-grams: <strong>' + grams.length + '</strong></span><span>Distinct: <strong>' + new Set(grams).size + '</strong></span>';
+  }
+  ['pgText','pgLower','pgContr','pgPunct','pgStop','pgKeepNeg','pgStem','pgN'].forEach(id => document.getElementById(id).addEventListener('input', runPlayground));
+  runPlayground();
+
+  // ---------- TF-IDF search (same math as scikit-learn's TfidfVectorizer) ----------
+  const SK_STOP = new Set(["a", "about", "above", "across", "after", "afterwards", "again", "against", "all", "almost", "alone", "along", "already", "also", "although", "always", "am", "among", "amongst", "amoungst", "amount", "an", "and", "another", "any", "anyhow", "anyone", "anything", "anyway", "anywhere", "are", "around", "as", "at", "back", "be", "became", "because", "become", "becomes", "becoming", "been", "before", "beforehand", "behind", "being", "below", "beside", "besides", "between", "beyond", "bill", "both", "bottom", "but", "by", "call", "can", "cannot", "cant", "co", "con", "could", "couldnt", "cry", "de", "describe", "detail", "do", "done", "down", "due", "during", "each", "eg", "eight", "either", "eleven", "else", "elsewhere", "empty", "enough", "etc", "even", "ever", "every", "everyone", "everything", "everywhere", "except", "few", "fifteen", "fifty", "fill", "find", "fire", "first", "five", "for", "former", "formerly", "forty", "found", "four", "from", "front", "full", "further", "get", "give", "go", "had", "has", "hasnt", "have", "he", "hence", "her", "here", "hereafter", "hereby", "herein", "hereupon", "hers", "herself", "him", "himself", "his", "how", "however", "hundred", "i", "ie", "if", "in", "inc", "indeed", "interest", "into", "is", "it", "its", "itself", "keep", "last", "latter", "latterly", "least", "less", "ltd", "made", "many", "may", "me", "meanwhile", "might", "mill", "mine", "more", "moreover", "most", "mostly", "move", "much", "must", "my", "myself", "name", "namely", "neither", "never", "nevertheless", "next", "nine", "no", "nobody", "none", "noone", "nor", "not", "nothing", "now", "nowhere", "of", "off", "often", "on", "once", "one", "only", "onto", "or", "other", "others", "otherwise", "our", "ours", "ourselves", "out", "over", "own", "part", "per", "perhaps", "please", "put", "rather", "re", "same", "see", "seem", "seemed", "seeming", "seems", "serious", "several", "she", "should", "show", "side", "since", "sincere", "six", "sixty", "so", "some", "somehow", "someone", "something", "sometime", "sometimes", "somewhere", "still", "such", "system", "take", "ten", "than", "that", "the", "their", "them", "themselves", "then", "thence", "there", "thereafter", "thereby", "therefore", "therein", "thereupon", "these", "they", "thick", "thin", "third", "this", "those", "though", "three", "through", "throughout", "thru", "thus", "to", "together", "too", "top", "toward", "towards", "twelve", "twenty", "two", "un", "under", "until", "up", "upon", "us", "very", "via", "was", "we", "well", "were", "what", "whatever", "when", "whence", "whenever", "where", "whereafter", "whereas", "whereby", "wherein", "whereupon", "wherever", "whether", "which", "while", "whither", "who", "whoever", "whole", "whom", "whose", "why", "will", "with", "within", "without", "would", "yet", "you", "your", "yours", "yourself", "yourselves"]);
+  const DOCS = ["Patient reports chest pain and shortness of breath", "Shortness of breath after climbing stairs",
+    "Mild headache and fever for two days", "Severe chest pain radiating to the left arm", "Fever, cough and sore throat"];
+  const tok = s => (s.toLowerCase().match(/\b\w\w+\b/g) || []).filter(w => !SK_STOP.has(w));
+  const docToks = DOCS.map(tok);
+  const vocab = [...new Set(docToks.flat())].sort();
+  const N = DOCS.length;
+  const idf = {}; vocab.forEach(t => { const df = docToks.filter(d => d.includes(t)).length; idf[t] = Math.log((1 + N) / (1 + df)) + 1; });
+  function vec(tokens) {
+    const v = {}; tokens.forEach(t => { if (t in idf) v[t] = (v[t] || 0) + 1; });
+    let norm = 0; for (const t in v) { v[t] *= idf[t]; norm += v[t] * v[t]; }
+    norm = Math.sqrt(norm) || 1; for (const t in v) v[t] /= norm; return v;
+  }
+  const docVecs = docToks.map(vec);
+  function runSearch() {
+    const qt = tok(document.getElementById('srQuery').value), q = vec(qt);
+    const rows = DOCS.map((d, i) => { let s = 0; for (const t in q) s += q[t] * (docVecs[i][t] || 0); return [s, d]; }).sort((a, b) => b[0] - a[0]);
+    document.getElementById('srTable').innerHTML = '<thead><tr><th>Cosine similarity</th><th>Note</th></tr></thead><tbody>' +
+      rows.map(r => '<tr><td>' + r[0].toFixed(3) + '</td><td>' + esc(r[1]) + '</td></tr>').join('') + '</tbody>';
+    const known = qt.filter(t => t in idf), unknown = qt.filter(t => !(t in idf));
+    document.getElementById('srTerms').innerHTML = 'Query terms used: <strong>' + (known.map(t => esc(t) + ' (idf ' + idf[t].toFixed(2) + ')').join(', ') || 'none') + '</strong>' +
+      (unknown.length ? ' · Ignored (not in vocabulary): ' + esc(unknown.join(', ')) : '');
+  }
+  document.getElementById('srQuery').addEventListener('input', runSearch);
+  runSearch();
+</script>
+</body>
+</html>

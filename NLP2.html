@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Module 14: Classic NLP II: Text Classification, Topics & Word Embeddings | IAF 604</title>
+  <meta name="description" content="IAF 604 Module 14: Naive Bayes and linear text classifiers, evaluation and error analysis, LDA and NMF topic models, LSA and word2vec embeddings." />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/clipboard@2.0.11/dist/clipboard.min.js"></script>
+  <style>
+    :root {
+      --bg0: #070A12; --bg1: #0B1020; --panel: #0F172A; --panel2: #0B1226;
+      --text: #EAF0FF; --muted: rgba(234,240,255,0.75); --border: rgba(148,163,184,0.14);
+      --primary: #60A5FA; --secondary: #A78BFA; --success: #34D399; --danger: #FB7185;
+      --warning: #FBBF24; --radius: 16px; --mono: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', monospace;
+    }
+    [data-theme="day"] {
+      --bg0: #F8FAFC; --bg1: #F1F5F9; --panel: #FFFFFF; --panel2: #F8FAFC;
+      --text: #0F172A; --muted: rgba(15,23,42,0.75); --border: rgba(148,163,184,0.25);
+      --primary: #2563EB; --secondary: #7C3AED;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg0); color: var(--text); line-height: 1.7;
+      transition: background 0.3s, color 0.3s;
+    }
+    .container { max-width: 1500px; margin: 0 auto; padding: 22px; }
+    .theme-toggle-container { position: fixed; top: 20px; right: 20px; z-index: 1000; }
+    .theme-toggle {
+      display: inline-flex; align-items: center; gap: 10px; padding: 12px 18px;
+      border-radius: 50px; background: var(--panel); border: 1px solid var(--border);
+      cursor: pointer; backdrop-filter: blur(10px);
+    }
+    header {
+      background: linear-gradient(135deg, color-mix(in srgb, var(--panel) 94%, var(--primary) 6%), color-mix(in srgb, var(--panel2) 92%, var(--secondary) 8%));
+      padding: 28px; border-radius: 22px; margin-bottom: 24px; border: 1px solid var(--border);
+    }
+    .badge { display: inline-flex; gap: 10px; padding: 8px 16px; background: color-mix(in srgb, var(--panel2) 84%, transparent); border-radius: 50px; margin-top: 12px; }
+    .module-nav { display: flex; gap: 10px; margin: 20px 0; flex-wrap: wrap; }
+    .nav-btn {
+      padding: 12px 20px; border-radius: 50px; background: var(--panel);
+      border: 1px solid var(--border); color: var(--text); font-weight: 600; cursor: pointer;
+      transition: all 0.2s;
+    }
+    .nav-btn.active { background: linear-gradient(135deg, var(--primary), var(--secondary)); color: white; border: none; }
+    .module-content { display: none; animation: fadeIn 0.4s ease; }
+    .module-content.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    .panel { background: var(--panel); border-radius: var(--radius); border: 1px solid var(--border); margin-bottom: 24px; overflow: hidden; }
+    .section { padding: 24px; }
+    .section h3 { font-size: 1.5rem; margin-bottom: 20px; display: flex; gap: 12px; border-bottom: 1px solid var(--border); padding-bottom: 12px; }
+    .section h4 { font-size: 1.2rem; margin: 20px 0 12px 0; color: var(--primary); }
+    .info-box, .pro-tip, .common-pitfall, .explanation-box, .performance-box {
+      padding: 20px; margin: 20px 0; border-radius: 0 var(--radius) var(--radius) 0; position: relative;
+    }
+    .info-box { border-left: 4px solid var(--primary); background: rgba(96,165,250,0.05); }
+    .info-box::before { content: '📖 Key Concept'; position: absolute; top: -10px; left: 20px; background: var(--panel); padding: 0 10px; font-size: 12px; }
+    .pro-tip { border-left: 4px solid var(--success); background: rgba(52,211,153,0.05); }
+    .pro-tip::before { content: '💡 Pro Tip'; position: absolute; top: -10px; left: 20px; background: var(--panel); padding: 0 10px; }
+    .common-pitfall { border-left: 4px solid var(--danger); background: rgba(251,113,133,0.05); }
+    .common-pitfall::before { content: '⚠️ Watch Out!'; position: absolute; top: -10px; left: 20px; background: var(--panel); padding: 0 10px; }
+    .performance-box { border-left: 4px solid var(--warning); background: rgba(251,191,36,0.05); }
+    .performance-box::before { content: '📊 Performance Impact'; position: absolute; top: -10px; left: 20px; background: var(--panel); padding: 0 10px; }
+    .concept-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; margin: 20px 0; }
+    .concept-card { background: var(--panel2); padding: 20px; border-radius: var(--radius); border: 1px solid var(--border); }
+    .detailed-table { width: 100%; border-collapse: separate; border-spacing: 0; border-radius: 12px; border: 1px solid var(--border); background: var(--panel2); margin: 16px 0; }
+    .detailed-table th, .detailed-table td { padding: 12px 16px; border-bottom: 1px solid var(--border); text-align: left; }
+    .detailed-table tr:last-child td { border-bottom: none; }
+    .dataframe-table { width: 100%; border-collapse: collapse; font-size: 13px; font-family: var(--mono); background: var(--panel2); border-radius: 12px; overflow: hidden; }
+    .dataframe-table th, .dataframe-table td { padding: 8px 12px; border: 1px solid var(--border); text-align: center; }
+    .dataframe-table th { background: var(--primary); color: white; font-weight: 600; }
+    .code-container { position: relative; margin: 20px 0; }
+    .code-block {
+      background: #1E1E2E; padding: 20px; border-radius: var(--radius); font-family: var(--mono);
+      font-size: 13px; overflow-x: auto; border: 1px solid var(--border);
+      color: #e0e0e0; line-height: 1.5;
+    }
+    [data-theme="day"] .code-block { background: #282C34; color: #ABB2BF; }
+    .copy-btn {
+      position: absolute; top: 10px; right: 10px; background: var(--primary);
+      color: white; border: none; padding: 6px 12px; border-radius: 6px;
+      cursor: pointer; font-size: 12px; z-index: 10;
+    }
+    .keyword { color: #C678DD; } .string { color: #98C379; } .comment { color: #5C6370; font-style: italic; }
+    .function { color: #61AFEF; } .number { color: #D19A66; }
+    .btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 20px; border-radius: 12px; font-weight: 600; cursor: pointer; background: var(--panel); border: 1px solid var(--border); }
+    .btn-primary { background: linear-gradient(135deg, var(--primary), var(--secondary)); color: white; border: none; }
+    .metric-card { background: linear-gradient(135deg, var(--panel2), var(--panel)); padding: 20px; border-radius: var(--radius); text-align: center; border: 1px solid var(--border); }
+    .metric-value { font-size: 32px; font-weight: bold; color: var(--primary); }
+    .math-equation { text-align: center; margin: 15px 0; font-size: 1.1rem; }
+    .badge-success { background: var(--success); color: #000; padding: 4px 8px; border-radius: 20px; font-size: 12px; }
+    footer { text-align: center; margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--border); color: var(--muted); }
+  
+    .output-label { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: -8px 0 6px 4px; }
+    .output-block { background: var(--panel2); border: 1px dashed var(--border); border-radius: 12px; padding: 14px 16px; font-family: var(--mono); font-size: 12.5px; line-height: 1.45; overflow-x: auto; white-space: pre; margin-bottom: 20px; }
+    .section p { margin: 10px 0; }
+    .section ul, .section ol { margin: 10px 0 10px 24px; }
+    .pipeline { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 18px 0; }
+    .pipeline .step { background: var(--panel2); border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px; font-weight: 600; }
+    .pipeline .arrow { color: var(--muted); }
+    .playground textarea, .playground input[type=text] { width: 100%; background: var(--panel2); color: var(--text); border: 1px solid var(--border); border-radius: 12px; padding: 12px; font: 14px/1.5 var(--mono); }
+    .playground label { margin-right: 16px; white-space: nowrap; }
+    .playground select { background: var(--panel2); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 4px 8px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+    .chip { font-family: var(--mono); font-size: 13px; padding: 3px 10px; border-radius: 20px; background: color-mix(in srgb, var(--primary) 18%, transparent); border: 1px solid color-mix(in srgb, var(--primary) 40%, transparent); }
+    .chip.pos { background: rgba(52,211,153,.18); border-color: rgba(52,211,153,.5); }
+    .chip.neg { background: rgba(251,113,133,.18); border-color: rgba(251,113,133,.5); }
+    .chip.neutral { opacity: .55; }
+    .stat-row { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 8px; color: var(--muted); font-size: 14px; }
+    .meter { height: 14px; border-radius: 10px; background: linear-gradient(90deg, var(--danger), var(--warning), var(--success)); position: relative; margin: 14px 0 6px; }
+    .meter .needle { position: absolute; top: -5px; width: 4px; height: 24px; background: var(--text); border-radius: 2px; transform: translateX(-2px); transition: left .3s; }
+    .exercise { border: 1px solid var(--secondary); border-radius: var(--radius); padding: 20px; background: color-mix(in srgb, var(--secondary) 6%, transparent); }
+    details.solution { margin-top: 16px; }
+    details.solution summary { cursor: pointer; font-weight: 600; color: var(--primary); }
+    .quiz-q { background: var(--panel2); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 18px; margin: 14px 0; }
+    .quiz-q label { display: block; margin: 6px 0; cursor: pointer; }
+    .quiz-feedback { margin-top: 8px; border-radius: 8px; }
+    .nav-btn:focus-visible, .btn:focus-visible, .copy-btn:focus-visible, .theme-toggle:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+    img.figure { max-width: 100%; border-radius: 12px; border: 1px solid var(--border); background: #fff; display: block; margin: 8px auto 20px; }
+  </style>
+  <script src="js/course-nav.js" defer></script>
+</head>
+<body data-theme="night">
+<div class="theme-toggle-container"><button class="theme-toggle" id="themeToggle" aria-label="Switch between night and day mode"><span class="label">Night Mode</span></button></div>
+<div class="container">
+  <header>
+    <h1>🗂️ Module 14: Classic NLP II: Text Classification, Topics &amp; Word Embeddings</h1>
+    <h2>Training models on text, finding themes, and giving words meaning</h2>
+    <div class="badge"><i class="fas fa-robot"></i> Naive Bayes | Logistic Regression | Linear SVM | Evaluation | Error Analysis | LDA &amp; NMF | LSA | word2vec</div>
+    <p><strong>🎯 Learning objectives:</strong> build leak-free text classification pipelines, explain how Naive Bayes scores a document, compare and tune linear models, read their errors and weights, discover topics without labels, and see how word embeddings capture meaning that bag-of-words misses.</p>
+  </header>
+
+  <div class="module-nav" role="tablist">
+    <button class="nav-btn active" data-module="pipeline" role="tab" aria-selected="true">1. Classification Pipeline</button>
+    <button class="nav-btn" data-module="nb" role="tab" aria-selected="false">2. Naive Bayes</button>
+    <button class="nav-btn" data-module="linear" role="tab" aria-selected="false">3. Linear Models</button>
+    <button class="nav-btn" data-module="eval" role="tab" aria-selected="false">4. Evaluation &amp; Tuning</button>
+    <button class="nav-btn" data-module="topics" role="tab" aria-selected="false">5. Topic Modeling</button>
+    <button class="nav-btn" data-module="embed" role="tab" aria-selected="false">6. Word Embeddings</button>
+    <button class="nav-btn" data-module="quiz" role="tab" aria-selected="false">7. Exercise &amp; Quiz</button>
+  </div>
+
+<!-- ================= 1. PIPELINE ================= -->
+<div id="pipeline" class="module-content active">
+  <div class="panel section">
+    <h3><i class="fas fa-diagram-project"></i> 1.1 Text classification</h3>
+    <p><strong>Text classification</strong> assigns a label to a document: positive or negative review, spam or not, which department a ticket belongs to, whether a note mentions a condition. It is supervised learning (Module 6) with one extra step at the front: turning text into features (Module 13).</p>
+    <div class="pipeline">
+      <span class="step">Reviews (text)</span><span class="arrow">→</span>
+      <span class="step">Train / test split</span><span class="arrow">→</span>
+      <span class="step">Vectorizer (fit on train)</span><span class="arrow">→</span>
+      <span class="step">Classifier</span><span class="arrow">→</span>
+      <span class="step">Evaluate on test</span>
+    </div>
+    <div class="info-box">Put the vectorizer and the model in one scikit-learn <code>Pipeline</code>. Then <code>cross_val_score</code> and <code>GridSearchCV</code> refit the vocabulary and idf inside every fold, so no information from validation folds leaks into training. Text is high-dimensional, so leakage here inflates scores quickly.</div>
+    <p>We keep using the 2,000 movie reviews from <a href="NLP1.html">Module 13</a> (<a href="movie_reviews.csv" download>movie_reviews.csv</a>). The classes are balanced (1,000 each), so accuracy is a fair headline metric; we still report precision, recall and F1.</p>
+  </div>
+  <div class="panel section">
+    <h3><i class="fas fa-table"></i> 1.2 The models in this module</h3>
+    <table class="detailed-table">
+      <thead><tr><th>Model</th><th>Idea</th><th>Strengths</th><th>Weaknesses</th></tr></thead>
+      <tbody>
+        <tr><td>Multinomial Naive Bayes</td><td>Word probabilities per class, combined with Bayes' rule</td><td>Very fast, works with little data, strong baseline</td><td>Assumes words are independent; probabilities are over-confident</td></tr>
+        <tr><td>Logistic regression</td><td>One weight per word, summed and squashed by a sigmoid</td><td>Calibrated probabilities, readable weights</td><td>Linear: cannot model word interactions by itself</td></tr>
+        <tr><td>Linear SVM</td><td>Maximum-margin linear boundary</td><td>Often the most accurate on TF-IDF with n-grams</td><td>No probabilities by default</td></tr>
+      </tbody>
+    </table>
+    <div class="pro-tip">Why not Random Forest or XGBoost from the final project? They work, but on tens of thousands of sparse word features linear models are usually as accurate, far faster, and easier to explain.</div>
+  </div>
+</div>
+
+<!-- ================= 2. NAIVE BAYES ================= -->
+<div id="nb" class="module-content">
+  <div class="panel section">
+    <h3><i class="fas fa-dice"></i> 2.1 How Naive Bayes scores a document</h3>
+    <p>Bayes' rule gives the probability of class \(c\) given document \(d\). The "naive" assumption is that words occur independently given the class, so the likelihood is a product over words:</p>
+    <div class="math-equation">\[ P(c \mid d) \;\propto\; P(c) \prod_{w \in d} P(w \mid c) \]</div>
+    <p>Each word probability is estimated from counts, with <strong>Laplace (add-one) smoothing</strong> so that a word never seen with a class does not zero out the whole product (\(V\) is the vocabulary size):</p>
+    <div class="math-equation">\[ P(w \mid c) = \frac{\text{count}(w, c) + 1}{\sum_{w'} \text{count}(w', c) + V} \]</div>
+    <p>In practice we add logarithms instead of multiplying many small numbers. The class with the largest log score wins.</p>
+<h4>Naive Bayes by hand on five tiny reviews, checked against scikit-learn</h4>
+<div class="code-container">
+  <button class="copy-btn" data-clipboard-target="#code1">Copy</button>
+  <pre class="code-block" id="code1"><code><span class="keyword">import</span> numpy <span class="keyword">as</span> np
+<span class="keyword">from</span> sklearn.feature_extraction.text <span class="keyword">import</span> CountVectorizer
+<span class="keyword">from</span> sklearn.naive_bayes <span class="keyword">import</span> MultinomialNB
+
+train = [<span class="string">&quot;great fun great cast&quot;</span>, <span class="string">&quot;loved it great&quot;</span>, <span class="string">&quot;boring plot&quot;</span>, <span class="string">&quot;boring and bad&quot;</span>, <span class="string">&quot;bad acting&quot;</span>]
+y     = [<span class="string">&quot;pos&quot;</span>, <span class="string">&quot;pos&quot;</span>, <span class="string">&quot;neg&quot;</span>, <span class="string">&quot;neg&quot;</span>, <span class="string">&quot;neg&quot;</span>]
+
+cv = CountVectorizer()
+X = cv.fit_transform(train)
+vocab = cv.get_feature_names_out()
+V = <span class="function">len</span>(vocab)
+
+<span class="comment"># Naive Bayes by hand with Laplace (add-one) smoothing</span>
+priors, likelihood = {}, {}
+<span class="keyword">for</span> c <span class="keyword">in</span> [<span class="string">&quot;pos&quot;</span>, <span class="string">&quot;neg&quot;</span>]:
+    rows = X[[i <span class="keyword">for</span> i, label <span class="keyword">in</span> <span class="function">enumerate</span>(y) <span class="keyword">if</span> label == c]]
+    counts = np.asarray(rows.<span class="function">sum</span>(axis=<span class="number">0</span>)).ravel()
+    priors[c] = rows.shape[<span class="number">0</span>] / <span class="function">len</span>(y)
+    likelihood[c] = (counts + <span class="number">1</span>) / (counts.<span class="function">sum</span>() + V)
+
+new = <span class="string">&quot;great but boring plot&quot;</span>
+words = [w <span class="keyword">for</span> w <span class="keyword">in</span> new.split() <span class="keyword">if</span> w <span class="keyword">in</span> cv.vocabulary_]   <span class="comment"># &quot;but&quot; is unseen -&gt; ignored</span>
+scores = {c: np.log(priors[c]) + <span class="function">sum</span>(np.log(likelihood[c][cv.vocabulary_[w]]) <span class="keyword">for</span> w <span class="keyword">in</span> words)
+          <span class="keyword">for</span> c <span class="keyword">in</span> priors}
+<span class="function">print</span>(<span class="string">&quot;Log scores:&quot;</span>, {c: <span class="function">round</span>(s, <span class="number">3</span>) <span class="keyword">for</span> c, s <span class="keyword">in</span> scores.items()})
+probs = np.exp(<span class="function">list</span>(scores.values())); probs /= probs.<span class="function">sum</span>()
+<span class="function">print</span>(<span class="string">&quot;By hand  P(pos), P(neg):&quot;</span>, probs.<span class="function">round</span>(<span class="number">3</span>))
+
+nb = MultinomialNB(alpha=<span class="number">1.0</span>).fit(X, y)                  <span class="comment"># classes sorted: [&#x27;neg&#x27;, &#x27;pos&#x27;]</span>
+<span class="function">print</span>(<span class="string">&quot;sklearn  P(neg), P(pos):&quot;</span>, nb.predict_proba(cv.transform([new]))[<span class="number">0</span>].<span class="function">round</span>(<span class="number">3</span>))</code></pre>
+</div>
+<div class="output-label">Output</div>
+<pre class="output-block">Log scores: {&#x27;pos&#x27;: np.float64(-8.03), &#x27;neg&#x27;: np.float64(-7.219)}
+By hand  P(pos), P(neg): [0.308 0.692]
+sklearn  P(neg), P(pos): [0.692 0.308]</pre>
+    <div class="pro-tip">"great" pulls toward positive, "boring" and "plot" pull toward negative, and the prior (3 of 5 training reviews are negative) adds a small push. The hand calculation matches <code>MultinomialNB(alpha=1.0)</code> exactly; <code>alpha</code> is the smoothing amount. "but" was never seen in training, so it is ignored.</div>
+  </div>
+</div>
+
+<!-- ================= 3. LINEAR ================= -->
+<div id="linear" class="module-content">
+  <div class="panel section">
+    <h3><i class="fas fa-chart-simple"></i> 3.1 Comparing four pipelines</h3>
+    <p>We hold out 20% of the reviews as a test set, compare models with 5-fold cross-validation on the training set, and look at the test set once at the end.</p>
+<h4>Naive Bayes, logistic regression and a linear SVM</h4>
+<div class="code-container">
+  <button class="copy-btn" data-clipboard-target="#code2">Copy</button>
+  <pre class="code-block" id="code2"><code><span class="keyword">import</span> os
+<span class="keyword">import</span> pandas <span class="keyword">as</span> pd
+<span class="keyword">from</span> sklearn.model_selection <span class="keyword">import</span> train_test_split, cross_val_score
+<span class="keyword">from</span> sklearn.pipeline <span class="keyword">import</span> make_pipeline
+<span class="keyword">from</span> sklearn.feature_extraction.text <span class="keyword">import</span> CountVectorizer, TfidfVectorizer
+<span class="keyword">from</span> sklearn.naive_bayes <span class="keyword">import</span> MultinomialNB
+<span class="keyword">from</span> sklearn.linear_model <span class="keyword">import</span> LogisticRegression
+<span class="keyword">from</span> sklearn.svm <span class="keyword">import</span> LinearSVC
+
+path = <span class="string">&quot;movie_reviews.csv&quot;</span> <span class="keyword">if</span> os.path.exists(<span class="string">&quot;movie_reviews.csv&quot;</span>) \
+       <span class="keyword">else</span> <span class="string">&quot;https://ali2449.github.io/604_ML/movie_reviews.csv&quot;</span>
+df = pd.read_csv(path)
+X_train, X_test, y_train, y_test = train_test_split(
+    df[<span class="string">&quot;review&quot;</span>], df[<span class="string">&quot;sentiment&quot;</span>], test_size=<span class="number">0.2</span>, stratify=df[<span class="string">&quot;sentiment&quot;</span>], random_state=<span class="number">42</span>)
+
+models = {
+    <span class="string">&quot;Naive Bayes (counts)&quot;</span>:         make_pipeline(CountVectorizer(min_df=<span class="number">2</span>), MultinomialNB()),
+    <span class="string">&quot;Naive Bayes (TF-IDF)&quot;</span>:         make_pipeline(TfidfVectorizer(min_df=<span class="number">2</span>), MultinomialNB()),
+    <span class="string">&quot;Logistic Regression (TF-IDF)&quot;</span>: make_pipeline(TfidfVectorizer(min_df=<span class="number">2</span>, sublinear_tf=<span class="keyword">True</span>),
+                                                  LogisticRegression(max_iter=<span class="number">1000</span>)),
+    <span class="string">&quot;Linear SVM (TF-IDF, 1-2 grams)&quot;</span>: make_pipeline(TfidfVectorizer(min_df=<span class="number">2</span>, ngram_range=(<span class="number">1</span>, <span class="number">2</span>), sublinear_tf=<span class="keyword">True</span>),
+                                                    LinearSVC(C=<span class="number">1.0</span>)),
+}
+rows = []
+<span class="keyword">for</span> name, pipe <span class="keyword">in</span> models.items():
+    cv_acc = cross_val_score(pipe, X_train, y_train, cv=<span class="number">5</span>, scoring=<span class="string">&quot;accuracy&quot;</span>)
+    test_acc = pipe.fit(X_train, y_train).score(X_test, y_test)
+    rows.append({<span class="string">&quot;model&quot;</span>: name, <span class="string">&quot;CV accuracy&quot;</span>: <span class="string">f&quot;</span>{cv_acc.mean():<span class="string">.3f</span>}<span class="string"> ± </span>{cv_acc.std():<span class="string">.3f</span>}<span class="string">&quot;</span>,
+                 <span class="string">&quot;test accuracy&quot;</span>: <span class="function">round</span>(test_acc, <span class="number">3</span>)})
+<span class="function">print</span>(pd.DataFrame(rows).to_string(index=<span class="keyword">False</span>))</code></pre>
+</div>
+<div class="output-label">Output</div>
+<pre class="output-block">                         model   CV accuracy  test accuracy
+          Naive Bayes (counts) 0.825 ± 0.018          0.810
+          Naive Bayes (TF-IDF) 0.814 ± 0.027          0.810
+  Logistic Regression (TF-IDF) 0.867 ± 0.019          0.863
+Linear SVM (TF-IDF, 1-2 grams) 0.879 ± 0.016          0.873</pre>
+    <div class="performance-box">The linear models beat Naive Bayes by about 5 points. Adding bigrams to the SVM keeps phrases such as "not funny" and "the best", which helps a little more. Expect the exact numbers to move by a point or so with a different random split; that is why we look at the cross-validation spread (±) and not one number.</div>
+    <div class="common-pitfall">scikit-learn 1.10 renamed logistic regression's <code>C</code> to <code>alpha</code> (with <code>alpha = 1/C</code>) and shows a warning if you pass <code>C</code>. The code here uses the default strength, which is the same in every version. <code>LinearSVC(C=...)</code> is unchanged.</div>
+  </div>
+
+  <div class="panel section">
+    <h3><i class="fas fa-flask"></i> 3.2 Interactive: what a linear model "sees"</h3>
+    <p>This demo uses the 1,500 strongest word weights from a logistic regression trained on all 2,000 reviews (binary word presence). Each word you type adds its weight; the sum goes through a sigmoid to give P(positive). Type your own review, then try "not bad at all".</p>
+    <div class="playground">
+      <textarea id="sentText" rows="3" aria-label="Review to score">A brilliant, moving film with a terrific cast, though the plot drags a little.</textarea>
+      <div class="meter" aria-hidden="true"><div class="needle" id="sentNeedle"></div></div>
+      <div class="stat-row"><span>Negative</span><span style="margin-left:auto">Positive</span></div>
+      <p id="sentResult" aria-live="polite" style="font-weight:600"></p>
+      <div class="chips" id="sentChips"></div>
+      <p class="stat-row">Green words push toward positive, red toward negative, faded words have no weight in this model.</p>
+    </div>
+    <div class="common-pitfall">"not bad at all" scores <em>negative</em>: the model only sees "not" and "bad" as separate words, and "bad" is the strongest negative word in the corpus. This is the core weakness of bag-of-words. Bigrams help a little; models that read words in context (transformers) fix it properly.</div>
+  </div>
+</div>
+
+<!-- ================= 4. EVAL ================= -->
+<div id="eval" class="module-content">
+  <div class="panel section">
+    <h3><i class="fas fa-bullseye"></i> 4.1 Evaluation, model weights and error analysis</h3>
+    <p>The metrics are the same as in Module 6: precision, recall, F1, the confusion matrix and ROC AUC. With text we can also <strong>read</strong> the model: the largest weights show which words drive each class, and the most confident mistakes show where the representation fails.</p>
+<h4>Classification report, confusion matrix, top words and the worst mistake</h4>
+<div class="code-container">
+  <button class="copy-btn" data-clipboard-target="#code3">Copy</button>
+  <pre class="code-block" id="code3"><code><span class="keyword">import</span> os
+<span class="keyword">import</span> numpy <span class="keyword">as</span> np
+<span class="keyword">import</span> pandas <span class="keyword">as</span> pd
+<span class="keyword">import</span> matplotlib
+<span class="keyword">import</span> matplotlib.pyplot <span class="keyword">as</span> plt
+<span class="keyword">from</span> sklearn.model_selection <span class="keyword">import</span> train_test_split
+<span class="keyword">from</span> sklearn.pipeline <span class="keyword">import</span> make_pipeline
+<span class="keyword">from</span> sklearn.feature_extraction.text <span class="keyword">import</span> TfidfVectorizer
+<span class="keyword">from</span> sklearn.linear_model <span class="keyword">import</span> LogisticRegression
+<span class="keyword">from</span> sklearn.metrics <span class="keyword">import</span> classification_report, ConfusionMatrixDisplay, roc_auc_score
+
+path = <span class="string">&quot;movie_reviews.csv&quot;</span> <span class="keyword">if</span> os.path.exists(<span class="string">&quot;movie_reviews.csv&quot;</span>) \
+       <span class="keyword">else</span> <span class="string">&quot;https://ali2449.github.io/604_ML/movie_reviews.csv&quot;</span>
+df = pd.read_csv(path)
+X_train, X_test, y_train, y_test = train_test_split(
+    df[<span class="string">&quot;review&quot;</span>], df[<span class="string">&quot;sentiment&quot;</span>], test_size=<span class="number">0.2</span>, stratify=df[<span class="string">&quot;sentiment&quot;</span>], random_state=<span class="number">42</span>)
+
+clf = make_pipeline(TfidfVectorizer(min_df=<span class="number">2</span>, sublinear_tf=<span class="keyword">True</span>),
+                    LogisticRegression(max_iter=<span class="number">1000</span>))
+clf.fit(X_train, y_train)
+pred = clf.predict(X_test)
+proba = clf.predict_proba(X_test)[:, <span class="function">list</span>(clf.classes_).index(<span class="string">&quot;positive&quot;</span>)]
+
+<span class="function">print</span>(classification_report(y_test, pred, digits=<span class="number">3</span>))
+<span class="function">print</span>(<span class="string">&quot;ROC AUC:&quot;</span>, <span class="function">round</span>(roc_auc_score(y_test == <span class="string">&quot;positive&quot;</span>, proba), <span class="number">3</span>))
+ConfusionMatrixDisplay.from_predictions(y_test, pred, cmap=<span class="string">&quot;Blues&quot;</span>)
+plt.title(<span class="string">&quot;Logistic regression on TF-IDF&quot;</span>); plt.tight_layout(); plt.show()
+
+<span class="comment"># Which words push a review toward each class?</span>
+vec, lr = clf.named_steps[<span class="string">&quot;tfidfvectorizer&quot;</span>], clf.named_steps[<span class="string">&quot;logisticregression&quot;</span>]
+coefs = pd.Series(lr.coef_[<span class="number">0</span>], index=vec.get_feature_names_out()).sort_values()
+<span class="function">print</span>(<span class="string">&quot;Most negative words:&quot;</span>, <span class="string">&quot;, &quot;</span>.join(coefs.index[:<span class="number">12</span>]))
+<span class="function">print</span>(<span class="string">&quot;Most positive words:&quot;</span>, <span class="string">&quot;, &quot;</span>.join(coefs.index[-<span class="number">12</span>:][::-<span class="number">1</span>]))
+
+<span class="comment"># Error analysis: the reviews the model was most confidently wrong about</span>
+test = pd.DataFrame({<span class="string">&quot;review&quot;</span>: X_test, <span class="string">&quot;true&quot;</span>: y_test, <span class="string">&quot;p_pos&quot;</span>: proba})
+test[<span class="string">&quot;wrong_by&quot;</span>] = np.where(test[<span class="string">&quot;true&quot;</span>] == <span class="string">&quot;positive&quot;</span>, <span class="number">1</span> - test[<span class="string">&quot;p_pos&quot;</span>], test[<span class="string">&quot;p_pos&quot;</span>])
+<span class="keyword">for</span> _, r <span class="keyword">in</span> test.sort_values(<span class="string">&quot;wrong_by&quot;</span>, ascending=<span class="keyword">False</span>).head(<span class="number">1</span>).iterrows():
+    <span class="function">print</span>(<span class="string">f&quot;</span><span class="string">\nTrue: </span>{r.true}<span class="string"> | P(positive) = </span>{r.p_pos:<span class="string">.2f</span>}<span class="string">\n  </span>{r.review[:<span class="number">220</span>]}<span class="string">...</span><span class="string">&quot;</span>)</code></pre>
+</div>
+<div class="output-label">Output</div>
+<pre class="output-block">              precision    recall  f1-score   support
+
+    negative      0.876     0.845     0.860       200
+    positive      0.850     0.880     0.865       200
+
+    accuracy                          0.863       400
+   macro avg      0.863     0.863     0.862       400
+weighted avg      0.863     0.863     0.862       400
+
+ROC AUC: 0.941
+Most negative words: bad, worst, boring, nothing, script, plot, supposed, have, why, stupid, waste, mess
+Most positive words: great, also, perfect, very, excellent, well, life, best, world, hilarious, overall, many
+
+True: positive | P(positive) = 0.35
+  in october of 1997 , audiences were dazzled by the horror surprise hit i know what you did last summer .  the film went on to gross over 70 million dollars in the u . s . , and even developed a cult following , much like...</pre>
+    <img class="figure" src="img/nlp_confusion.png" alt="Confusion matrix for logistic regression on the 400 test reviews: 169 negatives and 176 positives correct, 31 negatives predicted positive, 24 positives predicted negative." width="480">
+    <div class="pro-tip">Read the mistakes, not only the scores. The most confidently wrong review above opens by describing a <em>different</em> film that the critic disliked, before praising the one being reviewed. A bag of words cannot tell which film each sentence is about. Error analysis like this tells you what to try next (bigrams, better preprocessing, or a contextual model).</div>
+    <div class="common-pitfall">Words such as "also", "have" and "plot" carry strong weights. They are not sentiment words; they reflect writing style in this particular corpus (critics who dislike a film complain about the plot). Weights describe the data the model saw, not general truths about language.</div>
+  </div>
+
+  <div class="panel section">
+    <h3><i class="fas fa-gears"></i> 4.2 Tuning the whole pipeline</h3>
+    <p>Preprocessing settings are hyperparameters too. With a <code>Pipeline</code>, <code>GridSearchCV</code> can tune the vectorizer and the model together using the <code>step__parameter</code> naming.</p>
+<h4>Grid search over n-grams, min_df and the SVM's C</h4>
+<div class="code-container">
+  <button class="copy-btn" data-clipboard-target="#code4">Copy</button>
+  <pre class="code-block" id="code4"><code><span class="keyword">import</span> os
+<span class="keyword">import</span> pandas <span class="keyword">as</span> pd
+<span class="keyword">from</span> sklearn.model_selection <span class="keyword">import</span> train_test_split, GridSearchCV
+<span class="keyword">from</span> sklearn.pipeline <span class="keyword">import</span> Pipeline
+<span class="keyword">from</span> sklearn.feature_extraction.text <span class="keyword">import</span> TfidfVectorizer
+<span class="keyword">from</span> sklearn.svm <span class="keyword">import</span> LinearSVC
+
+path = <span class="string">&quot;movie_reviews.csv&quot;</span> <span class="keyword">if</span> os.path.exists(<span class="string">&quot;movie_reviews.csv&quot;</span>) \
+       <span class="keyword">else</span> <span class="string">&quot;https://ali2449.github.io/604_ML/movie_reviews.csv&quot;</span>
+df = pd.read_csv(path)
+X_train, X_test, y_train, y_test = train_test_split(
+    df[<span class="string">&quot;review&quot;</span>], df[<span class="string">&quot;sentiment&quot;</span>], test_size=<span class="number">0.2</span>, stratify=df[<span class="string">&quot;sentiment&quot;</span>], random_state=<span class="number">42</span>)
+
+pipe = Pipeline([
+    (<span class="string">&quot;tfidf&quot;</span>, TfidfVectorizer(sublinear_tf=<span class="keyword">True</span>)),
+    (<span class="string">&quot;clf&quot;</span>, LinearSVC()),
+])
+grid = {
+    <span class="string">&quot;tfidf__ngram_range&quot;</span>: [(<span class="number">1</span>, <span class="number">1</span>), (<span class="number">1</span>, <span class="number">2</span>)],
+    <span class="string">&quot;tfidf__min_df&quot;</span>: [<span class="number">1</span>, <span class="number">3</span>],
+    <span class="string">&quot;clf__C&quot;</span>: [<span class="number">0.1</span>, <span class="number">1</span>, <span class="number">10</span>],
+}
+<span class="comment"># The vectorizer is refit inside every fold, so no vocabulary leaks from validation data</span>
+search = GridSearchCV(pipe, grid, cv=<span class="number">5</span>, scoring=<span class="string">&quot;f1_macro&quot;</span>, n_jobs=-<span class="number">1</span>)
+search.fit(X_train, y_train)
+<span class="function">print</span>(<span class="string">&quot;Best settings:&quot;</span>, search.best_params_)
+<span class="function">print</span>(<span class="string">f&quot;</span><span class="string">Best CV macro F1: </span>{search.best_score_:<span class="string">.3f</span>}<span class="string">&quot;</span>)
+<span class="function">print</span>(<span class="string">f&quot;</span><span class="string">Test accuracy:    </span>{search.score(X_test, y_test):<span class="string">.3f</span>}<span class="string">&quot;</span>)</code></pre>
+</div>
+<div class="output-label">Output</div>
+<pre class="output-block">Best settings: {&#x27;clf__C&#x27;: 10, &#x27;tfidf__min_df&#x27;: 3, &#x27;tfidf__ngram_range&#x27;: (1, 2)}
+Best CV macro F1: 0.883
+Test accuracy:    0.892</pre>
+    <div class="performance-box">The best setting uses unigrams plus bigrams, <code>min_df=3</code> and <code>C=10</code>, reaching about 0.88 macro F1 in cross-validation. The 12 settings × 5 folds take under a minute on a laptop. On a larger corpus, use <code>RandomizedSearchCV</code> or tune the vectorizer first.</div>
+  </div>
+</div>
+
+<!-- ================= 5. TOPICS ================= -->
+<div id="topics" class="module-content">
+  <div class="panel section">
+    <h3><i class="fas fa-layer-group"></i> 5.1 Topic modeling: themes without labels</h3>
+    <p><strong>Topic modeling</strong> is unsupervised learning for text (compare clustering in Module 7). It assumes each document is a <em>mixture</em> of a few topics, and each topic is a distribution over words. The output is a list of top words per topic, which a person then names.</p>
+    <div class="concept-grid">
+      <div class="concept-card"><h5>LDA (Latent Dirichlet Allocation)</h5><p>A probabilistic model of how documents are generated. Works on raw <strong>counts</strong>. Gives each document a topic probability vector that sums to 1.</p></div>
+      <div class="concept-card"><h5>NMF (Non-negative Matrix Factorization)</h5><p>Factorizes the TF-IDF matrix as \(X \approx W H\) with non-negative parts (compare PCA in Module 10). \(W\) holds document-topic weights, \(H\) holds topic-word weights. Often gives crisper topics on short corpora.</p></div>
+    </div>
+<h4>Eight topics with LDA and with NMF</h4>
+<div class="code-container">
+  <button class="copy-btn" data-clipboard-target="#code5">Copy</button>
+  <pre class="code-block" id="code5"><code><span class="keyword">import</span> os
+<span class="keyword">import</span> numpy <span class="keyword">as</span> np
+<span class="keyword">import</span> pandas <span class="keyword">as</span> pd
+<span class="keyword">from</span> sklearn.feature_extraction.text <span class="keyword">import</span> CountVectorizer, TfidfVectorizer
+<span class="keyword">from</span> sklearn.decomposition <span class="keyword">import</span> LatentDirichletAllocation, NMF
+
+path = <span class="string">&quot;movie_reviews.csv&quot;</span> <span class="keyword">if</span> os.path.exists(<span class="string">&quot;movie_reviews.csv&quot;</span>) \
+       <span class="keyword">else</span> <span class="string">&quot;https://ali2449.github.io/604_ML/movie_reviews.csv&quot;</span>
+df = pd.read_csv(path)
+
+<span class="comment"># Extra stopwords: words every movie review uses, which would crowd every topic</span>
+movie_words = [<span class="string">&quot;film&quot;</span>, <span class="string">&quot;films&quot;</span>, <span class="string">&quot;movie&quot;</span>, <span class="string">&quot;movies&quot;</span>, <span class="string">&quot;like&quot;</span>, <span class="string">&quot;just&quot;</span>, <span class="string">&quot;good&quot;</span>, <span class="string">&quot;time&quot;</span>, <span class="string">&quot;story&quot;</span>,
+               <span class="string">&quot;character&quot;</span>, <span class="string">&quot;characters&quot;</span>, <span class="string">&quot;really&quot;</span>, <span class="string">&quot;make&quot;</span>, <span class="string">&quot;makes&quot;</span>, <span class="string">&quot;way&quot;</span>, <span class="string">&quot;does&quot;</span>, <span class="string">&quot;doesn&quot;</span>, <span class="string">&quot;don&quot;</span>,
+               <span class="string">&quot;did&quot;</span>, <span class="string">&quot;know&quot;</span>, <span class="string">&quot;little&quot;</span>, <span class="string">&quot;scene&quot;</span>, <span class="string">&quot;scenes&quot;</span>, <span class="string">&quot;plot&quot;</span>, <span class="string">&quot;bad&quot;</span>, <span class="string">&quot;great&quot;</span>, <span class="string">&quot;best&quot;</span>, <span class="string">&quot;life&quot;</span>, <span class="string">&quot;new&quot;</span>]
+<span class="keyword">from</span> sklearn.feature_extraction.text <span class="keyword">import</span> ENGLISH_STOP_WORDS
+stops = <span class="function">list</span>(ENGLISH_STOP_WORDS.union(movie_words))
+
+<span class="keyword">def</span> <span class="function">show_topics</span>(model, terms, n=<span class="number">10</span>):
+    <span class="keyword">for</span> k, weights <span class="keyword">in</span> <span class="function">enumerate</span>(model.components_):
+        <span class="function">print</span>(<span class="string">f&quot;</span><span class="string">Topic </span>{k+<span class="number">1</span>:<span class="string">2d</span>}<span class="string">: </span><span class="string">&quot;</span> + <span class="string">&quot;, &quot;</span>.join(terms[weights.argsort()[::-<span class="number">1</span>][:n]]))
+
+<span class="comment"># LDA works on raw counts</span>
+cv = CountVectorizer(stop_words=stops, max_df=<span class="number">0.5</span>, min_df=<span class="number">10</span>)
+counts = cv.fit_transform(df[<span class="string">&quot;review&quot;</span>])
+lda = LatentDirichletAllocation(n_components=<span class="number">8</span>, learning_method=<span class="string">&quot;batch&quot;</span>, random_state=<span class="number">42</span>)
+doc_topics = lda.fit_transform(counts)
+<span class="function">print</span>(<span class="string">&quot;LDA topics&quot;</span>)
+show_topics(lda, cv.get_feature_names_out())
+
+<span class="comment"># NMF usually gives cleaner topics on TF-IDF</span>
+tfidf = TfidfVectorizer(stop_words=stops, max_df=<span class="number">0.5</span>, min_df=<span class="number">10</span>)
+X = tfidf.fit_transform(df[<span class="string">&quot;review&quot;</span>])
+nmf = NMF(n_components=<span class="number">8</span>, init=<span class="string">&quot;nndsvda&quot;</span>, random_state=<span class="number">42</span>, max_iter=<span class="number">500</span>)
+W = nmf.fit_transform(X)
+<span class="function">print</span>(<span class="string">&quot;\nNMF topics&quot;</span>)
+show_topics(nmf, tfidf.get_feature_names_out())
+
+<span class="comment"># Each review is a mix of topics</span>
+i = <span class="number">0</span>
+<span class="function">print</span>(<span class="string">f&quot;</span><span class="string">\nReview </span>{i}<span class="string"> topic mix (LDA):</span><span class="string">&quot;</span>, np.<span class="function">round</span>(doc_topics[i], <span class="number">2</span>))</code></pre>
+</div>
+<div class="output-label">Output</div>
+<pre class="output-block">LDA topics
+Topic  1: world, man, war, men, action, disney, people, human, years, end
+Topic  2: action, people, van, world, city, tarzan, going, director, hollywood, think
+Topic  3: love, comedy, people, old, family, romantic, funny, star, home, original
+Topic  4: people, action, big, thing, end, ve, things, isn, guy, think
+Topic  5: 10, joe, man, school, young, family, father, high, year, director
+Topic  6: alien, horror, star, effects, scream, aliens, killer, special, original, wars
+Topic  7: murphy, harry, carter, chan, allen, man, action, evil, jackie, lee
+Topic  8: comedy, funny, director, big, cast, work, man, love, smith, role
+
+NMF topics
+Topic  1: man, love, world, family, performance, wife, war, american, young, people
+Topic  2: alien, aliens, ship, effects, earth, mars, planet, action, space, ripley
+Topic  3: jackie, chan, action, tarantino, hong, brown, kong, martial, tucker, damme
+Topic  4: scream, horror, killer, williamson, sidney, slasher, julie, craven, urban, stab
+Topic  5: 10, funny, comedy, big, guy, ve, think, thing, actually, pretty
+Topic  6: disney, tarzan, mulan, animated, animation, voice, family, murphy, jane, toy
+Topic  7: wars, star, jedi, phantom, lucas, menace, jar, anakin, effects, obi
+Topic  8: truman, carrey, burbank, weir, jim, world, ace, ventura, ed, harris
+
+Review 0 topic mix (LDA): [0.   0.   0.   0.71 0.19 0.1  0.   0.  ]</pre>
+    <div class="pro-tip">NMF found clear themes we can name: sci-fi and aliens, martial arts action, teen slasher horror, Disney animation, <em>Star Wars</em>, and Jim Carrey films. LDA mixes them more. Topic models need corpus-specific stopwords ("film", "movie", "plot"), otherwise every topic is made of them. The number of topics <code>n_components</code> is your choice; try several and keep the one whose topics are easiest to name.</div>
+    <div class="common-pitfall">Topics are not ground truth. Different random seeds and settings give different topics, and some topics are just style ("10, funny, guy, think"). Use them to explore and summarize a collection, and check them by reading example documents.</div>
+  </div>
+</div>
+
+<!-- ================= 6. EMBEDDINGS ================= -->
+<div id="embed" class="module-content">
+  <div class="panel section">
+    <h3><i class="fas fa-vector-square"></i> 6.1 From counts to meaning: the distributional hypothesis</h3>
+    <p>In a bag of words, "funny" and "hilarious" are as different as "funny" and "carburetor": each word is its own column. The <strong>distributional hypothesis</strong> says "you shall know a word by the company it keeps" (J. R. Firth, 1957): words used in similar contexts have similar meanings. A <strong>word embedding</strong> turns that into a short dense vector (often 100 to 300 numbers), so that similar words have similar vectors.</p>
+    <table class="detailed-table">
+      <thead><tr><th></th><th>Bag of words / TF-IDF</th><th>Word embeddings</th></tr></thead>
+      <tbody>
+        <tr><td>Vector length</td><td>Vocabulary size (10,000+), sparse</td><td>50 to 300, dense</td></tr>
+        <tr><td>Similar words</td><td>Unrelated columns</td><td>Nearby vectors</td></tr>
+        <tr><td>Learned from</td><td>Counting</td><td>Co-occurrence (SVD) or prediction (word2vec)</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="panel section">
+    <h3><i class="fas fa-compress"></i> 6.2 Latent Semantic Analysis (LSA)</h3>
+    <p>LSA is the oldest embedding method and needs nothing new: run truncated SVD (Module 10's dimensionality reduction for sparse matrices) on the TF-IDF matrix. It gives every document <em>and</em> every word a 100-dimensional vector.</p>
+<h4>LSA document and word vectors with TruncatedSVD</h4>
+<div class="code-container">
+  <button class="copy-btn" data-clipboard-target="#code6">Copy</button>
+  <pre class="code-block" id="code6"><code><span class="keyword">import</span> os, re
+<span class="keyword">import</span> numpy <span class="keyword">as</span> np
+<span class="keyword">import</span> pandas <span class="keyword">as</span> pd
+<span class="keyword">from</span> sklearn.feature_extraction.text <span class="keyword">import</span> TfidfVectorizer
+<span class="keyword">from</span> sklearn.decomposition <span class="keyword">import</span> TruncatedSVD
+<span class="keyword">from</span> sklearn.preprocessing <span class="keyword">import</span> normalize
+
+path = <span class="string">&quot;movie_reviews.csv&quot;</span> <span class="keyword">if</span> os.path.exists(<span class="string">&quot;movie_reviews.csv&quot;</span>) \
+       <span class="keyword">else</span> <span class="string">&quot;https://ali2449.github.io/604_ML/movie_reviews.csv&quot;</span>
+df = pd.read_csv(path)
+
+<span class="comment"># Latent Semantic Analysis (LSA): SVD of the TF-IDF matrix</span>
+tfidf = TfidfVectorizer(stop_words=<span class="string">&quot;english&quot;</span>, min_df=<span class="number">5</span>, max_df=<span class="number">0.5</span>)
+X = tfidf.fit_transform(df[<span class="string">&quot;review&quot;</span>])
+svd = TruncatedSVD(n_components=<span class="number">100</span>, random_state=<span class="number">42</span>)
+doc_vecs = svd.fit_transform(X)                       <span class="comment"># 2000 x 100 dense document vectors</span>
+<span class="function">print</span>(<span class="string">f&quot;</span><span class="string">Document vectors: </span>{doc_vecs.shape}<span class="string"> | variance kept: </span>{svd.explained_variance_ratio_.<span class="function">sum</span>():<span class="string">.1%</span>}<span class="string">&quot;</span>)
+
+<span class="comment"># The same SVD gives each WORD a 100-number vector</span>
+terms = tfidf.get_feature_names_out()
+word_vecs = normalize(svd.components_.T)               <span class="comment"># one row per word, unit length</span>
+index = {w: i <span class="keyword">for</span> i, w <span class="keyword">in</span> <span class="function">enumerate</span>(terms)}
+
+<span class="keyword">def</span> <span class="function">neighbors</span>(word, k=<span class="number">6</span>):
+    sims = word_vecs @ word_vecs[index[word]]
+    best = sims.argsort()[::-<span class="number">1</span>][<span class="number">1</span>:k+<span class="number">1</span>]
+    <span class="keyword">return</span> <span class="string">&quot;, &quot;</span>.join(<span class="string">f&quot;</span>{terms[j]}<span class="string"> (</span>{sims[j]:<span class="string">.2f</span>}<span class="string">)</span><span class="string">&quot;</span> <span class="keyword">for</span> j <span class="keyword">in</span> best)
+
+<span class="keyword">for</span> w <span class="keyword">in</span> [<span class="string">&quot;alien&quot;</span>, <span class="string">&quot;funny&quot;</span>, <span class="string">&quot;disney&quot;</span>, <span class="string">&quot;murder&quot;</span>, <span class="string">&quot;boring&quot;</span>]:
+    <span class="function">print</span>(<span class="string">f&quot;</span>{w:<span class="string">8</span>}<span class="string"> -&gt; </span>{neighbors(w)}<span class="string">&quot;</span>)</code></pre>
+</div>
+<div class="output-label">Output</div>
+<pre class="output-block">Document vectors: (2000, 100) | variance kept: 18.3%
+alien    -&gt; ripley (0.87), resurrection (0.86), sigourney (0.80), weaver (0.76), aliens (0.75), newt (0.71)
+funny    -&gt; laughs (0.74), comedy (0.70), laugh (0.68), jokes (0.65), humor (0.64), unfunny (0.63)
+disney   -&gt; pocahontas (0.89), hunchback (0.86), notre (0.85), hercules (0.84), animated (0.81), walt (0.78)
+murder   -&gt; hitchcock (0.64), emily (0.63), viggo (0.63), thriller (0.61), mortensen (0.61), dial (0.59)
+boring   -&gt; worst (0.60), dull (0.53), sucks (0.52), stupid (0.50), dud (0.47), cardboard (0.46)</pre>
+    <div class="info-box">Words that appear in the same reviews end up close together: "disney" sits next to the titles of Disney films, and "boring" next to "dull" and "worst". Document vectors from LSA can also replace TF-IDF as classifier inputs, or be used for semantic search.</div>
+  </div>
+
+  <div class="panel section">
+    <h3><i class="fas fa-brain"></i> 6.3 word2vec: embeddings from a small neural network</h3>
+    <p><strong>word2vec</strong> (Mikolov et al., 2013) trains a shallow neural network, like the one in Module 11, to predict a word's neighbours (skip-gram) or a word from its neighbours (CBOW). The trained hidden-layer weights are the word vectors. The <code>gensim</code> library trains it in a few lines; install it with <code>pip install gensim</code> (in Colab, <code>!pip install gensim</code>).</p>
+<h4>Training word2vec on the movie reviews</h4>
+<div class="code-container">
+  <button class="copy-btn" data-clipboard-target="#code7">Copy</button>
+  <pre class="code-block" id="code7"><code><span class="keyword">import</span> os, re
+<span class="keyword">import</span> pandas <span class="keyword">as</span> pd
+<span class="keyword">from</span> gensim.models <span class="keyword">import</span> Word2Vec          <span class="comment"># pip install gensim (Colab: !pip install gensim)</span>
+
+path = <span class="string">&quot;movie_reviews.csv&quot;</span> <span class="keyword">if</span> os.path.exists(<span class="string">&quot;movie_reviews.csv&quot;</span>) \
+       <span class="keyword">else</span> <span class="string">&quot;https://ali2449.github.io/604_ML/movie_reviews.csv&quot;</span>
+df = pd.read_csv(path)
+
+<span class="comment"># Word2Vec wants a list of token lists, one per sentence</span>
+sentences = [re.findall(<span class="string">r&quot;[a-z&#x27;]+&quot;</span>, s) <span class="keyword">for</span> text <span class="keyword">in</span> df[<span class="string">&quot;review&quot;</span>] <span class="keyword">for</span> s <span class="keyword">in</span> text.split(<span class="string">&quot; . &quot;</span>)]
+<span class="function">print</span>(<span class="string">f&quot;</span>{<span class="function">len</span>(sentences):<span class="string">,</span>}<span class="string"> sentences</span><span class="string">&quot;</span>)
+
+w2v = Word2Vec(sentences, vector_size=<span class="number">100</span>, window=<span class="number">5</span>, min_count=<span class="number">5</span>, sg=<span class="number">1</span>,
+               epochs=<span class="number">10</span>, workers=<span class="number">1</span>, seed=<span class="number">42</span>)    <span class="comment"># sg=1: skip-gram</span>
+<span class="function">print</span>(<span class="string">&quot;Vocabulary:&quot;</span>, <span class="function">len</span>(w2v.wv), <span class="string">&quot;words | vector for &#x27;movie&#x27; starts:&quot;</span>, w2v.wv[<span class="string">&quot;movie&quot;</span>][:<span class="number">4</span>].<span class="function">round</span>(<span class="number">3</span>))
+
+<span class="keyword">for</span> w <span class="keyword">in</span> [<span class="string">&quot;alien&quot;</span>, <span class="string">&quot;funny&quot;</span>, <span class="string">&quot;terrible&quot;</span>, <span class="string">&quot;actress&quot;</span>]:
+    <span class="function">print</span>(<span class="string">f&quot;</span>{w:<span class="string">9</span>}<span class="string"> -&gt; </span><span class="string">&quot;</span> + <span class="string">&quot;, &quot;</span>.join(<span class="string">f&quot;</span>{x}<span class="string"> (</span>{s:<span class="string">.2f</span>}<span class="string">)</span><span class="string">&quot;</span> <span class="keyword">for</span> x, s <span class="keyword">in</span> w2v.wv.most_similar(w, topn=<span class="number">5</span>)))
+
+<span class="comment"># Analogy: king - man + woman ~ queen  (here: actor - man + woman)</span>
+<span class="function">print</span>(<span class="string">&quot;actor - man + woman -&gt;&quot;</span>, w2v.wv.most_similar(positive=[<span class="string">&quot;actor&quot;</span>, <span class="string">&quot;woman&quot;</span>], negative=[<span class="string">&quot;man&quot;</span>], topn=<span class="number">3</span>))</code></pre>
+</div>
+<div class="output-label">Output</div>
+<pre class="output-block">64,706 sentences
+Vocabulary: 14952 words | vector for &#x27;movie&#x27; starts: [-0.014 -0.554  0.011  0.16 ]
+alien     -&gt; aliens (0.68), resurrection (0.68), clone (0.63), lifeform (0.63), race (0.61)
+funny     -&gt; clever (0.73), humorous (0.72), suspenseful (0.71), witty (0.70), wickedly (0.70)
+terrible  -&gt; mamet&#x27;s (0.68), crappy (0.68), pitiful (0.66), lousy (0.65), plagued (0.63)
+actress   -&gt; performer (0.69), marceau (0.66), amateur (0.64), ricci (0.64), hers (0.64)
+actor - man + woman -&gt; [(&#x27;actress&#x27;, 0.6305299401283264), (&#x27;thankless&#x27;, 0.569804847240448), (&#x27;exudes&#x27;, 0.5679625868797302)]</pre>
+    <div class="pro-tip">With only 1.5 million words, the neighbours are reasonable but noisy (word2vec usually trains on billions). The famous analogy still works: "actor" − "man" + "woman" ≈ "actress". In practice, start from <strong>pretrained</strong> vectors such as GloVe or fastText, available through <code>gensim.downloader</code>. Training takes about a minute here; <code>workers=1</code> and <code>seed=42</code> make results repeatable.</div>
+    <div class="common-pitfall">Embeddings learn the biases in their training text, including gender and racial stereotypes. In applications that affect people, test for this before you use them.</div>
+  </div>
+
+  <div class="panel section">
+    <h3><i class="fas fa-forward"></i> 6.4 Where classic NLP stops, and what comes next</h3>
+    <p>word2vec gives each word <em>one</em> vector, whatever the sentence: "bank" in "river bank" and "bank loan" looks the same, and "not bad" is still two separate words. <strong>Transformers</strong> (BERT, GPT and their successors) compute a different vector for each word in each context, which is why they handle negation, sarcasm and long-range meaning far better.</p>
+    <p>Classic methods are still worth reaching for first: a TF-IDF + linear SVM model trains in seconds on a laptop, needs no GPU, can be explained word by word, and is a baseline every fancier model has to beat.</p>
+  </div>
+</div>
+
+<!-- ================= 7. EXERCISE & QUIZ ================= -->
+<div id="quiz" class="module-content">
+  <div class="panel section">
+    <h3><i class="fas fa-pen-to-square"></i> 7.1 Exercise: build, break and explore</h3>
+    <div class="exercise">
+      <p>Use <code>movie_reviews.csv</code>.</p>
+      <ol>
+        <li>Build two pipelines: TF-IDF + <code>MultinomialNB(alpha=0.5)</code>, and TF-IDF with unigrams and bigrams + <code>LinearSVC</code>. Report 5-fold cross-validated macro F1 for each.</li>
+        <li>Fit the SVM pipeline on all reviews and print the 10 most negative and 10 most positive features. Which bigrams made it into the list?</li>
+        <li>Write five short reviews of your own, including <em>"not bad at all, i actually enjoyed it"</em> and <em>"i expected to hate it but i loved every minute"</em>. Which ones does the model get wrong, and why?</li>
+        <li>Fit NMF with 5 and with 12 topics. Name each topic in two or three words. Which number of topics gives more useful themes?</li>
+      </ol>
+      <details class="solution"><summary>Show a solution</summary>
+<h4>One possible solution</h4>
+<div class="code-container">
+  <button class="copy-btn" data-clipboard-target="#code8">Copy</button>
+  <pre class="code-block" id="code8"><code><span class="keyword">import</span> os
+<span class="keyword">import</span> pandas <span class="keyword">as</span> pd
+<span class="keyword">from</span> sklearn.model_selection <span class="keyword">import</span> cross_val_score
+<span class="keyword">from</span> sklearn.pipeline <span class="keyword">import</span> make_pipeline
+<span class="keyword">from</span> sklearn.feature_extraction.text <span class="keyword">import</span> TfidfVectorizer
+<span class="keyword">from</span> sklearn.naive_bayes <span class="keyword">import</span> MultinomialNB
+<span class="keyword">from</span> sklearn.svm <span class="keyword">import</span> LinearSVC
+<span class="keyword">from</span> sklearn.decomposition <span class="keyword">import</span> NMF
+
+path = <span class="string">&quot;movie_reviews.csv&quot;</span> <span class="keyword">if</span> os.path.exists(<span class="string">&quot;movie_reviews.csv&quot;</span>) \
+       <span class="keyword">else</span> <span class="string">&quot;https://ali2449.github.io/604_ML/movie_reviews.csv&quot;</span>
+df = pd.read_csv(path)
+
+<span class="comment"># 1) Two pipelines, 5-fold cross-validated macro F1</span>
+nb  = make_pipeline(TfidfVectorizer(min_df=<span class="number">2</span>), MultinomialNB(alpha=<span class="number">0.5</span>))
+svm = make_pipeline(TfidfVectorizer(min_df=<span class="number">2</span>, ngram_range=(<span class="number">1</span>, <span class="number">2</span>), sublinear_tf=<span class="keyword">True</span>), LinearSVC())
+<span class="keyword">for</span> name, model <span class="keyword">in</span> [(<span class="string">&quot;Naive Bayes&quot;</span>, nb), (<span class="string">&quot;Linear SVM&quot;</span>, svm)]:
+    f1 = cross_val_score(model, df[<span class="string">&quot;review&quot;</span>], df[<span class="string">&quot;sentiment&quot;</span>], cv=<span class="number">5</span>, scoring=<span class="string">&quot;f1_macro&quot;</span>)
+    <span class="function">print</span>(<span class="string">f&quot;</span>{name:<span class="string">12</span>}<span class="string"> macro F1 = </span>{f1.mean():<span class="string">.3f</span>}<span class="string">&quot;</span>)
+
+<span class="comment"># 2) Strongest features of the SVM (fit on all data for interpretation)</span>
+svm.fit(df[<span class="string">&quot;review&quot;</span>], df[<span class="string">&quot;sentiment&quot;</span>])
+vec, clf = svm.named_steps[<span class="string">&quot;tfidfvectorizer&quot;</span>], svm.named_steps[<span class="string">&quot;linearsvc&quot;</span>]
+coefs = pd.Series(clf.coef_[<span class="number">0</span>], index=vec.get_feature_names_out()).sort_values()
+<span class="function">print</span>(<span class="string">&quot;Negative:&quot;</span>, <span class="string">&quot;, &quot;</span>.join(coefs.index[:<span class="number">10</span>]))
+<span class="function">print</span>(<span class="string">&quot;Positive:&quot;</span>, <span class="string">&quot;, &quot;</span>.join(coefs.index[-<span class="number">10</span>:][::-<span class="number">1</span>]))
+
+<span class="comment"># 3) Your own reviews: where do bag-of-words models break?</span>
+mine = [<span class="string">&quot;not bad at all, i actually enjoyed it&quot;</span>,
+        <span class="string">&quot;i expected to hate it but i loved every minute&quot;</span>,
+        <span class="string">&quot;the cast is great but the film is a total waste of time&quot;</span>,
+        <span class="string">&quot;a masterpiece&quot;</span>, <span class="string">&quot;it was fine&quot;</span>]
+<span class="keyword">for</span> text, label <span class="keyword">in</span> <span class="function">zip</span>(mine, svm.predict(mine)):
+    <span class="function">print</span>(<span class="string">f&quot;</span>{label:<span class="string">9</span>}<span class="string"> &lt;- </span>{text}<span class="string">&quot;</span>)
+
+<span class="comment"># 4) Topics with different k</span>
+tfidf = TfidfVectorizer(stop_words=<span class="string">&quot;english&quot;</span>, max_df=<span class="number">0.5</span>, min_df=<span class="number">10</span>)
+X = tfidf.fit_transform(df[<span class="string">&quot;review&quot;</span>])
+terms = tfidf.get_feature_names_out()
+<span class="keyword">for</span> k <span class="keyword">in</span> (<span class="number">5</span>, <span class="number">12</span>):
+    nmf = NMF(n_components=k, init=<span class="string">&quot;nndsvda&quot;</span>, random_state=<span class="number">42</span>, max_iter=<span class="number">500</span>).fit(X)
+    <span class="function">print</span>(<span class="string">f&quot;</span><span class="string">\nk = </span>{k}<span class="string">&quot;</span>)
+    <span class="keyword">for</span> t, w <span class="keyword">in</span> <span class="function">enumerate</span>(nmf.components_):
+        <span class="function">print</span>(<span class="string">f&quot;</span><span class="string">  Topic </span>{t+<span class="number">1</span>:<span class="string">2d</span>}<span class="string">: </span><span class="string">&quot;</span> + <span class="string">&quot;, &quot;</span>.join(terms[w.argsort()[::-<span class="number">1</span>][:<span class="number">7</span>]]))</code></pre>
+</div>
+<div class="output-label">Output</div>
+<pre class="output-block">Naive Bayes  macro F1 = 0.818
+Linear SVM   macro F1 = 0.883
+Negative: bad, worst, boring, nothing, unfortunately, plot, supposed, script, awful, supposed to
+Positive: great, he is, fun, well, also, life, hilarious, very, the best, excellent
+negative  &lt;- not bad at all, i actually enjoyed it
+negative  &lt;- i expected to hate it but i loved every minute
+negative  &lt;- the cast is great but the film is a total waste of time
+positive  &lt;- a masterpiece
+positive  &lt;- it was fine
+
+k = 5
+  Topic  1: life, characters, love, man, people, really, scene
+  Topic  2: alien, effects, aliens, special, star, ship, planet
+  Topic  3: scream, horror, killer, williamson, slasher, julie, sidney
+  Topic  4: jackie, chan, action, hong, tarantino, kong, damme
+  Topic  5: disney, tarzan, mulan, animated, animation, voice, family
+
+k = 12
+  Topic  1: life, love, man, family, world, characters, war
+  Topic  2: action, bad, plot, really, know, don, movies
+  Topic  3: comedy, funny, jokes, smith, humor, sandler, wedding
+  Topic  4: jackie, chan, tarantino, hong, brown, tucker, martial
+  Topic  5: disney, tarzan, mulan, animated, animation, voice, family
+  Topic  6: scream, horror, killer, williamson, sidney, slasher, julie
+  Topic  7: wars, star, jedi, phantom, lucas, menace, jar
+  Topic  8: truman, carrey, burbank, weir, jim, world, ace
+  Topic  9: alien, aliens, ship, ripley, mars, planet, earth
+  Topic 10: 10, critique, joblo, dude, plot, pretty, little
+  Topic 11: batman, robin, schumacher, freeze, arnold, mr, schwarzenegger
+  Topic 12: vampire, vampires, blade, carpenter, crow, woods, blood</pre>
+        <p>All three negation and contrast reviews come out negative: the strongest single words ("bad", "hate", "waste") outweigh the context. That is a limitation to name in your answer to question 3.</p>
+      </details>
+    </div>
+  </div>
+
+  <div class="panel section">
+    <h3><i class="fas fa-question-circle"></i> 7.2 Knowledge check</h3>
+<div class="quiz-q" data-answer="B" data-explain="Without smoothing, one unseen word gives P(w|c) = 0, and the product over words becomes 0 regardless of the other words."><p><strong>Q1.</strong> Why does Naive Bayes use Laplace (add-one) smoothing?</p><label><input type="radio" name="q1" value="A"> A) To make training faster</label><label><input type="radio" name="q1" value="B"> B) So a word never seen with a class does not make the whole probability zero</label><label><input type="radio" name="q1" value="C"> C) To remove stopwords</label><label><input type="radio" name="q1" value="D"> D) To normalize document length</label><div class="quiz-feedback" aria-live="polite"></div></div>
+<div class="quiz-q" data-answer="B" data-explain="The vectorizer learns from data. Fitting it once on all data lets validation documents influence the features."><p><strong>Q2.</strong> Why put the TfidfVectorizer inside a Pipeline when running cross-validation?</p><label><input type="radio" name="q2" value="A"> A) Pipelines run on the GPU</label><label><input type="radio" name="q2" value="B"> B) So the vocabulary and idf are refit on each training fold, preventing leakage from the validation fold</label><label><input type="radio" name="q2" value="C"> C) Because TfidfVectorizer cannot be used alone</label><label><input type="radio" name="q2" value="D"> D) To get probabilities from LinearSVC</label><div class="quiz-feedback" aria-live="polite"></div></div>
+<div class="quiz-q" data-answer="B" data-explain="Word order is lost in a bag of words. Bigrams or contextual models are needed to capture negation."><p><strong>Q3.</strong> A logistic regression scores "not bad at all" as negative. What is the best explanation?</p><label><input type="radio" name="q3" value="A"> A) The model is overfitting</label><label><input type="radio" name="q3" value="B"> B) Bag-of-words treats "not" and "bad" as separate features, and "bad" has a large negative weight</label><label><input type="radio" name="q3" value="C"> C) The review is too short to classify</label><label><input type="radio" name="q3" value="D"> D) Logistic regression cannot do sentiment</label><div class="quiz-feedback" aria-live="polite"></div></div>
+<div class="quiz-q" data-answer="A" data-explain="LDA is a probabilistic model of word counts. NMF is usually run on TF-IDF instead."><p><strong>Q4.</strong> Which input matrix does LDA expect in scikit-learn?</p><label><input type="radio" name="q4" value="A"> A) Raw term counts</label><label><input type="radio" name="q4" value="B"> B) Word2vec vectors</label><label><input type="radio" name="q4" value="C"> C) A correlation matrix</label><label><input type="radio" name="q4" value="D"> D) One-hot labels</label><div class="quiz-feedback" aria-live="polite"></div></div>
+<div class="quiz-q" data-answer="B" data-explain="Latent Semantic Analysis is SVD on the document-term matrix, the same idea as PCA for sparse text data."><p><strong>Q5.</strong> What does LSA do?</p><label><input type="radio" name="q5" value="A"> A) Trains a neural network to predict neighbouring words</label><label><input type="radio" name="q5" value="B"> B) Applies truncated SVD to a TF-IDF matrix to get dense document and word vectors</label><label><input type="radio" name="q5" value="C"> C) Removes stopwords using a dictionary</label><label><input type="radio" name="q5" value="D"> D) Labels documents with sentiment</label><div class="quiz-feedback" aria-live="polite"></div></div>
+<div class="quiz-q" data-answer="B" data-explain="word2vec has one fixed vector per word. Transformers produce contextual vectors, so &quot;bank&quot; differs in &quot;river bank&quot; and &quot;bank loan&quot;."><p><strong>Q6.</strong> What can transformers do that word2vec cannot?</p><label><input type="radio" name="q6" value="A"> A) Represent words as vectors</label><label><input type="radio" name="q6" value="B"> B) Give the same word a different vector depending on its sentence</label><label><input type="radio" name="q6" value="C"> C) Train on text</label><label><input type="radio" name="q6" value="D"> D) Find similar words</label><div class="quiz-feedback" aria-live="polite"></div></div>  </div>
+
+  <div class="panel section">
+    <h3><i class="fas fa-list-check"></i> 7.3 Summary</h3>
+    <ul>
+      <li>Text classification = vectorizer + classifier in one Pipeline, so cross-validation and grid search stay leak-free.</li>
+      <li>Naive Bayes is a fast baseline; logistic regression and linear SVMs on TF-IDF with bigrams are usually more accurate (about 87% to 89% on this dataset).</li>
+      <li>Read the top weights and the worst mistakes: they show what the model learned and where bag-of-words fails (negation, contrast, which film a sentence is about).</li>
+      <li>LDA and NMF summarize a collection into topics you name yourself; NMF on TF-IDF often reads more clearly.</li>
+      <li>Embeddings (LSA, word2vec) give similar words similar vectors; transformers go further with vectors that depend on context.</li>
+    </ul>
+    <p><strong>Next:</strong> the <a href="Project01.html">Final Project</a>.</p>
+  </div>
+</div>
+
+  <footer><p>🗂️ Module 14: Classic NLP II: Text Classification, Topics &amp; Word Embeddings · IAF 604 · UNC Greensboro</p></footer>
+</div>
+<script>
+
+  // Theme (shared key with the other modules' night/day toggle pattern)
+  const body = document.body;
+  const themeBtn = document.getElementById('themeToggle');
+  function setTheme(theme) { body.setAttribute('data-theme', theme); localStorage.setItem('nlp-theme', theme); themeBtn.querySelector('.label').textContent = theme === 'day' ? 'Day Mode' : 'Night Mode'; }
+  themeBtn.addEventListener('click', () => setTheme(body.getAttribute('data-theme') === 'day' ? 'night' : 'day'));
+  setTheme(localStorage.getItem('nlp-theme') || 'night');
+
+  // Section tabs
+  document.querySelectorAll('.nav-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.nav-btn').forEach(b => { b.classList.remove('active'); b.setAttribute('aria-selected', 'false'); });
+      document.querySelectorAll('.module-content').forEach(c => c.classList.remove('active'));
+      btn.classList.add('active'); btn.setAttribute('aria-selected', 'true');
+      document.getElementById(btn.dataset.module).classList.add('active');
+      window.scrollTo({ top: document.querySelector('.module-nav').offsetTop - 10, behavior: 'smooth' });
+    });
+  });
+  document.querySelectorAll('[data-goto]').forEach(a => a.addEventListener('click', e => {
+    e.preventDefault(); document.querySelector('.nav-btn[data-module="' + a.dataset.goto + '"]').click();
+  }));
+
+  // Copy buttons
+  if (typeof ClipboardJS !== 'undefined') {
+    const clip = new ClipboardJS('.copy-btn');
+    clip.on('success', e => { const t = e.trigger.textContent; e.trigger.textContent = 'Copied!'; setTimeout(() => e.trigger.textContent = t, 1200); e.clearSelection(); });
+  }
+
+  // Quiz: each question has data-answer and per-option explanations
+  document.querySelectorAll('.quiz-q').forEach(q => {
+    q.querySelectorAll('input[type=radio]').forEach(r => r.addEventListener('change', () => {
+      const fb = q.querySelector('.quiz-feedback');
+      const ok = r.value === q.dataset.answer;
+      fb.innerHTML = (ok ? '✓ Correct. ' : '✗ Not quite. ') + q.dataset.explain;
+      fb.style.color = ok ? 'var(--success)' : 'var(--danger)';
+      fb.style.padding = '8px';
+    }));
+  });
+
+  // ---------- Word-weight sentiment demo ----------
+  const MODEL = {"b":-0.104,"w":{"bad":-0.617,"worst":-0.562,"nothing":-0.542,"awful":-0.535,"plot":-0.509,"unfortunately":-0.503,"script":-0.495,"waste":-0.492,"boring":-0.492,"supposed":-0.472,"poor":-0.46,"memorable":0.459,"only":-0.457,"mess":-0.452,"have":-0.445,"hilarious":0.438,"others":0.437,"ridiculous":-0.416,"should":-0.412,"fun":0.408,"terrific":0.401,"lame":-0.395,"wasted":-0.377,"performances":0.373,"excellent":0.364,"sometimes":0.356,"very":0.353,"overall":0.352,"maybe":-0.348,"true":0.345,"great":0.342,"especially":0.341,"potential":-0.341,"wonderfully":0.339,"pace":0.334,"well":0.334,"best":0.332,"flaws":0.331,"american":0.33,"anyway":-0.33,"terrible":-0.324,"reason":-0.323,"attempt":-0.317,"minute":-0.315,"flat":-0.315,"fails":-0.314,"perfectly":0.314,"job":0.312,"class":0.309,"seen":0.304,"poorly":-0.303,"falls":-0.303,"tries":-0.302,"different":0.301,"entertaining":0.296,"laughable":-0.295,"works":0.294,"solid":0.294,"stupid":-0.294,"looks":-0.293,"most":0.292,"right":0.291,"town":0.291,"yet":0.29,"video":-0.288,"back":0.285,"worse":-0.284,"material":-0.282,"also":0.282,"pointless":-0.281,"both":0.281,"makes":0.274,"perfect":0.274,"change":0.274,"allows":0.272,"tv":-0.272,"cheap":-0.271,"on":-0.266,"b":-0.266,"as":0.266,"definitely":0.266,"write":-0.263,"ending":0.262,"guess":-0.262,"people":0.262,"laughs":0.262,"through":-0.261,"female":-0.26,"there's":-0.259,"joe":0.258,"deserves":0.258,"bland":-0.257,"light":0.256,"stuck":-0.255,"director":-0.253,"tedious":-0.251,"enjoyable":0.25,"dull":-0.25,"many":0.25,"frank":0.25,"summer":0.249,"filmmakers":-0.249,"will":0.249,"masterpiece":0.249,"wasn't":-0.249,"enjoyed":0.248,"save":-0.248,"equally":0.248,"realistic":0.247,"history":0.247,"life":0.247,"quite":0.246,"strange":0.246,"loved":0.245,"disappointing":-0.245,"else":-0.244,"extremely":0.241,"brilliant":0.241,"throughout":0.24,"annoying":-0.24,"chemistry":0.24,"point":-0.24,"i've":0.238,"neither":-0.236,"witty":0.235,"supposedly":-0.234,"superior":-0.234,"era":0.233,"naked":-0.233,"eventually":0.232,"problem":-0.232,"middle":-0.232,"none":-0.232,"pulp":0.232,"headed":-0.229,"similar":0.228,"performance":0.227,"follows":0.227,"here":-0.226,"embarrassing":-0.226,"share":0.224,"given":-0.224,"wonderful":0.223,"surprised":0.223,"soundtrack":0.222,"family":0.222,"weak":-0.222,"attempts":-0.221,"out":-0.221,"thankfully":0.221,"visually":0.22,"due":0.219,"saved":-0.218,"details":0.218,"fairly":0.218,"ben":0.218,"unique":0.218,"known":0.217,"luckily":0.217,"together":0.217,"buy":0.216,"breathtaking":0.216,"potentially":-0.216,"then":-0.216,"style":-0.215,"outstanding":0.215,"anywhere":-0.215,"finest":0.214,"easily":0.214,"giving":-0.214,"color":0.213,"view":0.213,"using":0.213,"normal":0.212,"movies":0.212,"writers":-0.212,"trying":-0.212,"simple":0.211,"everything":0.211,"sure":0.211,"portrayed":0.211,"fantastic":0.21,"idea":-0.21,"alas":-0.21,"problems":-0.21,"though":0.209,"adam":-0.209,"help":0.208,"career":-0.207,"see":0.207,"bore":-0.207,"some":-0.207,"subplot":-0.206,"depressing":-0.205,"sadly":-0.204,"refreshing":0.204,"finds":0.203,"surprise":0.203,"top":0.202,"if":-0.202,"ludicrous":-0.202,"painful":-0.201,"ones":0.201,"value":-0.2,"done":0.2,"action":-0.2,"beautiful":0.2,"more":-0.2,"delivers":0.199,"designed":-0.199,"jackie":0.199,"happens":-0.198,"figure":-0.198,"break":0.197,"key":0.197,"talent":-0.197,"since":-0.197,"garbage":-0.196,"somewhere":-0.196,"amazing":0.196,"although":0.195,"takes":0.195,"confusing":-0.195,"twists":0.195,"him":0.195,"intelligent":0.194,"side":0.194,"while":0.194,"impression":-0.193,"dennis":-0.193,"four":0.193,"succeeds":0.192,"enjoy":0.192,"promising":-0.191,"nomination":0.191,"under":-0.191,"you":0.19,"modern":0.19,"bright":-0.19,"effective":0.19,"until":0.19,"used":-0.189,"reality":0.189,"took":0.189,"shows":0.189,"road":-0.189,"give":-0.188,"something":0.188,"edge":0.187,"oscar":0.187,"days":0.187,"clich":-0.186,"any":-0.186,"today":0.186,"whether":0.186,"bill":0.186,"sports":-0.185,"blame":-0.185,"sloppy":-0.185,"series":-0.185,"acting":-0.184,"frightening":0.184,"picture":0.184,"either":-0.184,"thanks":0.184,"visual":0.183,"become":0.183,"inept":-0.183,"sequences":-0.183,"above":0.182,"plenty":0.182,"william":-0.181,"badly":-0.18,"notch":0.18,"fight":0.18,"long":-0.179,"jokes":-0.177,"grade":-0.177,"mood":0.177,"way":0.177,"taylor":-0.177,"remain":0.176,"mine":-0.176,"genre":0.176,"la":0.176,"dazzling":0.176,"upon":0.176,"notion":-0.175,"obvious":-0.175,"ideal":0.175,"subtle":0.175,"failure":-0.174,"c":-0.174,"better":-0.174,"truly":0.174,"carries":0.173,"random":-0.173,"nicely":0.173,"make":-0.173,"cash":-0.173,"friends":0.172,"forgot":-0.172,"trailer":-0.172,"epic":0.172,"thomas":-0.172,"pay":-0.171,"painfully":-0.171,"hour":-0.171,"tiresome":-0.171,"mediocre":-0.171,"extra":0.171,"use":0.17,"important":0.17,"terribly":-0.17,"always":0.17,"social":0.17,"ed":0.169,"meant":-0.169,"master":0.169,"one":0.169,"that's":0.169,"appears":-0.169,"read":-0.169,"feature":0.169,"lifeless":-0.168,"today's":0.168,"even":-0.168,"vehicle":-0.168,"classic":0.168,"respectively":0.168,"somewhat":0.168,"superb":0.167,"release":0.167,"apparent":-0.167,"laughing":0.167,"looked":-0.167,"special":0.166,"abilities":-0.166,"involves":-0.166,"may":0.165,"guy":0.165,"captures":0.165,"thirty":-0.165,"natural":0.165,"period":0.165,"waiting":-0.165,"could":-0.164,"italian":0.164,"watching":-0.164,"breaking":-0.164,"beautifully":0.163,"chick":-0.163,"keep":0.163,"memory":0.163,"saw":-0.163,"you'll":0.162,"other":0.162,"everyone":0.162,"queen":0.162,"easy":0.162,"excuse":-0.162,"unfunny":-0.162,"be":-0.161,"marvelous":0.161,"flawed":0.161,"harry":-0.161,"holds":0.161,"catch":-0.161,"highly":0.161,"nowhere":-0.161,"down":-0.161,"surprising":0.161,"promise":-0.161,"friendship":0.161,"between":0.161,"identify":0.16,"blast":0.16,"seems":-0.16,"simply":-0.16,"harris":0.159,"do":-0.159,"hits":0.159,"joke":-0.159,"award":0.159,"struggling":-0.159,"experience":0.158,"editing":-0.158,"wedding":-0.158,"gives":0.158,"images":0.158,"suppose":-0.158,"anger":0.158,"soul":0.158,"bottom":-0.158,"like":-0.157,"lies":0.157,"bit":0.157,"look":-0.157,"lacks":-0.157,"didn't":-0.157,"themes":0.157,"filmed":0.156,"mature":0.156,"religion":0.156,"damon":0.156,"believes":0.156,"lets":0.156,"explained":-0.155,"beings":0.155,"touching":0.155,"cliched":-0.155,"contrast":0.155,"interesting":-0.155,"rare":0.155,"fresh":0.154,"clever":0.154,"inside":0.154,"call":0.154,"insulting":-0.154,"within":-0.154,"substance":-0.153,"idiotic":-0.153,"can't":-0.153,"ends":-0.152,"alien":0.152,"common":0.152,"general":0.152,"issues":0.152,"men":0.151,"intense":0.151,"stephen":0.151,"those":-0.151,"tired":-0.151,"strength":0.151,"becomes":-0.15,"someone":-0.15,"personal":0.15,"studio":-0.15,"main":-0.15,"paul":-0.15,"driver":0.15,"attention":0.15,"raised":0.15,"world":0.15,"reading":0.15,"them":0.149,"uninvolving":-0.149,"apparently":-0.149,"numbers":-0.149,"superficial":-0.149,"attitude":0.149,"was":-0.149,"surprisingly":0.149,"does":0.148,"local":0.148,"randy":-0.148,"existence":0.148,"without":0.148,"forced":0.148,"enough":-0.148,"cage":-0.148,"joy":0.148,"stereotypes":-0.147,"gas":0.147,"redeeming":-0.147,"audiences":0.147,"least":-0.147,"take":0.147,"emotions":0.146,"flawless":0.146,"chilling":0.146,"barely":-0.145,"culture":0.145,"ten":-0.145,"production":0.145,"sexual":-0.145,"smart":0.145,"exactly":0.145,"profanity":-0.144,"cinema":0.144,"able":0.143,"alternate":-0.143,"frankly":-0.143,"sitcom":-0.143,"husband":0.143,"judging":-0.143,"america":0.143,"football":-0.143,"comparison":0.143,"roles":-0.143,"cameron":0.142,"violence":0.142,"designer":0.142,"political":0.142,"stolen":0.142,"day":0.142,"force":0.142,"seriously":-0.142,"sounds":-0.142,"brought":0.141,"fashioned":0.141,"cop":-0.141,"famous":0.141,"fare":0.141,"bomb":-0.141,"gets":-0.141,"sad":-0.141,"horse":-0.14,"satisfying":0.14,"remembered":0.14,"bet":0.14,"predecessor":0.139,"add":-0.139,"fiction":0.139,"ralph":0.139,"talents":-0.139,"justice":0.139,"unbearable":-0.139,"forward":-0.139,"winner":0.139,"spectacular":0.139,"total":-0.139,"playing":0.139,"study":0.138,"careers":-0.138,"first":0.138,"including":0.138,"slip":0.138,"sweet":0.138,"th":-0.138,"hall":0.138,"few":0.138,"got":-0.137,"old":-0.137,"entertainment":0.137,"sky":0.137,"catherine":-0.137,"category":-0.137,"sequel":-0.137,"command":0.137,"expected":-0.137,"bought":0.137,"good":0.137,"commanding":0.137,"contact":0.137,"exact":-0.137,"t":-0.137,"how":-0.136,"drunk":-0.136,"knows":0.136,"sex":-0.136,"center":-0.136,"years":0.136,"sat":-0.136,"carry":0.136,"particularly":0.136,"why":-0.136,"delightful":0.136,"telling":-0.136,"insult":-0.136,"what's":-0.136,"j":0.136,"starts":0.136,"scum":0.136,"guilty":-0.136,"several":0.136,"named":0.135,"fascinating":0.135,"audience":-0.135,"decide":0.135,"supporting":0.135,"naturally":0.135,"skip":-0.135,"song":0.135,"secret":0.135,"west":-0.135,"karen":0.135,"stunning":0.135,"inane":-0.134,"second":-0.134,"own":0.134,"ii":0.134,"daylight":0.134,"slightly":0.134,"pure":0.134,"animation":0.134,"saturday":-0.134,"titanic":0.134,"pun":0.133,"fiennes":0.133,"therefore":0.133,"state":0.133,"handles":0.133,"december":0.133,"truth":0.133,"project":-0.133,"end":-0.132,"brilliantly":0.132,"criminal":0.132,"father's":0.132,"filmmaking":0.132,"warrant":-0.132,"wars":0.132,"animals":-0.132,"follow":0.131,"involving":-0.131,"truman":0.131,"nearby":0.131,"learns":0.131,"subject":0.131,"begins":0.131,"turkey":-0.131,"attacks":0.131,"gags":-0.131,"disappointed":0.131,"strong":0.131,"pointed":0.13,"here's":-0.13,"delight":0.13,"based":0.13,"pathetic":-0.13,"dramatic":0.13,"recently":-0.13,"comic":0.13,"slick":0.13,"steven":-0.13,"system":0.129,"greatest":0.129,"jobs":0.129,"pleasure":0.129,"putting":0.129,"remake":-0.129,"she's":-0.129,"ups":0.129,"feels":0.129,"quickly":-0.129,"intention":-0.129,"ill":-0.128,"radio":0.128,"leaves":-0.128,"scary":-0.128,"sandler":-0.128,"tony":0.128,"head":0.128,"gone":-0.128,"ticket":0.128,"justin":-0.128,"nonsense":-0.128,"weeks":0.128,"cracking":0.128,"try":0.128,"willing":0.127,"uninteresting":-0.127,"heavy":-0.127,"department":-0.127,"expect":0.127,"sister":0.127,"that":0.127,"released":0.127,"amount":0.127,"create":0.127,"mind":0.127,"pain":0.127,"patrick":0.127,"needed":-0.127,"wonder":-0.127,"screenplay":-0.126,"isn't":-0.126,"experiment":-0.126,"length":-0.126,"adventure":0.126,"son":0.126,"off":-0.126,"troops":-0.126,"stars":0.126,"latter":0.126,"okay":0.126,"mouth":0.126,"conflict":-0.125,"concerned":0.125,"revolution":0.125,"onscreen":-0.125,"uninspired":-0.125,"intensity":0.125,"seemed":-0.125,"progresses":0.125,"younger":-0.125,"academy":0.125,"princess":-0.125,"work":-0.125,"watchable":-0.125,"warm":0.124,"fairness":-0.124,"reeves":-0.124,"hollywood's":0.124,"embarrassment":-0.124,"sees":0.124,"lovers":0.124,"where":-0.124,"jean":-0.124,"phil":-0.124,"girls":-0.124,"stare":-0.124,"learn":0.124,"urge":0.123,"dream":0.123,"compared":0.123,"pacing":-0.123,"fair":-0.123,"build":0.123,"ourselves":0.123,"prove":0.123,"tom":0.123,"underneath":0.123,"whom":0.123,"play":-0.123,"reese":0.123,"teen":-0.123,"unimaginative":-0.123,"appeal":-0.123,"ratings":0.122,"finding":0.122,"couldn't":-0.122,"unfolds":0.122,"serious":-0.122,"critique":0.122,"came":-0.122,"kid":0.122,"thinking":-0.121,"investigation":-0.121,"traditional":0.121,"mill":0.121,"dialogue":-0.121,"stupidity":-0.121,"astounding":0.121,"attack":-0.121,"fault":-0.121,"transported":-0.121,"kind":0.121,"dates":-0.121,"besides":-0.121,"rip":-0.121,"relationship":0.121,"upcoming":-0.12,"trite":-0.12,"conventional":0.12,"destined":0.12,"less":0.12,"evil":0.12,"muddled":-0.12,"chief":-0.12,"understanding":0.12,"nude":-0.12,"couple":0.12,"predictable":-0.12,"dreary":-0.12,"kinds":0.12,"dark":0.119,"sides":0.119,"focuses":0.119,"has":0.119,"impressive":0.119,"page":-0.119,"warned":-0.119,"lackluster":-0.119,"whatever":-0.119,"humor":-0.119,"cult":0.119,"melodrama":-0.119,"david":0.118,"interaction":-0.118,"dragged":-0.118,"veteran":0.118,"private":0.118,"eve":-0.118,"kill":-0.118,"macho":-0.118,"typical":0.118,"security":-0.118,"dog":-0.118,"tiny":0.118,"included":0.118,"ultimately":0.118,"felt":0.118,"watch":0.118,"thriller":-0.118,"around":-0.118,"leads":0.118,"date":0.117,"are":-0.117,"con":-0.117,"marc":-0.117,"cannot":-0.117,"leave":0.117,"played":-0.117,"talk":-0.117,"rob":0.117,"iii":-0.117,"chinese":0.117,"train":0.116,"school":0.116,"park":0.116,"task":-0.116,"kevin":-0.116,"mean":-0.116,"mother's":0.116,"overlong":-0.116,"might":-0.116,"i'd":-0.116,"twice":-0.116,"closest":-0.116,"occur":0.116,"seconds":-0.116,"fears":0.116,"reach":0.115,"sheer":0.115,"rule":-0.115,"our":-0.115,"ad":-0.115,"heat":0.115,"ironically":-0.115,"screenwriter":-0.115,"carried":0.115,"annual":0.115,"carefully":0.115,"game":0.115,"complaints":0.115,"giant":-0.115,"scripts":0.115,"fine":0.114,"passed":-0.114,"reel":-0.114,"sub":-0.114,"asleep":-0.114,"store":0.114,"powers":0.114,"by":-0.114,"dressed":-0.114,"matches":0.114,"continues":0.114,"heavily":-0.114,"unlikely":-0.114,"prepared":0.114,"dealing":-0.114,"routine":-0.114,"extent":-0.114,"discovers":0.113,"number":-0.113,"their":0.113,"amounts":-0.113,"structure":0.113,"sick":0.113,"fictional":0.113,"throw":-0.113,"hysterical":0.113,"inventive":0.113,"imagery":0.113,"jungle":-0.113,"tucker":0.113,"villains":-0.113,"mistake":-0.113,"warrior":-0.113,"titular":-0.113,"shift":-0.112,"miscast":-0.112,"thrilling":0.112,"knew":-0.112,"kicks":-0.112,"character":-0.112,"taken":0.112,"wearing":-0.112,"your":0.112,"happily":-0.112,"viewer":0.112,"pretty":-0.112,"steals":0.112,"intent":-0.112,"please":-0.111,"shocked":0.111,"goo":-0.111,"deal":0.111,"despite":0.111,"pleasant":0.111,"vice":-0.111,"lang":0.111,"o":-0.111,"cheesy":-0.111,"care":-0.111,"proceedings":-0.111,"jane":0.111,"fares":-0.111,"pat":0.111,"hero":-0.11,"doctor":-0.11,"credited":-0.11,"ms":-0.11,"wrote":-0.11,"ideas":-0.11,"across":-0.11,"julie":-0.11,"christopher":-0.11,"traveling":0.11,"wakes":0.11,"timing":0.11,"jason":-0.11,"growing":-0.11,"little":-0.11,"stock":-0.11,"showed":-0.11,"r":-0.109,"established":-0.109,"dragon":0.109,"pivotal":0.109,"strengths":0.109,"snake":-0.109,"course":0.109,"opposite":-0.109,"white":0.109,"offensive":-0.109,"pull":-0.109,"england":0.109,"appreciate":0.108,"nonetheless":0.108,"brother's":-0.108,"chicago":0.108,"weaknesses":0.108,"up":-0.108,"season":0.108,"features":0.108,"goals":0.108,"moving":0.108,"pays":0.108,"year":0.108,"senator":0.107,"endearing":0.107,"feelings":-0.107,"planet":-0.107,"players":-0.107,"form":0.107,"generate":-0.107,"dogs":0.107,"protagonist":-0.107,"automatically":0.106,"children":-0.106,"incomprehensible":-0.106,"when":-0.106,"name":-0.106,"sly":0.106,"before":0.106,"age":0.106,"excruciatingly":-0.106,"belief":0.106,"earth":0.106,"news":-0.106,"plausible":0.106,"symbol":0.106,"won't":0.106,"burst":0.106,"unless":-0.106,"literally":-0.106,"parents":0.105,"kiss":-0.105,"explanation":-0.105,"overly":-0.105,"familiar":-0.105,"competition":0.105,"liked":0.105,"displays":0.105,"horrible":-0.105,"artist":0.105,"grand":0.105,"knowing":0.105,"noticing":0.105,"storm":-0.105,"counting":-0.105,"context":-0.105,"mob":0.105,"crap":-0.105,"unappealing":-0.104,"war":0.104,"moments":-0.104,"degenerates":-0.104,"clooney":0.104,"buffs":0.104,"suffers":-0.104,"harvey":0.104,"hoping":-0.104,"two":-0.104,"oh":-0.104,"honest":0.104,"offering":0.104,"chuckle":-0.104,"remotely":-0.104,"enjoyment":0.104,"return":-0.104,"continually":-0.104,"thinks":0.104,"show's":0.104,"musicians":0.104,"raising":0.103,"dialog":-0.103,"spielberg's":0.103,"treated":0.103,"asks":0.103,"no":-0.103,"stops":0.103,"plays":0.103,"involve":-0.103,"miserably":-0.103,"brings":0.103,"allen":0.103,"affection":0.103,"directors":0.103,"canadian":0.103,"cute":0.103,"barrage":-0.103,"nevertheless":0.103,"barry":0.103,"static":-0.103,"troubled":0.103,"ambitious":0.102,"porn":-0.102,"challenging":0.102,"than":-0.102,"lived":-0.102,"dramas":0.102,"pictures":0.102,"drawing":0.102,"indie":-0.102,"london":0.102,"generally":0.102,"whatsoever":-0.102,"fly":-0.102,"battle":-0.102,"direction":0.102,"we'll":-0.102,"guilt":0.102,"debate":0.102,"kicked":0.102,"upper":0.102,"stale":-0.102,"lauren":-0.102,"streets":0.101,"villain":0.101,"yelling":-0.101,"spoiled":-0.101,"unconvincing":-0.101,"sappy":0.101,"quick":-0.101,"greater":0.101,"bastard's":0.101,"success":0.101,"meaningful":-0.101,"tell":0.101,"dollars":-0.101,"construction":0.101,"an":-0.101,"they're":-0.101,"surrounded":0.101,"crown":-0.101,"pressure":-0.101,"broken":-0.101,"stylishly":0.101,"definately":0.101,"case":0.101,"worthwhile":-0.101,"hudson":-0.101,"executive":0.101,"mario":-0.101,"reviews":0.101,"enters":0.1,"contrived":-0.1,"taxi":0.1,"writer":-0.1,"trap":-0.1,"non":0.1,"wire":-0.1,"fulfill":0.1,"load":-0.1,"pregnant":0.1,"shallow":-0.1,"popcorn":0.1,"corrupt":0.1,"central":-0.1,"woman":-0.1,"remains":0.1,"fifteen":0.1,"infamous":-0.1,"highway":-0.1,"conscious":-0.1,"effort":-0.1,"blow":-0.1,"language":0.1,"happy":0.1,"creepy":0.1,"now":0.1,"eight":0.1,"breaks":0.099,"sun":-0.099,"flesh":0.099,"begin":-0.099,"tool":0.099,"bunch":-0.099,"profit":0.099,"actually":-0.099,"post":-0.099,"i'll":0.099,"hint":-0.099,"hearts":0.099,"nor":-0.099,"official":-0.099,"portray":0.099,"premise":-0.099,"sort":-0.099,"recommend":0.099,"sincere":0.099,"outlandish":0.099,"loyalty":0.099,"existent":-0.099,"keeps":0.099,"collection":-0.099,"naval":0.098,"gem":0.098,"effortlessly":0.098,"entering":0.098,"escapist":0.098,"viewed":0.098,"advantage":0.098,"member":-0.098,"robotic":-0.098,"outsider":0.098,"father":0.098,"generated":0.098,"affected":-0.098,"did":-0.098,"believable":0.098,"forgotten":-0.098,"son's":0.098,"sending":-0.098,"because":-0.098,"scientist":0.098,"todd":-0.098,"admired":0.098,"faced":0.098,"angela":0.098,"anne":0.098,"list":-0.098,"hopeless":-0.098,"saying":-0.098,"last":-0.098,"unlike":0.098,"somehow":-0.098,"oliver":0.098,"grim":0.098,"wooden":-0.097,"goes":0.097,"smooth":0.097,"midnight":0.097,"officer":0.097,"we":-0.097,"imaginative":0.097,"set":0.097,"shit":0.097,"young":0.097,"aliens":0.097,"racist":0.097,"gay":0.097,"ever":0.097,"charge":-0.097,"distracting":0.097,"fargo":0.097,"disguise":-0.097,"into":-0.097,"roll":0.097,"coming":0.097,"patch":-0.097,"owner":-0.097,"keanu":-0.096,"society":0.096,"shot":0.096,"sound":0.096,"aspiring":-0.096,"various":0.096,"there":-0.096,"prisoners":0.096,"boyle":0.096,"ted":0.096,"breasts":-0.096,"innovative":0.096,"adult":0.096,"interested":-0.096,"product":-0.096,"commercial":-0.096,"assignment":-0.096,"previous":0.096,"terms":0.096,"insightful":0.096,"headache":-0.096,"hers":0.096,"camera":-0.095,"sharp":0.095,"heart":0.095,"creating":0.095,"voices":0.095,"hard":-0.095,"appropriately":0.095,"develops":0.095,"office":-0.095,"you're":-0.095,"apollo":0.095,"returning":0.095,"normally":0.095,"reasons":0.095,"rick":-0.095,"sucks":-0.095,"fortunately":0.095,"often":0.095,"george":0.094,"nowadays":0.094,"offbeat":0.094,"bastard":0.094,"neo":0.094,"worth":0.094,"occasional":-0.094,"complex":0.094,"gump":0.094,"understand":-0.094,"welles":-0.094,"manipulative":-0.094,"tobey":0.094,"chosen":0.094,"dreadful":-0.094,"decides":-0.094,"lucas":0.094,"scenery":-0.094,"trapped":-0.094,"count":-0.094,"elliot":0.094,"devil's":-0.094,"captured":0.094,"ease":0.094,"portrait":0.094,"breath":0.094,"plane":-0.094,"misguided":-0.094,"jail":-0.094,"mixing":0.094,"truck":0.094,"incompetent":-0.094,"charlie":-0.093,"each":0.093,"laugh":-0.093,"monster":0.093,"offered":-0.093,"theme":0.093,"grin":0.093,"turned":-0.093,"zeta":-0.093,"dutch":-0.093,"prestigious":-0.093,"hurt":0.093,"result":-0.093,"agency":0.093,"comedy":-0.093,"fishing":-0.093,"cancer":-0.093,"search":0.093,"noir":0.093,"live":-0.093,"opinion":0.093,"gag":-0.093,"irish":0.093,"penn":-0.093,"americans":0.092,"demonstrates":0.092,"vision":0.092,"steve":-0.092,"chose":-0.092,"fancy":-0.092,"manhattan":0.092,"loud":-0.092,"josh":-0.092,"stylized":0.092,"independent":0.092,"identity":-0.092,"tracks":0.092,"incredible":0.092,"lighting":-0.092,"trilogy":0.092,"dread":0.092,"toned":0.092,"summed":-0.092,"crafted":0.092,"fame":0.092,"beat":-0.092,"highlight":0.091,"directly":-0.091,"payoff":-0.091,"countless":-0.091,"iron":0.091,"bothered":-0.091,"story":-0.091,"industry":0.091,"outcome":0.091,"awesome":0.091,"pierce":0.091,"views":0.091,"motions":-0.091,"deals":-0.091,"ailing":-0.091,"bills":0.091,"self":-0.091,"threat":0.091,"such":-0.091,"honesty":-0.091,"fits":0.091,"tension":0.091,"spoof":-0.091,"cutting":0.091,"formula":-0.091,"feet":0.09,"choosing":-0.09,"toy":0.09,"plodding":-0.09,"opportunity":-0.09,"schumacher":-0.09,"witch":-0.09,"shall":0.09,"reads":-0.09,"flick":0.09,"blockbuster":0.09,"slasher":-0.09,"soft":-0.09,"graphic":0.09,"quirky":0.09,"chuckles":-0.09,"addict":-0.09,"hollow":-0.09,"effect":-0.09,"disappears":-0.09,"fart":-0.09,"tall":-0.09,"helps":0.09,"wait":-0.09,"grew":0.09,"strip":-0.09,"visions":-0.09,"arch":-0.09,"linda":0.09,"mpaa":0.09,"hopkins":0.09,"romantic":-0.09,"racing":-0.09,"cause":0.09,"derivative":-0.09,"empty":-0.089,"thus":-0.089,"owns":0.089,"studios":-0.089,"men's":-0.089,"seamless":0.089,"unwatchable":-0.089,"rush":0.089,"rousing":0.089,"lost":-0.089,"stiller":0.089,"ordinary":0.089,"quiet":0.089,"worthy":0.089,"changed":-0.089,"fit":0.089,"detective":0.089,"f":0.089,"mildly":-0.089,"crowded":0.089,"trials":0.089,"half":-0.089,"with":0.089,"uncle":0.089,"bets":-0.089,"courtroom":0.089,"travels":-0.089,"sets":0.089,"morale":-0.089,"deftly":0.088,"clark":-0.088,"nature":0.088,"halloween":-0.088,"pantoliano":0.088,"catholic":-0.088,"maintaining":0.088,"absorbing":0.088,"beard":-0.088,"threatening":-0.088,"beast":-0.088,"walter":-0.088,"ol":0.088,"richard":-0.088,"illusion":-0.088,"root":0.088,"huh":-0.088,"include":-0.088,"spoil":0.088,"goodness":0.088,"nuclear":0.088,"eerie":0.088,"times":0.088,"guessed":-0.088,"intelligence":-0.088,"murder":-0.088,"variety":0.088,"waking":0.087,"thrust":0.087,"format":0.087,"assisted":0.087,"tad":0.087,"crazed":-0.087,"been":-0.087,"devices":-0.087,"galaxy":0.087,"reactions":0.087,"pink":0.087,"coherent":-0.087,"guns":-0.087,"vulnerable":0.087,"cost":-0.087,"staring":-0.087,"robin":-0.087,"brutality":0.087,"trend":-0.087,"hints":0.087,"gods":-0.087,"biggest":-0.087,"organized":0.087,"eccentric":0.087,"innocence":0.087,"vomit":-0.087,"wisecracks":0.087,"austin":0.087,"plant":-0.086,"eager":0.086,"ghosts":0.086,"murphy":0.086,"hopper":-0.086,"questions":-0.086,"wanting":0.086,"land":-0.086,"quickie":0.086,"coincidences":-0.086,"dangling":-0.086,"it":0.086,"cares":-0.086,"killed":-0.086,"synopsis":0.086,"criminals":-0.086,"lovable":0.086,"atrocious":-0.086,"misses":-0.086,"owned":0.086,"melancholy":0.086,"were":-0.086,"else's":0.086,"convoluted":-0.086,"brendan":0.086,"bigger":-0.086,"skin":-0.086,"witherspoon":0.086,"equal":0.086,"unusual":0.086,"tunnel":0.086,"initial":0.085,"rooting":0.085,"musical":-0.085,"opens":0.085,"absent":-0.085,"voiced":0.085,"suspenseful":0.085,"carpenter's":-0.085,"killer":0.085,"missing":-0.085,"shortly":0.085,"property":-0.085,"etc":0.085,"satisfy":-0.085,"choice":0.085,"appearance":-0.085,"except":-0.085,"reflect":0.085,"replaced":0.085,"downhill":-0.085,"spins":0.085,"advised":-0.085,"friend":-0.085,"confrontation":0.085,"claims":0.085,"cut":0.085,"month":-0.085,"discover":-0.085,"endlessly":0.085,"scripted":0.085}};
+  function esc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+  function scoreReview() {
+    const text = document.getElementById('sentText').value.toLowerCase();
+    const words = text.match(/[a-z]+(?:'[a-z]+)?/g) || [];
+    const seen = new Set(); let z = MODEL.b;
+    const chips = words.map(w => {
+      const wt = MODEL.w[w];
+      if (wt !== undefined && !seen.has(w)) { z += wt; }
+      seen.add(w);
+      const cls = wt === undefined ? 'neutral' : (wt > 0 ? 'pos' : 'neg');
+      return '<span class="chip ' + cls + '" title="' + (wt === undefined ? 'no weight' : 'weight ' + wt.toFixed(3)) + '">' + esc(w) + (wt === undefined ? '' : ' <small>' + (wt > 0 ? '+' : '') + wt.toFixed(2) + '</small>') + '</span>';
+    });
+    const p = 1 / (1 + Math.exp(-z));
+    document.getElementById('sentNeedle').style.left = (p * 100) + '%';
+    document.getElementById('sentResult').textContent = 'P(positive) = ' + p.toFixed(2) + ' → ' + (p >= 0.5 ? 'positive' : 'negative') + ' (sum of weights ' + z.toFixed(2) + ')';
+    document.getElementById('sentChips').innerHTML = chips.join('');
+  }
+  document.getElementById('sentText').addEventListener('input', scoreReview);
+  scoreReview();
+</script>
+</body>
+</html>
