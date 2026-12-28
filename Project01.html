@@ -178,13 +178,14 @@
             .card, .hero { padding: 1.2rem; }
         }
     </style>
+  <script src="js/course-nav.js" defer></script>
 </head>
 <body>
 <div class="project-container">
     <!-- HERO SECTION -->
     <div class="hero">
         <h1>🌲 IAF 604: Final Project #1</h1>
-        <p style="font-size:1.2rem;">Random Forest & XGBoost — Healthcare Classification</p>
+        <p style="font-size:1.2rem;">Random Forest & XGBoost — Breast Cancer Diagnosis</p>
         <div class="points-summary">
             <div class="point-card">📊 <strong>Code & Analysis:</strong> 70 points</div>
             <div class="point-card">🎥 <strong>Video Explanation:</strong> 30 points</div>
@@ -195,12 +196,12 @@
 
     <!-- DATASET INFO -->
     <div class="card">
-        <div class="section-title">📊 Healthcare Dataset</div>
-        <p><strong>Source:</strong> Synthetic healthcare dataset (Kaggle-style) with <strong>~55,000 rows</strong>, 15 columns. Target variable: <strong>Test Results</strong> (Normal, Abnormal, Inconclusive). Features include patient demographics, admission details, medical condition, billing amount, etc.</p>
+        <div class="section-title">📊 Dataset: Breast Cancer Wisconsin (Diagnostic)</div>
+        <p><strong>Source:</strong> UCI Machine Learning Repository (Wolberg, Street &amp; Mangasarian, University of Wisconsin). Real clinical data: <strong>569 patients</strong>, 30 numeric features computed from digitized images of breast-mass fine needle aspirates (radius, texture, perimeter, area, smoothness, concavity and more, each as mean, standard error and worst value). No missing values.</p>
+        <p><strong>Target:</strong> <code>diagnosis</code> (Malignant = 212, Benign = 357).</p>
         <div class="info-note">
-            📁 <strong>Download:</strong> <a href="https://www.kaggle.com/datasets/prasad22/healthcare-dataset/" target="_blank">Kaggle Healthcare Dataset</a> (healthcare_dataset.csv, ~55,000 rows)<br
+            📁 <strong>Download:</strong> <a href="breast_cancer_wisconsin.csv" download>breast_cancer_wisconsin.csv</a> (569 rows, 32 columns: <code>id</code>, <code>diagnosis</code> and 30 features). The same data ships with scikit-learn as <code>sklearn.datasets.load_breast_cancer()</code>.
         </div>
-        <div id="downloadMsg" style="margin-top: 12px; font-size:0.9rem;"></div>
     </div>
 
     <!-- PROJECT TASKS (70 POINTS) -->
@@ -211,11 +212,11 @@
             <div class="task-header"><span>🔍 Task 1: EDA & Preprocessing</span><span class="points">12 pts</span></div>
             <ul style="margin-left: 1.5rem;">
                 <li>Load dataset, display shape, info, missing values (2 pts)</li>
-                <li>Target distribution (<strong>Test Results</strong>) visualization (2 pts)</li>
-                <li>Summary statistics for numerical features (Age, Billing Amount) (2 pts)</li>
-                <li>Create <strong>Length of Stay</strong> feature (Discharge Date - Admission Date) (2 pts)</li>
-                <li>One-hot encode categorical variables (Gender, Blood Type, Medical Condition, Admission Type, Medication, Insurance Provider) (2 pts)</li>
-                <li>Scale numerical features with StandardScaler (2 pts)</li>
+                <li>Target distribution (<strong>diagnosis</strong>) visualization; comment on class balance (2 pts)</li>
+                <li>Summary statistics and distributions for key features (e.g., mean radius, mean texture, worst concave points) by diagnosis (2 pts)</li>
+                <li>Correlation heatmap; identify highly correlated groups (radius, perimeter, area) and discuss what that means for each model (2 pts)</li>
+                <li>Create at least one engineered feature, e.g. <strong>radius_worst_to_mean</strong> = worst_radius / mean_radius, and explain the idea (2 pts)</li>
+                <li>Encode the target (Malignant = 1) and scale features with StandardScaler, fitting on the training set only (2 pts)</li>
             </ul>
         </div>
 
@@ -227,28 +228,28 @@
                 <li>Hyperparameter tuning with GridSearchCV/RandomizedSearchCV on <code>n_estimators</code>, <code>max_depth</code>, <code>min_samples_split</code> (5 pts)</li>
                 <li>Evaluate tuned RF metrics (3 pts)</li>
                 <li>Plot feature importance (top 10) (3 pts)</li>
-                <li>Confusion matrix & ROC-AUC (one-vs-rest) (4 pts)</li>
+                <li>Confusion matrix, ROC curve &amp; ROC-AUC; report recall for Malignant (4 pts)</li>
             </ul>
         </div>
 
         <div class="task">
             <div class="task-header"><span>⚡ Task 3: XGBoost — Tune & Evaluate</span><span class="points">22 pts</span></div>
             <ul style="margin-left: 1.5rem;">
-                <li>Baseline XGBoost (default) with <code>eval_metric='mlogloss'</code> (3 pts)</li>
+                <li>Baseline XGBoost (default) with <code>eval_metric='logloss'</code> (3 pts)</li>
                 <li>Hyperparameter tuning: <code>learning_rate</code>, <code>n_estimators</code>, <code>max_depth</code>, <code>subsample</code>, <code>colsample_bytree</code> (7 pts)</li>
                 <li>Apply <strong>early stopping</strong> with validation set (3 pts)</li>
-                <li>Report best parameters and test metrics (accuracy, F1-macro) (3 pts)</li>
+                <li>Report best parameters and test metrics (accuracy, F1, recall for Malignant) (3 pts)</li>
                 <li>Plot XGBoost feature importance (3 pts)</li>
-                <li>ROC curves & ROC-AUC (3 pts)</li>
+                <li>ROC curve &amp; ROC-AUC (3 pts)</li>
             </ul>
         </div>
 
         <div class="task">
             <div class="task-header"><span>📊 Task 4: Comparison & Insights</span><span class="points">10 pts</span></div>
             <ul style="margin-left: 1.5rem;">
-                <li>Comparison table: baseline RF, tuned RF, baseline XGBoost, tuned XGBoost (Accuracy, F1-macro, ROC-AUC, training time) (4 pts)</li>
+                <li>Comparison table: baseline RF, tuned RF, baseline XGBoost, tuned XGBoost (Accuracy, F1, Malignant recall, ROC-AUC, training time) (4 pts)</li>
                 <li>Written analysis (200-300 words): which model performed best? Why? Impact of tuning? (4 pts)</li>
-                <li>Business interpretation: how could predicting test results help healthcare? (2 pts)</li>
+                <li>Clinical interpretation: which error is worse here, a missed malignancy or a false alarm, and how would you set the decision threshold? (2 pts)</li>
             </ul>
         </div>
         <div class="info-note">💡 Use <code>StratifiedKFold</code> for cross-validation. XGBoost early stopping: <code>early_stopping_rounds=10</code> with <code>eval_set</code>.</div>
@@ -270,87 +271,82 @@
     <!-- CODE SNIPPET (SMALL, NOT FULL) -->
     <div class="card">
         <div class="section-title">🐍 Code Snippets — Key Steps</div>
-        <p>Use these as starting points. Expand with proper preprocessing and evaluation.</p>
+        <p>Use these as starting points (tested with scikit-learn 1.10 and XGBoost 3.5). Run them in order in one notebook, then expand with EDA, baselines and plots.</p>
         
         <div class="subsection-title">📥 Data Loading & Preprocessing</div>
         <pre><code>import pandas as pd
-from sklearn.model_selection import train_test_split
-from sklearn.preprocessing import StandardScaler, OneHotEncoder
-from sklearn.compose import ColumnTransformer
+import numpy as np
+from sklearn.model_selection import train_test_split, GridSearchCV, StratifiedKFold
+from sklearn.preprocessing import StandardScaler, LabelEncoder
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.metrics import accuracy_score, classification_report, roc_auc_score, confusion_matrix
+import xgboost as xgb
 
-df = pd.read_csv('healthcare_dataset.csv')
+df = pd.read_csv('breast_cancer_wisconsin.csv')
 
-# Feature engineering
-df['Date of Admission'] = pd.to_datetime(df['Date of Admission'])
-df['Discharge Date'] = pd.to_datetime(df['Discharge Date'])
-df['Length of Stay'] = (df['Discharge Date'] - df['Date of Admission']).dt.days
+# Feature engineering: how much larger the worst cell is than the average cell
+df['radius_worst_to_mean'] = df['worst_radius'] / df['mean_radius']
 
-# Define target
-target = 'Test Results'
-X = df.drop(columns=[target, 'Name', 'Doctor', 'Hospital', 'Date of Admission', 'Discharge Date'])
-y = df[target]
+# Target: Malignant = 1, Benign = 0
+le = LabelEncoder()
+y = le.fit_transform(df['diagnosis'])          # classes_: ['Benign', 'Malignant']
+X = df.drop(columns=['id', 'diagnosis'])
 
-# Preprocessing pipeline
-categorical_cols = ['Gender', 'Blood Type', 'Medical Condition', 'Admission Type', 'Medication', 'Insurance Provider']
-numerical_cols = ['Age', 'Billing Amount', 'Room Number', 'Length of Stay']
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.3, stratify=y, random_state=42)
 
-preprocessor = ColumnTransformer([
-    ('num', StandardScaler(), numerical_cols),
-    ('cat', OneHotEncoder(handle_unknown='ignore'), categorical_cols)
-])
+scaler = StandardScaler()
+X_train_s = scaler.fit_transform(X_train)
+X_test_s = scaler.transform(X_test)
 
-X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, stratify=y, random_state=42)
-X_train_proc = preprocessor.fit_transform(X_train)
-X_test_proc = preprocessor.transform(X_test)</code></pre>
+cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)</code></pre>
 
         <div class="subsection-title">🌲 Random Forest with GridSearch</div>
-        <pre><code>from sklearn.ensemble import RandomForestClassifier
-from sklearn.model_selection import GridSearchCV
-
-rf = RandomForestClassifier(random_state=42)
+        <pre><code>rf = RandomForestClassifier(random_state=42)
 param_grid = {
     'n_estimators': [100, 200],
-    'max_depth': [10, 20, None],
+    'max_depth': [5, 10, None],
     'min_samples_split': [2, 5]
 }
-grid_rf = GridSearchCV(rf, param_grid, cv=3, scoring='accuracy', n_jobs=-1)
-grid_rf.fit(X_train_proc, y_train)
+grid_rf = GridSearchCV(rf, param_grid, cv=cv, scoring='roc_auc', n_jobs=-1)
+grid_rf.fit(X_train_s, y_train)
 best_rf = grid_rf.best_estimator_
-print("Best params:", grid_rf.best_params_)</code></pre>
+print("Best RF params:", grid_rf.best_params_)</code></pre>
 
         <div class="subsection-title">⚡ XGBoost with Early Stopping</div>
-        <pre><code>import xgboost as xgb
-from sklearn.model_selection import train_test_split
+        <pre><code># Hold out part of the training set for early stopping
+X_tr, X_val, y_tr, y_val = train_test_split(
+    X_train_s, y_train, test_size=0.2, stratify=y_train, random_state=42)
 
-# Split train into train/val for early stopping
-X_train_part, X_val, y_train_part, y_val = train_test_split(X_train_proc, y_train, test_size=0.2, random_state=42)
-
-xgb_model = xgb.XGBClassifier(eval_metric='mlogloss', random_state=42)
+xgb_model = xgb.XGBClassifier(eval_metric='logloss', random_state=42)
 param_grid = {
     'learning_rate': [0.05, 0.1],
     'n_estimators': [100, 200],
     'max_depth': [3, 6],
-    'subsample': [0.8, 1.0]
+    'subsample': [0.8, 1.0],
+    'colsample_bytree': [0.8, 1.0]
 }
-grid_xgb = GridSearchCV(xgb_model, param_grid, cv=3, scoring='accuracy')
-grid_xgb.fit(X_train_part, y_train_part)
+grid_xgb = GridSearchCV(xgb_model, param_grid, cv=cv, scoring='roc_auc', n_jobs=-1)
+grid_xgb.fit(X_tr, y_tr)
 best_params = grid_xgb.best_params_
+print("Best XGB params:", best_params)
 
-# Refit with early stopping
-final_xgb = xgb.XGBClassifier(**best_params, eval_metric='mlogloss', early_stopping_rounds=10)
-final_xgb.fit(X_train_part, y_train_part, eval_set=[(X_val, y_val)], verbose=False)</code></pre>
+# Refit with early stopping (allow more trees; early stopping picks the number)
+best_params['n_estimators'] = 1000
+final_xgb = xgb.XGBClassifier(**best_params, eval_metric='logloss',
+                              early_stopping_rounds=10, random_state=42)
+final_xgb.fit(X_tr, y_tr, eval_set=[(X_val, y_val)], verbose=False)
+print("Best iteration:", final_xgb.best_iteration)</code></pre>
 
         <div class="subsection-title">📈 Evaluation Metrics</div>
-        <pre><code>from sklearn.metrics import accuracy_score, classification_report, roc_auc_score, confusion_matrix
-
-y_pred = final_xgb.predict(X_test_proc)
-print("Accuracy:", accuracy_score(y_test, y_pred))
-print(classification_report(y_test, y_pred))
-
-# ROC-AUC for multi-class
-y_proba = final_xgb.predict_proba(X_test_proc)
-roc_auc = roc_auc_score(y_test, y_proba, multi_class='ovr')
-print("ROC-AUC:", roc_auc)</code></pre>
+        <pre><code>for name, model in [('Tuned RF', best_rf), ('Tuned XGBoost', final_xgb)]:
+    y_pred = model.predict(X_test_s)
+    y_proba = model.predict_proba(X_test_s)[:, 1]
+    print(f"\n{name}")
+    print("Accuracy:", round(accuracy_score(y_test, y_pred), 4))
+    print("ROC-AUC:", round(roc_auc_score(y_test, y_proba), 4))
+    print(confusion_matrix(y_test, y_pred))
+    print(classification_report(y_test, y_pred, target_names=le.classes_))</code></pre>
     </div>
 
     <!-- THEORY REFRESHER -->
@@ -396,100 +392,6 @@ print("ROC-AUC:", roc_auc)</code></pre>
     </footer>
 </div>
 
-<script>
-    // Generate dataset with 55,000 rows
-    function generateLargeHealthcareDataset(rows = 55000) {
-        const medicalConditions = ['Diabetes', 'Hypertension', 'Asthma', 'Cancer', 'Obesity', 'Arthritis'];
-        const testResults = ['Normal', 'Abnormal', 'Inconclusive'];
-        const genders = ['Male', 'Female'];
-        const bloodTypes = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
-        const admissionTypes = ['Emergency', 'Elective', 'Urgent'];
-        const medications = ['Aspirin', 'Ibuprofen', 'Penicillin', 'Paracetamol', 'Lipitor'];
-        const insuranceProviders = ['Aetna', 'Blue Cross', 'Cigna', 'UnitedHealthcare', 'Medicare'];
-        const doctors = ['Matthew Smith', 'Samantha Davies', 'Tiffany Mitchell', 'Kevin Wells', 'Kathleen Hanna', 'Taylor Newton', 'Kelly Olson', 'Suzanne Thomas', 'Daniel Ferguson', 'Heather Day'];
-        const hospitals = ['Sons and Miller', 'Kim Inc', 'Cook PLC', 'White-White', 'Nunez-Humphrey', 'Group Middleton', 'Padilla-Walker', 'Schaefer-Porter', 'Lyons-Blair', 'Cline-Williams'];
-        
-        const data = [];
-        for (let i = 1; i <= rows; i++) {
-            const name = `Patient_${i}`;
-            const age = Math.floor(Math.random() * (85 - 18 + 1) + 18);
-            const gender = genders[Math.floor(Math.random() * genders.length)];
-            const bloodType = bloodTypes[Math.floor(Math.random() * bloodTypes.length)];
-            const medicalCondition = medicalConditions[Math.floor(Math.random() * medicalConditions.length)];
-            const year = Math.floor(Math.random() * (2024 - 2019 + 1) + 2019);
-            const month = Math.floor(Math.random() * 12) + 1;
-            const day = Math.floor(Math.random() * 28) + 1;
-            const admissionDate = `${year}-${month.toString().padStart(2,'0')}-${day.toString().padStart(2,'0')}`;
-            const doctor = doctors[Math.floor(Math.random() * doctors.length)];
-            const hospital = hospitals[Math.floor(Math.random() * hospitals.length)];
-            const insurance = insuranceProviders[Math.floor(Math.random() * insuranceProviders.length)];
-            const billingAmount = Math.floor(Math.random() * 50000) + 1000 + Math.random() * 10000;
-            const roomNumber = Math.floor(Math.random() * 500) + 100;
-            const admissionType = admissionTypes[Math.floor(Math.random() * admissionTypes.length)];
-            const dischargeOffset = Math.floor(Math.random() * 20) + 2;
-            const dischargeDateObj = new Date(`${admissionDate}`);
-            dischargeDateObj.setDate(dischargeDateObj.getDate() + dischargeOffset);
-            const dischargeDate = dischargeDateObj.toISOString().slice(0,10);
-            const medication = medications[Math.floor(Math.random() * medications.length)];
-            
-            let testResult;
-            const rand = Math.random();
-            if (medicalCondition === 'Cancer' || medicalCondition === 'Diabetes') {
-                testResult = rand < 0.5 ? 'Abnormal' : (rand < 0.8 ? 'Normal' : 'Inconclusive');
-            } else {
-                testResult = testResults[Math.floor(Math.random() * testResults.length)];
-            }
-            
-            data.push({
-                Name: name,
-                Age: age,
-                Gender: gender,
-                "Blood Type": bloodType,
-                "Medical Condition": medicalCondition,
-                "Date of Admission": admissionDate,
-                Doctor: doctor,
-                Hospital: hospital,
-                "Insurance Provider": insurance,
-                "Billing Amount": billingAmount,
-                "Room Number": roomNumber,
-                "Admission Type": admissionType,
-                "Discharge Date": dischargeDate,
-                Medication: medication,
-                "Test Results": testResult
-            });
-        }
-        return data;
-    }
 
-    function arrayToCSV(dataArray) {
-        const headers = Object.keys(dataArray[0]);
-        const rows = [headers.join(',')];
-        for (const row of dataArray) {
-            const values = headers.map(h => {
-                let val = row[h];
-                if (typeof val === 'string' && (val.includes(',') || val.includes('"'))) val = `"${val.replace(/"/g, '""')}"`;
-                return val;
-            });
-            rows.push(values.join(','));
-        }
-        return rows.join('\n');
-    }
-
-    document.getElementById('downloadDatasetBtn').addEventListener('click', () => {
-        const rows = 55000;
-        const dataset = generateLargeHealthcareDataset(rows);
-        const csv = arrayToCSV(dataset);
-        const blob = new Blob([csv], { type: 'text/csv' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'healthcare_dataset.csv';
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-        document.getElementById('downloadMsg').innerHTML = `✅ Downloaded! ${rows} rows, 15 columns. Ready for analysis.`;
-    });
-</script>
 </body>
 </html>
