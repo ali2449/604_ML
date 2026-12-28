@@ -118,6 +118,8 @@
     .quiz-q label { display: block; margin: 6px 0; cursor: pointer; }
     .quiz-feedback { margin-top: 8px; border-radius: 8px; }
     .nav-btn:focus-visible, .btn:focus-visible, .copy-btn:focus-visible, .theme-toggle:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+    .section a, .exercise a { color: var(--primary); }
+    .theme-toggle { color: var(--text); }
     img.figure { max-width: 100%; border-radius: 12px; border: 1px solid var(--border); background: #fff; display: block; margin: 8px auto 20px; }
   </style>
   <script src="js/course-nav.js" defer></script>
@@ -176,7 +178,7 @@
     <h3><i class="fas fa-database"></i> 1.3 The dataset for Modules 13 and 14</h3>
     <p>We use the <strong>Movie Review Polarity dataset (v2.0)</strong> by Bo Pang and Lillian Lee (Cornell): 2,000 full-length movie reviews, 1,000 positive and 1,000 negative. It is a standard sentiment benchmark and ships with NLTK.</p>
     <p>📁 <strong>Download:</strong> <a href="movie_reviews.csv" download>movie_reviews.csv</a> (2,000 rows; columns <code>review_id</code>, <code>review</code>, <code>sentiment</code>). The code in both modules loads it from your folder if you downloaded it, or straight from the course site otherwise, so it also runs in Google Colab as is.</p>
-    <div class="common-pitfall">The reviews were already <strong>lowercased and tokenized</strong> by the authors (for example <code>isn't</code> appears as <code>isn't</code> but punctuation is split off with spaces). Real-world text is messier, so Sections 2 and 3 practice on raw sentences first.</div>
+    <div class="common-pitfall">The reviews were already <strong>lowercased and tokenized</strong> by the authors: everything is lowercase and punctuation is already split off with spaces, as in <code>plot : two teen couples go to a church party ,</code>. Real-world text is messier, so Sections 2 and 3 practice on raw sentences first.</div>
     <p><strong>Setup:</strong> everything runs with the course <a href="requirements.txt">requirements.txt</a> plus <code>nltk</code> (already in Colab). The first time, NLTK downloads small data files with <code>nltk.download(...)</code>; the code does this for you.</p>
   </div>
 </div>

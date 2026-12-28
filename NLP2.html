@@ -118,6 +118,8 @@
     .quiz-q label { display: block; margin: 6px 0; cursor: pointer; }
     .quiz-feedback { margin-top: 8px; border-radius: 8px; }
     .nav-btn:focus-visible, .btn:focus-visible, .copy-btn:focus-visible, .theme-toggle:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+    .section a, .exercise a { color: var(--primary); }
+    .theme-toggle { color: var(--text); }
     img.figure { max-width: 100%; border-radius: 12px; border: 1px solid var(--border); background: #fff; display: block; margin: 8px auto 20px; }
   </style>
   <script src="js/course-nav.js" defer></script>
@@ -267,7 +269,7 @@ rows = []
           Naive Bayes (TF-IDF) 0.814 ± 0.027          0.810
   Logistic Regression (TF-IDF) 0.867 ± 0.019          0.863
 Linear SVM (TF-IDF, 1-2 grams) 0.879 ± 0.016          0.873</pre>
-    <div class="performance-box">The linear models beat Naive Bayes by about 5 points. Adding bigrams to the SVM keeps phrases such as "not funny" and "the best", which helps a little more. Expect the exact numbers to move by a point or so with a different random split; that is why we look at the cross-validation spread (±) and not one number.</div>
+    <div class="performance-box">The linear models beat Naive Bayes by about 5 points. Adding bigrams to the SVM keeps phrases such as "the best" and "supposed to", which helps a little more. Expect the exact numbers to move by a point or so with a different random split; that is why we look at the cross-validation spread (±) and not one number.</div>
     <div class="common-pitfall">scikit-learn 1.10 renamed logistic regression's <code>C</code> to <code>alpha</code> (with <code>alpha = 1/C</code>) and shows a warning if you pass <code>C</code>. The code here uses the default strength, which is the same in every version. <code>LinearSVC(C=...)</code> is unchanged.</div>
   </div>
 
