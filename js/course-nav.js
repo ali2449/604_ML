@@ -93,7 +93,10 @@
   bar.appendChild(c);
   document.body.insertBefore(bar, document.body.firstChild);
 
-  if (nb && nb.file) {
+  var staticNb = document.querySelector(".c604-nb");
+  if (staticNb) {
+    bar.parentNode.insertBefore(staticNb, bar.nextSibling);
+  } else if (nb && nb.file) {
     var gh = "ali2449/604_ML/blob/main/notebooks/" + nb.file;
     var box = document.createElement("aside");
     box.className = "c604-nb";
