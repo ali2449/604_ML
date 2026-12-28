@@ -299,7 +299,6 @@ Linear SVM (TF-IDF, 1-2 grams) 0.879 ± 0.016          0.873</pre>
   <pre class="code-block" id="code3"><code><span class="keyword">import</span> os
 <span class="keyword">import</span> numpy <span class="keyword">as</span> np
 <span class="keyword">import</span> pandas <span class="keyword">as</span> pd
-<span class="keyword">import</span> matplotlib
 <span class="keyword">import</span> matplotlib.pyplot <span class="keyword">as</span> plt
 <span class="keyword">from</span> sklearn.model_selection <span class="keyword">import</span> train_test_split
 <span class="keyword">from</span> sklearn.pipeline <span class="keyword">import</span> make_pipeline
@@ -353,7 +352,7 @@ Most positive words: great, also, perfect, very, excellent, well, life, best, wo
 True: positive | P(positive) = 0.35
   in october of 1997 , audiences were dazzled by the horror surprise hit i know what you did last summer .  the film went on to gross over 70 million dollars in the u . s . , and even developed a cult following , much like...</pre>
     <img class="figure" src="img/nlp_confusion.png" alt="Confusion matrix for logistic regression on the 400 test reviews: 169 negatives and 176 positives correct, 31 negatives predicted positive, 24 positives predicted negative." width="480">
-    <div class="pro-tip">Read the mistakes, not only the scores. The most confidently wrong review above opens by describing a <em>different</em> film that the critic disliked, before praising the one being reviewed. A bag of words cannot tell which film each sentence is about. Error analysis like this tells you what to try next (bigrams, better preprocessing, or a contextual model).</div>
+    <div class="pro-tip">Read the mistakes, not only the scores. The most confidently wrong review above is a lukewarm review of a horror sequel. It says the film does not live up to the first one and spends most of its length on complaints, then ends with "not a disappointment". The label is positive, but most of the words lean negative, and "not a disappointment" is exactly the kind of negation a bag of words misreads. Error analysis like this shows both borderline labels and what to try next (bigrams, better preprocessing, or a contextual model).</div>
     <div class="common-pitfall">Words such as "also", "have" and "plot" carry strong weights. They are not sentiment words; they reflect writing style in this particular corpus (critics who dislike a film complain about the plot). Weights describe the data the model saw, not general truths about language.</div>
   </div>
 
