@@ -1,0 +1,59 @@
+{
+ "module": 3,
+ "samples": [
+  {
+   "id": "vectors",
+   "title": "1. Vectors: houses as lists of numbers",
+   "file": "01_vectors.py",
+   "code": "import numpy as np\n\n# Each house is a vector: [size_sqft, bedrooms, bathrooms, age_years]\nh1 = np.array([1200, 3, 2, 10])\nh2 = np.array([1800, 4, 3, 5])\nh3 = np.array([950, 2, 1, 20])\n\nprint(\"h2 - h1 =\", h2 - h1)\nprint(\"2 * h1  =\", 2 * h1)\n\n# Dot product = weighted sum: a linear model's prediction\nw = np.array([150, 30_000, 25_000, -2_000])   # dollars per unit of each feature\nbias = 50_000\nfor name, h in [(\"h1\", h1), (\"h2\", h2), (\"h3\", h3)]:\n    print(f\"prediction {name}: ${w @ h + bias:,.0f}\")\n\n# Norms and distances\nprint(\"\\nL2 norm of h1:\", round(np.linalg.norm(h1), 1))\nprint(\"Distance h1-h2:\", round(np.linalg.norm(h1 - h2), 1))\nprint(\"Distance h1-h3:\", round(np.linalg.norm(h1 - h3), 1))\nprint(\"Size dominates the distance: that is why we scale features before distance-based models.\")\n"
+  },
+  {
+   "id": "matrices",
+   "title": "2. Matrices: multiplication, transpose, inverse",
+   "file": "02_matrices.py",
+   "code": "import numpy as np\n\nA = np.array([[1, 2], [3, 4]])\nB = np.array([[5, 6], [7, 8]])\n\nprint(\"A @ B =\\n\", A @ B)\nprint(\"B @ A =\\n\", B @ A, \"\\n(order matters)\")\nprint(\"A * B (element-wise) =\\n\", A * B)\nprint(\"A transpose =\\n\", A.T)\n\ndet = np.linalg.det(A)\nA_inv = np.linalg.inv(A)\nprint(f\"\\ndet(A) = {det:.1f}\")\nprint(\"A inverse =\\n\", A_inv)\nprint(\"A @ A_inv =\\n\", np.round(A @ A_inv, 10))\n\n# Shape rule: (rows x k) @ (k x cols) -> (rows x cols)\nX = np.ones((5, 3))\nw = np.array([0.5, 1.0, -2.0])\nprint(\"\\n(5x3) @ (3,) ->\", (X @ w).shape)\n"
+  },
+  {
+   "id": "least_squares",
+   "title": "3. Simple linear regression by hand (least squares)",
+   "file": "03_least_squares.py",
+   "code": "import numpy as np\nimport matplotlib.pyplot as plt\n\nx = np.array([1, 2, 3, 4, 5], dtype=float)   # TV ads ($1000s)\ny = np.array([1, 3, 2, 3, 5], dtype=float)   # sales ($1000s)\n\nx_bar, y_bar = x.mean(), y.mean()\nb1 = np.sum((x - x_bar) * (y - y_bar)) / np.sum((x - x_bar) ** 2)\nb0 = y_bar - b1 * x_bar\nprint(f\"slope b1 = {b1:.3f}, intercept b0 = {b0:.3f}\")\n\ny_hat = b0 + b1 * x\nsse = np.sum((y - y_hat) ** 2)\nr2 = 1 - sse / np.sum((y - y_bar) ** 2)\nprint(f\"SSE = {sse:.3f}, R^2 = {r2:.3f}\")\n\nplt.scatter(x, y, s=60, zorder=3, label=\"data\")\nplt.plot(x, y_hat, color=\"tab:red\", label=f\"y = {b0:.2f} + {b1:.2f}x\")\nfor xi, yi, yh in zip(x, y, y_hat):\n    plt.plot([xi, xi], [yi, yh], color=\"gray\", ls=\":\")   # residuals\nplt.xlabel(\"TV ads ($1000s)\"); plt.ylabel(\"Sales ($1000s)\")\nplt.legend(); plt.title(\"Least-squares line and residuals\")\nplt.show()\n"
+  },
+  {
+   "id": "normal_equation",
+   "title": "4. The normal equation in matrix form",
+   "file": "04_normal_equation.py",
+   "code": "import numpy as np\nfrom sklearn.linear_model import LinearRegression\n\nx = np.array([1, 2, 3, 4, 5], dtype=float)\ny = np.array([1, 3, 2, 3, 5], dtype=float)\n\nX = np.column_stack([np.ones_like(x), x])   # column of 1s = intercept\nXtX = X.T @ X\nXty = X.T @ y\nbeta = np.linalg.solve(XtX, Xty)            # solves (X^T X) beta = X^T y\n\nprint(\"X^T X =\\n\", XtX)\nprint(\"X^T y =\", Xty)\nprint(\"beta (intercept, slope) =\", beta.round(4))\n\nsk = LinearRegression().fit(x.reshape(-1, 1), y)\nprint(\"scikit-learn:          \", round(sk.intercept_, 4), round(sk.coef_[0], 4))\n"
+  },
+  {
+   "id": "gradient_descent",
+   "title": "5. Gradient descent: learning the line step by step",
+   "file": "05_gradient_descent.py",
+   "code": "import numpy as np\nimport matplotlib.pyplot as plt\n\nx = np.array([1, 2, 3, 4, 5], dtype=float)\ny = np.array([1, 3, 2, 3, 5], dtype=float)\n\ndef gradient_descent(lr=0.05, n_iter=300):\n    b0, b1, history = 0.0, 0.0, []\n    for _ in range(n_iter):\n        err = (b0 + b1 * x) - y\n        b0 -= lr * 2 * err.mean()\n        b1 -= lr * 2 * (err * x).mean()\n        history.append((err ** 2).mean())\n    return b0, b1, history\n\nfor lr in [0.01, 0.05, 0.08]:\n    b0, b1, h = gradient_descent(lr)\n    print(f\"lr={lr:<5} -> b0={b0:.3f}, b1={b1:.3f}, final MSE={h[-1]:.4f}\")\n    plt.plot(h[:60], label=f\"learning rate {lr}\")\n\nplt.yscale(\"log\"); plt.xlabel(\"iteration\"); plt.ylabel(\"MSE\")\nplt.title(\"Bigger steps converge faster, until they overshoot\")\nplt.legend(); plt.show()\n# Try it: set lr to 0.1. What happens?\n"
+  },
+  {
+   "id": "housing_regression",
+   "title": "6. Multiple regression on the housing data",
+   "file": "06_housing_regression.py",
+   "code": "import numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.metrics import r2_score, mean_absolute_error\n\nBASE_URL = \"https://raw.githubusercontent.com/ali2449/604_ML/main/\"\ndf = pd.read_csv(BASE_URL + \"housing_sample_dataset.csv\")\nfeatures = [\"size_sqft\", \"bedrooms\", \"bathrooms\", \"age_years\"]\n\n# Normal equation on all rows\nX = np.column_stack([np.ones(len(df)), df[features].to_numpy(dtype=float)])\ny = df[\"price_usd\"].to_numpy(dtype=float)\nbeta = np.linalg.solve(X.T @ X, X.T @ y)\nprint(\"Normal equation coefficients:\")\nfor name, b in zip([\"intercept\"] + features, beta):\n    print(f\"  {name:<12} {b:>12,.1f}\")\n\n# Same model with scikit-learn, judged on held-out data\nX_tr, X_te, y_tr, y_te = train_test_split(df[features], y, test_size=0.2, random_state=42)\nmodel = LinearRegression().fit(X_tr, y_tr)\npred = model.predict(X_te)\nprint(f\"\\nTest R^2 = {r2_score(y_te, pred):.3f},  MAE = ${mean_absolute_error(y_te, pred):,.0f}\")\nprint(f\"Prediction for 1,400 sq ft, 3 BR, 2 BA, 8 years: ${model.predict(pd.DataFrame([[1400, 3, 2, 8]], columns=features))[0]:,.0f}\")\n"
+  },
+  {
+   "id": "outliers_multicollinearity",
+   "title": "7. Data quality: one outlier and correlated features",
+   "file": "07_outliers_multicollinearity.py",
+   "code": "import numpy as np\nimport pandas as pd\n\nx = np.array([1, 2, 3, 4, 5], dtype=float)\ny = np.array([1, 3, 2, 3, 5], dtype=float)\nb1, b0 = np.polyfit(x, y, 1)\nb1o, b0o = np.polyfit(np.append(x, 5.0), np.append(y, 15.0), 1)\nprint(f\"clean data:       y = {b0:.2f} + {b1:.2f}x\")\nprint(f\"with one outlier: y = {b0o:.2f} + {b1o:.2f}x   (the slope jumps)\")\n\n# Multicollinearity: two nearly identical features make coefficients unstable\nrng = np.random.default_rng(1)\nsize = rng.uniform(800, 3000, 200)\nrooms = size / 400 + rng.normal(0, 0.05, 200)     # almost a copy of size\nprice = 150 * size + rng.normal(0, 20_000, 200)\nX = np.column_stack([np.ones(200), size, rooms])\nprint(\"\\ncorrelation(size, rooms) =\", round(np.corrcoef(size, rooms)[0, 1], 4))\nfor seed in range(3):\n    idx = np.random.default_rng(seed).choice(200, 150, replace=False)\n    beta = np.linalg.lstsq(X[idx], price[idx], rcond=None)[0]\n    print(f\"resample {seed}: size coef {beta[1]:9.1f}, rooms coef {beta[2]:12.1f}\")\n"
+  },
+  {
+   "id": "scratch",
+   "title": "Blank scratch pad: write your own code",
+   "file": "scratch.py",
+   "code": "# Write any Python here and press Run.\n# Course data files you can load with pd.read_csv(BASE_URL + \"<file name>\"):\n#   housing_sample_dataset.csv, breast_cancer_wisconsin.csv, movie_reviews.csv,\n#   data/m02_ab_test_ecommerce.csv, data/m04_messy_customers.csv,\n#   data/m07_customers.csv, data/m09_trips.csv\nBASE_URL = \"https://raw.githubusercontent.com/ali2449/604_ML/main/\"\n\nprint(\"Hello from Python in the browser!\")\n"
+  },
+  {
+   "id": "assignment",
+   "title": "Assignment 3 starter code",
+   "file": "assignment03_starter.py",
+   "code": "# Starter code for the Module 3 assignment.\n# Fill in every TODO, run it, then copy your work into the assignment notebook.\n# (Edits are saved in this browser only. Your submission is the notebook.)\n\nimport numpy as np\nimport pandas as pd\nimport matplotlib.pyplot as plt\nfrom sklearn.linear_model import LinearRegression\n\nBASE_URL = \"https://raw.githubusercontent.com/ali2449/604_ML/main/\"\ndf = pd.read_csv(BASE_URL + \"housing_sample_dataset.csv\")\nprint(df.shape)\ndf.head()\n\n\n# ============================================================\n# Task 1: Linear algebra warm-up (15 pts)\n# ============================================================\na = np.array([2, -1, 3])\nb = np.array([4, 0, -2])\n\n# 1.1 Dot product, norms, cosine similarity\n# TODO\n\n# 1.2 Solve the 3x3 system and verify A @ solution == rhs\nA = None    # TODO\nrhs = None  # TODO\n\n# 1.3 Shapes\nX = np.random.default_rng(0).normal(size=(1000, 5))\nw = np.ones(5)\n# TODO: print the three shapes\n\n\n# ============================================================\n# Task 2: Simple regression with the formulas (20 pts)\n# ============================================================\nx = df[\"size_sqft\"].to_numpy(dtype=float)\ny = df[\"price_usd\"].to_numpy(dtype=float)\n\n# 2.1 Slope and intercept from the formulas\nb1 = None  # TODO\nb0 = None  # TODO\n\n# 2.2 Compare with np.polyfit and LinearRegression\n# TODO\n\n# 2.3 SSE, MSE, R^2\n# TODO\n\n# 2.4 Scatter plot with the fitted line\n# TODO\n\n\n# ============================================================\n# Task 3: Multiple regression with the normal equation (25 pts)\n# ============================================================\nfeatures = [\"size_sqft\", \"bedrooms\", \"bathrooms\", \"age_years\", \"distance_to_downtown_mi\"]\n\n# 3.1 Design matrix and target\nX = None  # TODO: np.column_stack([np.ones(len(df)), ...])\ny = df[\"price_usd\"].to_numpy(dtype=float)\n\n# 3.2 Normal equation and comparison with scikit-learn\nbeta = None  # TODO\n\n# 3.3 Prediction for the new home\nnew_home = None  # TODO: remember the leading 1 for the intercept\n\n# 3.4 R^2 of this model vs the size-only model\n# TODO\n\n\n# ============================================================\n# Task 4: Gradient descent (20 pts)\n# ============================================================\n# 4.1 Standardize features, target in $ thousands\nXs = None  # TODO\nys = df[\"price_usd\"].to_numpy(dtype=float) / 1000\n\ndef gradient_descent(X, y, lr=0.01, n_iter=1000):\n    \"\"\"X already includes a column of ones. Returns (beta, history of MSE).\"\"\"\n    beta = np.zeros(X.shape[1])\n    history = []\n    for _ in range(n_iter):\n        # TODO: predictions, errors, gradient = (2/n) * X.T @ errors, update beta\n        pass\n    return beta, history\n\n# 4.3 Three learning rates, one plot\n# TODO\n\n# 4.4 Compare with the normal equation on Xs\n# TODO\n\n\n# ============================================================\n# Task 5: Diagnose the model (20 pts)\n# ============================================================\n# 5.1 Residuals vs predicted values\n# TODO\n\n# 5.2 Five largest absolute residuals\n# TODO\n\n# 5.3 Refit without them and compare coefficients\n# TODO\n\n# 5.4 Correlation matrix of the features\n# TODO\n"
+  }
+ ]
+}

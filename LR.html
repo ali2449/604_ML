@@ -1019,7 +1019,7 @@
 </head>
 
 <body data-theme="night">
-<aside class="c604-nb" aria-label="Notebook for this module"><span class="c604-nbtxt">Module 3 notebook:</span> <a href="https://colab.research.google.com/github/ali2449/604_ML/blob/main/notebooks/Module03_Linear_Algebra_Regression.ipynb" target="_blank" rel="noopener"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open in Colab"></a> <a href="notebooks/Module03_Linear_Algebra_Regression.ipynb" download="Module03_Linear_Algebra_Regression.ipynb">Download .ipynb</a> <a href="https://github.com/ali2449/604_ML/blob/main/notebooks/Module03_Linear_Algebra_Regression.ipynb" target="_blank" rel="noopener">View on GitHub</a></aside>
+<aside class="c604-nb" aria-label="Notebook for this module"><span class="c604-nbtxt">Module 3 notebook:</span> <a href="https://colab.research.google.com/github/ali2449/604_ML/blob/main/notebooks/Module03_Linear_Algebra_Regression.ipynb" target="_blank" rel="noopener"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open in Colab"></a> <a href="notebooks/Module03_Linear_Algebra_Regression.ipynb" download="Module03_Linear_Algebra_Regression.ipynb">Download .ipynb</a> <a href="https://github.com/ali2449/604_ML/blob/main/notebooks/Module03_Linear_Algebra_Regression.ipynb" target="_blank" rel="noopener">View on GitHub</a> <a href="#python-lab">Python Lab &darr;</a> <a href="#assignment">Assignment &darr;</a></aside>
   <!-- Theme Toggle -->
   <div class="theme-toggle-container">
     <button class="theme-toggle" id="themeToggle" type="button" aria-label="Theme: Night Mode (click to toggle)">
@@ -2911,5 +2911,78 @@
     // Make functions available globally
     window.switchModule = switchModule;
   </script>
+<!-- c604-lab:start -->
+<section class="c604-lab" id="python-lab" data-lab="labs/m03.json" aria-labelledby="python-lab-title">
+  <h2 id="python-lab-title">Python Lab: run this module's code in your browser</h2>
+  <p>Pick a sample, edit it and press <b>Run</b> (or Ctrl+Enter). Python, NumPy, pandas, scikit-learn and matplotlib run right here in the page; nothing to install. The first run downloads Python, which takes 10 to 30 seconds. The last sample in the list is the starter code for this module's assignment.</p>
+  <noscript><p class="c604-note">The Python Lab needs JavaScript. You can run the same code in this module's Colab notebook.</p></noscript>
+</section>
+<section class="c604-asg" id="assignment" aria-labelledby="assignment-title">
+  <h2 id="assignment-title">Module 3 Assignment: Linear Regression from Scratch</h2>
+  <div class="c604-meta"><span><b>Points:</b> 100</span><span><b>Due:</b> [Instructor: add the due date]</span><span><b>Estimated time:</b> 4 to 5 hours</span><span><b>Dataset:</b> <code>housing_sample_dataset.csv</code></span></div>
+  <p>You will build linear regression three ways (the summation formulas, the normal equation and gradient descent), check each against scikit-learn, and then look for the data problems that make regression results misleading.</p>
+  <div class="c604-links"><b>Starter notebook:</b> <a href="https://colab.research.google.com/github/ali2449/604_ML/blob/main/assignments/Module03_Assignment.ipynb" target="_blank" rel="noopener"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open the assignment in Colab"></a> <a href="assignments/Module03_Assignment.ipynb" download="Module03_Assignment.ipynb">Download .ipynb</a> <a href="https://github.com/ali2449/604_ML/blob/main/assignments/Module03_Assignment.ipynb" target="_blank" rel="noopener">View on GitHub</a> <a href="#python-lab">Try the starter code in the Python Lab</a></div>
+  <h3>Learning objectives</h3>
+  <ul>
+    <li>Use vectors, dot products, norms and matrix products correctly, with attention to shapes.</li>
+    <li>Derive and compute the least-squares slope and intercept by hand.</li>
+    <li>Solve multiple regression with the normal equation and explain each matrix in it.</li>
+    <li>Implement gradient descent and explain how the learning rate and feature scaling affect it.</li>
+    <li>Diagnose residuals, outliers and multicollinearity.</li>
+  </ul>
+  <h3>Dataset</h3>
+  <ul>
+    <li><a href="housing_sample_dataset.csv"><code>housing_sample_dataset.csv</code></a>: 1,000 home sales with price, size, rooms, age, distance to downtown, lot size and neighborhood.</li>
+  </ul>
+  <h3>Tasks</h3>
+  <div class="c604-task">
+    <h4><span>Task 1: Linear algebra warm-up</span><span class="c604-pts">15 pts</span></h4>
+    <p>Use NumPy, and show each result.</p>
+    <ol><li>For <code>a = [2, -1, 3]</code> and <code>b = [4, 0, -2]</code>: compute the dot product, both L2 norms and the cosine similarity. Are they orthogonal?</li><li>Solve the system 2x + y &minus; z = 8, &minus;3x &minus; y + 2z = &minus;11, &minus;2x + y + 2z = &minus;3 with <code>np.linalg.solve</code> and check your answer by multiplying back.</li><li>Create a 1000 &times; 5 matrix <code>X</code> and a length-5 vector <code>w</code>. Predict the shape of <code>X @ w</code>, <code>X.T @ X</code> and <code>X @ X.T</code> before running, then check.</li></ol>
+    <p><b>Answer in writing:</b></p><ul><li>Why does <code>X @ X.T</code> become expensive for a large dataset, while <code>X.T @ X</code> stays small?</li></ul>
+  </div>
+  <div class="c604-task">
+    <h4><span>Task 2: Simple regression with the formulas</span><span class="c604-pts">20 pts</span></h4>
+    <p>Model <code>price_usd</code> as a function of <code>size_sqft</code> only.</p>
+    <ol><li>Compute the slope and intercept with the least-squares formulas, using only NumPy sums and means.</li><li>Check them against <code>np.polyfit</code> and <code>LinearRegression</code>.</li><li>Compute SSE, MSE and R&sup2; yourself.</li><li>Plot the data with your fitted line.</li></ol>
+    <p><b>Answer in writing:</b></p><ul><li>Interpret the slope in dollars per square foot. Does the intercept have a sensible meaning here? Why or why not?</li></ul>
+  </div>
+  <div class="c604-task">
+    <h4><span>Task 3: Multiple regression with the normal equation</span><span class="c604-pts">25 pts</span></h4>
+    <p>Use the features <code>size_sqft</code>, <code>bedrooms</code>, <code>bathrooms</code>, <code>age_years</code> and <code>distance_to_downtown_mi</code>.</p>
+    <ol><li>Build the design matrix <code>X</code> with a column of ones, and the target vector <code>y</code>. Print their shapes.</li><li>Compute &beta; = (X&#7488;X)&#8315;&sup1;X&#7488;y with <code>np.linalg.solve</code> (not <code>inv</code>), and compare with <code>LinearRegression</code>.</li><li>Predict the price of a 1,600 sq ft, 3-bedroom, 2-bathroom, 15-year-old home 6 miles from downtown.</li><li>Report R&sup2; for this model and for the size-only model from Task 2.</li></ol>
+    <p><b>Answer in writing:</b></p><ul><li>Explain in your own words what X&#7488;X and X&#7488;y contain, and why we prefer <code>solve</code> to computing the inverse.</li><li>Raw coefficients are in different units. Multiply each coefficient by its feature's standard deviation: which feature moves the price most for a typical change, and does that match your intuition?</li></ul>
+  </div>
+  <div class="c604-task">
+    <h4><span>Task 4: Gradient descent</span><span class="c604-pts">20 pts</span></h4>
+    <p>Fit the same five-feature model with gradient descent.</p>
+    <ol><li>Standardize the features (subtract the mean, divide by the standard deviation) and keep <code>y</code> in thousands of dollars.</li><li>Write <code>gradient_descent(X, y, lr, n_iter)</code> that returns the coefficients and the MSE at every step.</li><li>Run it with three learning rates (for example 0.001, 0.01 and 0.1) and plot the three loss curves on one chart.</li><li>Check that your best run matches the normal equation solved on the same standardized data.</li></ol>
+    <p><b>Answer in writing:</b></p><ul><li>What happened with the largest learning rate, and why does standardizing the features make gradient descent work better?</li></ul>
+  </div>
+  <div class="c604-task">
+    <h4><span>Task 5: Diagnose the model</span><span class="c604-pts">20 pts</span></h4>
+    <p>Check whether the model from Task 3 can be trusted.</p>
+    <ol><li>Plot residuals against predicted values. Describe any pattern.</li><li>List the five homes with the largest absolute residuals. What do they have in common?</li><li>Refit without those five homes and report how much each coefficient changes.</li><li>Show the correlation matrix of the five features and comment on any pair above 0.7 in absolute value.</li></ol>
+    <p><b>Answer in writing:</b></p><ul><li>Would you report this model to a real-estate client as is? Name the two most important problems you found and how you would address them.</li></ul>
+  </div>
+  <h3>What to submit</h3>
+  <ul>
+    <li>Your completed <code>Module03_Assignment.ipynb</code>, run from top to bottom with all outputs showing.</li>
+    <li>Answers in the <b>Your answer</b> cells.</li>
+    <li>Hand-written formulas implemented in NumPy where a task asks for them (library calls only for checking).</li>
+  </ul>
+  <h3>Grading rubric</h3>
+  <div class="c604-tblwrap"><table><thead><tr><th>Task</th><th>Points</th><th>Full credit looks like</th></tr></thead><tbody>
+    <tr><td>1. Linear algebra warm-up</td><td>15</td><td>Correct values, solution verified, shapes predicted and explained.</td></tr>
+    <tr><td>2. Simple regression</td><td>20</td><td>Formulas implemented correctly and match the libraries; correct SSE, MSE, R&sup2;; plot; sound interpretation.</td></tr>
+    <tr><td>3. Normal equation</td><td>25</td><td>Correct design matrix, coefficients match scikit-learn, correct prediction and R&sup2; comparison; clear explanation.</td></tr>
+    <tr><td>4. Gradient descent</td><td>20</td><td>Working implementation, three labeled loss curves, match with the normal equation, correct explanation.</td></tr>
+    <tr><td>5. Diagnostics</td><td>20</td><td>Residual plot, outliers identified and their effect measured, correlation check, a thoughtful recommendation.</td></tr>
+    <tr><th>Total</th><th>100</th><th></th></tr>
+  </tbody></table></div>
+  <p><i>Write your own code and explanations. If you use an AI assistant or any outside source, say where and how in a short note at the end of your notebook.</i></p>
+</section>
+<script src="js/pylab.js?v=3" defer></script>
+<!-- c604-lab:end -->
 </body>
 </html>
