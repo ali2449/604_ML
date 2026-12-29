@@ -98,7 +98,7 @@
   <script src="js/course-nav.js" defer></script>
 </head>
 <body data-theme="night">
-<aside class="c604-nb" aria-label="Notebook for this module"><span class="c604-nbtxt">Module 8 notebook:</span> <a href="https://colab.research.google.com/github/ali2449/604_ML/blob/main/notebooks/Module08_Feature_Selection.ipynb" target="_blank" rel="noopener"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open in Colab"></a> <a href="notebooks/Module08_Feature_Selection.ipynb" download="Module08_Feature_Selection.ipynb">Download .ipynb</a> <a href="https://github.com/ali2449/604_ML/blob/main/notebooks/Module08_Feature_Selection.ipynb" target="_blank" rel="noopener">View on GitHub</a></aside>
+<aside class="c604-nb" aria-label="Notebook for this module"><span class="c604-nbtxt">Module 8 notebook:</span> <a href="https://colab.research.google.com/github/ali2449/604_ML/blob/main/notebooks/Module08_Feature_Selection.ipynb" target="_blank" rel="noopener"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open in Colab"></a> <a href="notebooks/Module08_Feature_Selection.ipynb" download="Module08_Feature_Selection.ipynb">Download .ipynb</a> <a href="https://github.com/ali2449/604_ML/blob/main/notebooks/Module08_Feature_Selection.ipynb" target="_blank" rel="noopener">View on GitHub</a> <a href="#python-lab">Python Lab &darr;</a> <a href="#assignment">Assignment &darr;</a></aside>
 <div class="theme-toggle-container"><button class="theme-toggle" id="themeToggle"><span class="label">Night Mode</span></button></div>
 <div class="container">
   <header>
@@ -3530,5 +3530,76 @@ updateQuizScore();
   // Clipboard
   if(typeof ClipboardJS !== 'undefined') new ClipboardJS('.copy-btn');
 </script>
+<!-- c604-lab:start -->
+<section class="c604-lab" id="python-lab" data-lab="labs/m08.json" aria-labelledby="python-lab-title">
+  <h2 id="python-lab-title">Python Lab: run this module's code in your browser</h2>
+  <p>Pick a sample, edit it and press <b>Run</b> (or Ctrl+Enter). Python, NumPy, pandas, scikit-learn and matplotlib run right here in the page; nothing to install. The first run downloads Python, which takes 10 to 30 seconds. The last sample in the list is the starter code for this module's assignment.</p>
+  <noscript><p class="c604-note">The Python Lab needs JavaScript. You can run the same code in this module's Colab notebook.</p></noscript>
+</section>
+<section class="c604-asg" id="assignment" aria-labelledby="assignment-title">
+  <h2 id="assignment-title">Module 8 Assignment: Find the Features That Matter (and Drop the Noise)</h2>
+  <div class="c604-meta"><span><b>Points:</b> 100</span><span><b>Due:</b> [Instructor: add the due date]</span><span><b>Estimated time:</b> 4 to 5 hours</span><span><b>Dataset:</b> <code>housing_sample_dataset.csv</code></span></div>
+  <p>A good feature-selection method keeps the informative columns and throws away the junk. Because we planted 25 pure-noise columns, you can grade each method yourself: how many real features did it keep, and how many noise features did it let through?</p>
+  <div class="c604-links"><b>Starter notebook:</b> <a href="https://colab.research.google.com/github/ali2449/604_ML/blob/main/assignments/Module08_Assignment.ipynb" target="_blank" rel="noopener"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open the assignment in Colab"></a> <a href="assignments/Module08_Assignment.ipynb" download="Module08_Assignment.ipynb">Download .ipynb</a> <a href="https://github.com/ali2449/604_ML/blob/main/assignments/Module08_Assignment.ipynb" target="_blank" rel="noopener">View on GitHub</a> <a href="#python-lab">Try the starter code in the Python Lab</a></div>
+  <h3>Learning objectives</h3>
+  <ul>
+    <li>Apply filter methods (correlation, univariate F-test, mutual information).</li>
+    <li>Apply wrapper methods (RFE with cross-validation, sequential selection).</li>
+    <li>Apply embedded methods (Lasso, tree importance, permutation importance).</li>
+    <li>Avoid selection leakage and weigh accuracy against model size and runtime.</li>
+  </ul>
+  <h3>Dataset</h3>
+  <ul>
+    <li><a href="housing_sample_dataset.csv"><code>housing_sample_dataset.csv</code></a>: 1,000 home sales. The setup cell adds 25 columns of random noise named <code>noise_01</code> to <code>noise_25</code>, so you know which features should be dropped.</li>
+  </ul>
+  <h3>Tasks</h3>
+  <div class="c604-task">
+    <h4><span>Task 1: Baseline and the leakage trap</span><span class="c604-pts">15 pts</span></h4>
+    <p>Start with all features, then see how selection can fool you.</p>
+    <ol><li>Split 80/20 (<code>random_state=42</code>). Report the 5-fold CV R&sup2; of linear regression with all features on the training set.</li><li>Select the top 10 features with <code>SelectKBest(f_regression)</code> on the full training set, then cross-validate. Repeat with the selector inside a pipeline. Report both.</li></ol>
+    <p><b>Answer in writing:</b></p><ul><li>Here the two numbers may be close. Explain when selection outside cross-validation becomes seriously misleading (hint: many features, few rows).</li></ul>
+  </div>
+  <div class="c604-task">
+    <h4><span>Task 2: Filter methods</span><span class="c604-pts">20 pts</span></h4>
+    <p>Rank features without training the final model.</p>
+    <ol><li>Compute the absolute correlation of every feature with price, and list the top 10.</li><li>Compute F-test scores and mutual information, and show the top 10 for each.</li><li>For k = 5, 10, 15 and 20, select by F-test inside a pipeline and report CV R&sup2; and how many noise features got in.</li></ol>
+    <p><b>Answer in writing:</b></p><ul><li>Which real feature did the filter methods undervalue, and why might a univariate method miss it?</li></ul>
+  </div>
+  <div class="c604-task">
+    <h4><span>Task 3: Wrapper methods</span><span class="c604-pts">20 pts</span></h4>
+    <p>Let a model search for the best subset.</p>
+    <ol><li>Run <code>RFECV</code> with linear regression on scaled features. Plot CV score against number of features and list the features kept.</li><li>Run forward <code>SequentialFeatureSelector</code> to choose 8 features. Report the features and the time it took.</li></ol>
+  </div>
+  <div class="c604-task">
+    <h4><span>Task 4: Embedded methods</span><span class="c604-pts">25 pts</span></h4>
+    <p>Selection that happens while the model trains.</p>
+    <ol><li>Fit <code>LassoCV</code> on scaled features. Report the chosen alpha, the number of non-zero coefficients, and how many of them are noise.</li><li>Fit a random forest and show the top 15 features by impurity importance.</li><li>Compute permutation importance on the test set and compare the two importance rankings.</li><li>Make one table: method, number of features kept, real kept, noise kept, CV R&sup2;.</li></ol>
+    <p><b>Answer in writing:</b></p><ul><li>Did any noise feature rank highly by impurity importance but not by permutation importance? Explain why that can happen.</li></ul>
+  </div>
+  <div class="c604-task">
+    <h4><span>Task 5: Recommend a feature set</span><span class="c604-pts">20 pts</span></h4>
+    <p>Decide what goes into production.</p>
+    <ol><li>Choose a final feature set. Fit linear regression on it and evaluate once on the test set.</li><li>Compare test R&sup2;, number of features and training time with the all-feature model.</li></ol>
+    <p><b>Answer in writing:</b></p><ul><li>Write a recommendation (100 to 150 words): which features to keep and why, and what you gain and risk by dropping the rest.</li></ul>
+  </div>
+  <h3>What to submit</h3>
+  <ul>
+    <li>Your completed <code>Module08_Assignment.ipynb</code>, run from top to bottom with all outputs showing.</li>
+    <li>The method comparison table (Task 4.4) and the recommendation.</li>
+    <li>Labeled plots: RFECV curve and importance charts.</li>
+  </ul>
+  <h3>Grading rubric</h3>
+  <div class="c604-tblwrap"><table><thead><tr><th>Task</th><th>Points</th><th>Full credit looks like</th></tr></thead><tbody>
+    <tr><td>1. Baseline and leakage</td><td>15</td><td>Correct baseline; both selection setups run correctly; clear explanation of when leakage matters.</td></tr>
+    <tr><td>2. Filter methods</td><td>20</td><td>Correct rankings and k-sweep with noise counts; insightful answer.</td></tr>
+    <tr><td>3. Wrapper methods</td><td>20</td><td>RFECV plotted and interpreted; forward selection run and timed.</td></tr>
+    <tr><td>4. Embedded methods</td><td>25</td><td>Correct Lasso, impurity and permutation results; complete comparison table; correct explanation.</td></tr>
+    <tr><td>5. Recommendation</td><td>20</td><td>One honest test evaluation; sensible trade-off between accuracy, size and runtime.</td></tr>
+    <tr><th>Total</th><th>100</th><th></th></tr>
+  </tbody></table></div>
+  <p><i>Write your own code and explanations. If you use an AI assistant or any outside source, say where and how in a short note at the end of your notebook.</i></p>
+</section>
+<script src="js/pylab.js?v=3" defer></script>
+<!-- c604-lab:end -->
 </body>
 </html>
