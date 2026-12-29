@@ -125,7 +125,7 @@
   <script src="js/course-nav.js" defer></script>
 </head>
 <body data-theme="night">
-<aside class="c604-nb" aria-label="Notebook for this module"><span class="c604-nbtxt">Module 14 notebook:</span> <a href="https://colab.research.google.com/github/ali2449/604_ML/blob/main/notebooks/Module14_NLP_Classification_Topics_Embeddings.ipynb" target="_blank" rel="noopener"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open in Colab"></a> <a href="notebooks/Module14_NLP_Classification_Topics_Embeddings.ipynb" download="Module14_NLP_Classification_Topics_Embeddings.ipynb">Download .ipynb</a> <a href="https://github.com/ali2449/604_ML/blob/main/notebooks/Module14_NLP_Classification_Topics_Embeddings.ipynb" target="_blank" rel="noopener">View on GitHub</a></aside>
+<aside class="c604-nb" aria-label="Notebook for this module"><span class="c604-nbtxt">Module 14 notebook:</span> <a href="https://colab.research.google.com/github/ali2449/604_ML/blob/main/notebooks/Module14_NLP_Classification_Topics_Embeddings.ipynb" target="_blank" rel="noopener"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open in Colab"></a> <a href="notebooks/Module14_NLP_Classification_Topics_Embeddings.ipynb" download="Module14_NLP_Classification_Topics_Embeddings.ipynb">Download .ipynb</a> <a href="https://github.com/ali2449/604_ML/blob/main/notebooks/Module14_NLP_Classification_Topics_Embeddings.ipynb" target="_blank" rel="noopener">View on GitHub</a> <a href="#python-lab">Python Lab &darr;</a> <a href="#assignment">Assignment &darr;</a></aside>
 <div class="theme-toggle-container"><button class="theme-toggle" id="themeToggle" aria-label="Switch between night and day mode"><span class="label">Night Mode</span></button></div>
 <div class="container">
   <header>
@@ -772,5 +772,76 @@ k = 12
   document.getElementById('sentText').addEventListener('input', scoreReview);
   scoreReview();
 </script>
+<!-- c604-lab:start -->
+<section class="c604-lab" id="python-lab" data-lab="labs/m14.json" aria-labelledby="python-lab-title">
+  <h2 id="python-lab-title">Python Lab: run this module's code in your browser</h2>
+  <p>Pick a sample, edit it and press <b>Run</b> (or Ctrl+Enter). Python, NumPy, pandas, scikit-learn and matplotlib run right here in the page; nothing to install. The first run downloads Python, which takes 10 to 30 seconds. The last sample in the list is the starter code for this module's assignment.</p>
+  <noscript><p class="c604-note">The Python Lab needs JavaScript. You can run the same code in this module's Colab notebook.</p></noscript>
+</section>
+<section class="c604-asg" id="assignment" aria-labelledby="assignment-title">
+  <h2 id="assignment-title">Module 14 Assignment: Sentiment Classification, Topics and Word Meaning</h2>
+  <div class="c604-meta"><span><b>Points:</b> 100</span><span><b>Due:</b> [Instructor: add the due date]</span><span><b>Estimated time:</b> 5 to 6 hours</span><span><b>Dataset:</b> <code>movie_reviews.csv</code></span></div>
+  <p>You will build and tune a sentiment classifier, find out why it makes the mistakes it makes, discover what reviewers write about with topic models, and learn word vectors from co-occurrence.</p>
+  <div class="c604-links"><b>Starter notebook:</b> <a href="https://colab.research.google.com/github/ali2449/604_ML/blob/main/assignments/Module14_Assignment.ipynb" target="_blank" rel="noopener"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open the assignment in Colab"></a> <a href="assignments/Module14_Assignment.ipynb" download="Module14_Assignment.ipynb">Download .ipynb</a> <a href="https://github.com/ali2449/604_ML/blob/main/assignments/Module14_Assignment.ipynb" target="_blank" rel="noopener">View on GitHub</a> <a href="#python-lab">Try the starter code in the Python Lab</a></div>
+  <h3>Learning objectives</h3>
+  <ul>
+    <li>Build text classification pipelines with Naive Bayes, logistic regression and linear SVM.</li>
+    <li>Tune vectorizer and model hyperparameters together without leakage.</li>
+    <li>Interpret a linear text model through its weights and a structured error analysis.</li>
+    <li>Apply LDA and NMF topic models and LSA word vectors, and judge their quality.</li>
+  </ul>
+  <h3>Dataset</h3>
+  <ul>
+    <li><a href="movie_reviews.csv"><code>movie_reviews.csv</code></a>: 2,000 movie reviews (Pang and Lee polarity data), balanced between positive and negative.</li>
+  </ul>
+  <h3>Tasks</h3>
+  <div class="c604-task">
+    <h4><span>Task 1: Naive Bayes by hand</span><span class="c604-pts">15 pts</span></h4>
+    <p>Understand the simplest text classifier.</p>
+    <ol><li>On the tiny corpus in the starter cell, compute the class priors and the Laplace-smoothed word probabilities by hand (with NumPy), then the predicted class for the test sentence.</li><li>Check your answer with <code>MultinomialNB</code>.</li></ol>
+    <p><b>Answer in writing:</b></p><ul><li>What does the "naive" assumption ignore, and why does the classifier still work reasonably well on text?</li></ul>
+  </div>
+  <div class="c604-task">
+    <h4><span>Task 2: Compare classifiers</span><span class="c604-pts">20 pts</span></h4>
+    <p>Use 5-fold stratified cross-validation on the training set.</p>
+    <ol><li>Naive Bayes on counts, logistic regression on TF-IDF and linear SVM on TF-IDF, each as a Pipeline.</li><li>For each, try unigrams and unigrams + bigrams. Report mean accuracy and F1 in one table.</li><li>Report the training time of each pipeline.</li></ol>
+  </div>
+  <div class="c604-task">
+    <h4><span>Task 3: Tune, test and explain</span><span class="c604-pts">25 pts</span></h4>
+    <p>Pick the best family from Task 2 and tune it properly.</p>
+    <ol><li>Grid-search at least three hyperparameters (for example <code>ngram_range</code>, <code>min_df</code>, <code>sublinear_tf</code>, <code>C</code>).</li><li>Evaluate the best pipeline once on the test set: accuracy, classification report and confusion matrix.</li><li>List the 20 most positive and 20 most negative features by model weight.</li><li>Test the model on five sentences you write, including negation ("not good") and sarcasm.</li></ol>
+    <p><b>Answer in writing:</b></p><ul><li>Did the model handle negation and sarcasm? Explain its behavior using the features it relies on.</li></ul>
+  </div>
+  <div class="c604-task">
+    <h4><span>Task 4: Error analysis</span><span class="c604-pts">15 pts</span></h4>
+    <p>Read the mistakes.</p>
+    <ol><li>Collect all misclassified test reviews with the model's confidence.</li><li>Read at least eight of them (four of each kind) and sort them into categories you define (for example: mixed opinion, plot summary heavy, sarcasm, comparison to other films).</li><li>Count errors per category in a table.</li></ol>
+    <p><b>Answer in writing:</b></p><ul><li>Which error category would be hardest to fix with a bag-of-words model, and what kind of model might fix it?</li></ul>
+  </div>
+  <div class="c604-task">
+    <h4><span>Task 5: Topics and word vectors</span><span class="c604-pts">25 pts</span></h4>
+    <p>Unsupervised views of the same text.</p>
+    <ol><li>Fit LDA (on counts) and NMF (on TF-IDF) with 5, 8 and 12 topics. Show the top 10 words per topic for your preferred setting.</li><li>Label each topic with a short name, and show what share of positive and negative reviews belong mostly to each topic.</li><li>Build LSA word vectors with <code>TruncatedSVD</code> (100 dimensions) and show the 8 nearest neighbors of five words of your choice.</li></ol>
+    <p><b>Answer in writing:</b></p><ul><li>Which topic model gave more interpretable topics here, and how did you decide? What do the LSA neighbors capture well, and where do they go wrong?</li></ul>
+  </div>
+  <h3>What to submit</h3>
+  <ul>
+    <li>Your completed <code>Module14_Assignment.ipynb</code>, run from top to bottom with all outputs showing.</li>
+    <li>The comparison table, test results, error-category table and topic labels.</li>
+    <li>All written answers in the <b>Your answer</b> cells.</li>
+  </ul>
+  <h3>Grading rubric</h3>
+  <div class="c604-tblwrap"><table><thead><tr><th>Task</th><th>Points</th><th>Full credit looks like</th></tr></thead><tbody>
+    <tr><td>1. Naive Bayes by hand</td><td>15</td><td>Correct hand computation matching scikit-learn; clear explanation of the assumption.</td></tr>
+    <tr><td>2. Compare classifiers</td><td>20</td><td>Fair CV comparison with n-grams, metrics and times.</td></tr>
+    <tr><td>3. Tune and explain</td><td>25</td><td>Sensible grid, single honest test evaluation, interpretable weights, thoughtful sentence tests.</td></tr>
+    <tr><td>4. Error analysis</td><td>15</td><td>Real reading of errors, clear categories and counts, insightful answer.</td></tr>
+    <tr><td>5. Topics and vectors</td><td>25</td><td>Both topic models compared, labeled topics with sentiment mix, LSA neighbors, critical evaluation.</td></tr>
+    <tr><th>Total</th><th>100</th><th></th></tr>
+  </tbody></table></div>
+  <p><i>Write your own code and explanations. If you use an AI assistant or any outside source, say where and how in a short note at the end of your notebook.</i></p>
+</section>
+<script src="js/pylab.js?v=3" defer></script>
+<!-- c604-lab:end -->
 </body>
 </html>
