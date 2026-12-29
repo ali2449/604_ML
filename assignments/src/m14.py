@@ -1,116 +1,106 @@
 SPEC = dict(
     num=14,
-    file="NLP2.html",
+    file="MLOps.html",
     nb_name="Module14_Assignment.ipynb",
-    title="Sentiment Classification, Topics and Word Meaning",
+    title="Ship, Monitor and Brief: The Readmission Model After Launch",
     points=100,
     est_time="5 to 6 hours",
-    datasets=[("movie_reviews.csv",
-               "2,000 movie reviews (Pang and Lee polarity data), balanced between positive and negative.")],
-    overview="You will build and tune a sentiment classifier, find out why it makes the mistakes it makes, "
-             "discover what reviewers write about with topic models, and learn word vectors from co-occurrence.",
+    datasets=[("data/readmissions.csv", "Synthetic discharges. Train on 2023 to 2024; treat 2025 as live data arriving after launch.")],
+    overview="The readmission model went live on January 1, 2025. It is now December, and the chief medical officer wants to know whether it worked, "
+             "whether it can be trusted, and what to do next. Package the model properly, build the checks that should have been running, "
+             "replay 2025 month by month, and write the briefing.",
     objectives=[
-        "Build text classification pipelines with Naive Bayes, logistic regression and linear SVM.",
-        "Tune vectorizer and model hyperparameters together without leakage.",
-        "Interpret a linear text model through its weights and a structured error analysis.",
-        "Apply LDA and NMF topic models and LSA word vectors, and judge their quality.",
+        "Save a full pipeline as one versioned artifact with metadata and reload it reproducibly.",
+        "Validate incoming data and write automated tests of code and clinical assumptions.",
+        "Produce a ranked worklist with plain-language reasons.",
+        "Detect data drift and concept drift with PSI, performance and calibration over time.",
+        "Write a monitoring plan and a one-page summary for decision-makers.",
     ],
-    setup_code='''import numpy as np
+    setup_code='''import json, hashlib
+import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
-from sklearn.model_selection import train_test_split, cross_val_score, GridSearchCV, StratifiedKFold
+import joblib, sklearn
+from sklearn.compose import ColumnTransformer
 from sklearn.pipeline import Pipeline, make_pipeline
-from sklearn.feature_extraction.text import CountVectorizer, TfidfVectorizer, ENGLISH_STOP_WORDS
-from sklearn.naive_bayes import MultinomialNB
+from sklearn.preprocessing import OneHotEncoder, StandardScaler
+from sklearn.impute import SimpleImputer
 from sklearn.linear_model import LogisticRegression
-from sklearn.svm import LinearSVC
-from sklearn.decomposition import LatentDirichletAllocation, NMF, TruncatedSVD
-from sklearn.preprocessing import normalize
-from sklearn.metrics import classification_report, confusion_matrix, accuracy_score
+from sklearn import metrics
 
 BASE_URL = "https://raw.githubusercontent.com/ali2449/604_ML/main/"
-reviews = pd.read_csv(BASE_URL + "movie_reviews.csv")
-X_train, X_test, y_train, y_test = train_test_split(
-    reviews["review"], reviews["sentiment"], test_size=0.25, stratify=reviews["sentiment"], random_state=42)
-print(len(X_train), "training reviews,", len(X_test), "test reviews")''',
+df = pd.read_csv(BASE_URL + "data/readmissions.csv", parse_dates=["admit_date", "discharge_date"])
+NUM = ["age", "adi_decile", "length_of_stay", "charlson_index", "n_medications", "prior_admits_12m",
+       "days_since_last_discharge", "hemoglobin", "sodium", "creatinine", "bun", "hba1c"]
+CAT = ["sex", "insurance", "admission_type", "dx_group", "discharge_disposition"]
+TARGET = "readmit_30d"
+train = df[df.discharge_date < "2025-01-01"].reset_index(drop=True)
+live = df[df.discharge_date >= "2025-01-01"].reset_index(drop=True)
+print(len(train), "training discharges |", len(live), "live discharges in 2025")''',
     tasks=[
-        dict(title="Naive Bayes by hand", points=15,
-             text="Understand the simplest text classifier.",
-             items=["On the tiny corpus in the starter cell, compute the class priors and the Laplace-smoothed word probabilities by hand (with NumPy), then the predicted class for the test sentence.",
-                    "Check your answer with <code>MultinomialNB</code>."],
-             code='''tiny_docs = ["great acting great plot", "boring plot", "great fun", "boring boring acting"]
-tiny_labels = ["pos", "neg", "pos", "neg"]
-test_sentence = "great boring plot"
-
-# 1.1 Priors, smoothed likelihoods, posterior (work in log space)
+        dict(title="Package the model", points=15,
+             text="Build one artifact that production could load.",
+             items=["Fit the full pipeline (preprocessing + logistic regression or your Module 7 model) on the training data with a fixed seed.",
+                    "Save it with <code>joblib</code> and save a metadata JSON: version, training dates, row count, a data fingerprint, features, training AUC, the top-15% threshold, package versions and owner.",
+                    "Reload the file and show that it gives identical scores."],
+             code='''# 1.1 Fit
 # TODO
 
-# 1.2 Check with MultinomialNB
-# TODO''',
-             questions=["What does the \"naive\" assumption ignore, and why does the classifier still work reasonably well on text?"]),
-        dict(title="Compare classifiers", points=20,
-             text="Use 5-fold stratified cross-validation on the training set.",
-             items=["Naive Bayes on counts, logistic regression on TF-IDF and linear SVM on TF-IDF, each as a Pipeline.",
-                    "For each, try unigrams and unigrams + bigrams. Report mean accuracy and F1 in one table.",
-                    "Report the training time of each pipeline."],
-             code='''cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
+# 1.2 Save model + metadata
+# TODO
 
-# 2.1 to 2.3 comparison table with accuracy, F1 and time
+# 1.3 Reload and compare
 # TODO'''),
-        dict(title="Tune, test and explain", points=25,
-             text="Pick the best family from Task 2 and tune it properly.",
-             items=["Grid-search at least three hyperparameters (for example <code>ngram_range</code>, <code>min_df</code>, <code>sublinear_tf</code>, <code>C</code>).",
-                    "Evaluate the best pipeline once on the test set: accuracy, classification report and confusion matrix.",
-                    "List the 20 most positive and 20 most negative features by model weight.",
-                    "Test the model on five sentences you write, including negation (\"not good\") and sarcasm."],
-             code='''# 3.1 Grid search
+        dict(title="Validation and tests", points=20,
+             text="Protect the model from bad inputs and bad changes.",
+             items=["Write <code>validate(batch)</code> that checks required columns, plausible ranges for numeric features and unseen categories. Run it on every month of 2025 and report the results.",
+                    "Write at least four test functions (for example: probabilities in [0, 1]; missing values handled; more comorbidity never lowers risk; validation catches a unit change) and run them."],
+             code='''# 2.1 validate()
 # TODO
 
-# 3.2 Test-set evaluation
-# TODO
-
-# 3.3 Top weighted features
-# TODO
-
-# 3.4 Your own sentences
-my_sentences = []  # TODO''',
-             questions=["Did the model handle negation and sarcasm? Explain its behavior using the features it relies on."]),
-        dict(title="Error analysis", points=15,
-             text="Read the mistakes.",
-             items=["Collect all misclassified test reviews with the model's confidence.",
-                    "Read at least eight of them (four of each kind) and sort them into categories you define (for example: mixed opinion, plot summary heavy, sarcasm, comparison to other films).",
-                    "Count errors per category in a table."],
-             code='''# 4.1 Misclassified reviews with confidence
-# TODO
-
-# 4.2 / 4.3 Your categories and counts
+# 2.2 Tests
 # TODO''',
-             questions=["Which error category would be hardest to fix with a bag-of-words model, and what kind of model might fix it?"]),
-        dict(title="Topics and word vectors", points=25,
-             text="Unsupervised views of the same text.",
-             items=["Fit LDA (on counts) and NMF (on TF-IDF) with 5, 8 and 12 topics. Show the top 10 words per topic for your preferred setting.",
-                    "Label each topic with a short name, and show what share of positive and negative reviews belong mostly to each topic.",
-                    "Build LSA word vectors with <code>TruncatedSVD</code> (100 dimensions) and show the 8 nearest neighbors of five words of your choice."],
-             code='''# 5.1 LDA and NMF
+             questions=["What should the production job do with records that fail validation, and who should be told?"]),
+        dict(title="A worklist with reasons", points=15,
+             text="Make the output usable by the care team.",
+             items=["For one day of 2025 discharges, produce a ranked worklist: encounter, diagnosis group, risk, outreach flag (top-15% threshold) and the top 3 clinical reasons (linear SHAP), in plain words.",
+                    "Exclude demographic features from the reasons and explain why."],
+             code='''# 3.1 Worklist
+# TODO'''),
+        dict(title="Replay 2025: drift and performance", points=25,
+             text="Find out what happened after launch.",
+             items=["Compute monthly PSI for at least five numeric features and flag values above 0.25. Plot them.",
+                    "Find the cause of any alarm in the data, fix it in an ingestion function, and show PSI after the fix.",
+                    "Report AUC and calibration (mean predicted vs observed) by quarter, before and after the fix, overall and for at least two diagnosis groups.",
+                    "Identify any concept drift and propose what to do about it (recalibrate, retrain, or change the workflow)."],
+             code='''# 4.1 Monthly PSI
 # TODO
 
-# 5.2 Topic names and sentiment mix
+# 4.2 Fix and re-check
 # TODO
 
-# 5.3 LSA nearest neighbors
+# 4.3 Performance and calibration by quarter
 # TODO''',
-             questions=["Which topic model gave more interpretable topics here, and how did you decide? What do the LSA neighbors capture well, and where do they go wrong?"]),
+             questions=["Which problem was data drift and which was concept drift? How would you have detected each one, and how fast?"]),
+        dict(title="Monitoring plan and leadership summary", points=25,
+             text="Turn the analysis into decisions.",
+             items=["Write a monitoring plan table: what is monitored, how often, the alert rule, and the action.",
+                    "Write a one-page summary for the chief medical officer (250 words or less): bottom line first, results in patients and dollars with a range (program cost $400, readmission cost $12,000, program effect 15% to 35%), what was fixed, risks, and a clear decision request.",
+                    "Include one chart that supports the bottom line, with a title that states the message."],
+             code='''# 5.1 Numbers and chart for the summary
+# TODO''',
+             questions=["Your monitoring plan (table):", "Your one-page summary:"]),
     ],
     deliverables=[
         "Your completed <code>Module14_Assignment.ipynb</code>, run from top to bottom with all outputs showing.",
-        "The comparison table, test results, error-category table and topic labels.",
-        "All written answers in the <b>Your answer</b> cells.",
+        "The saved model and metadata files are created by the notebook (no need to upload them separately).",
+        "The PSI plot, the performance table, the monitoring plan and the one-page summary.",
     ],
     rubric=[
-        ("1. Naive Bayes by hand", 15, "Correct hand computation matching scikit-learn; clear explanation of the assumption."),
-        ("2. Compare classifiers", 20, "Fair CV comparison with n-grams, metrics and times."),
-        ("3. Tune and explain", 25, "Sensible grid, single honest test evaluation, interpretable weights, thoughtful sentence tests."),
-        ("4. Error analysis", 15, "Real reading of errors, clear categories and counts, insightful answer."),
-        ("5. Topics and vectors", 25, "Both topic models compared, labeled topics with sentiment mix, LSA neighbors, critical evaluation."),
+        ("1. Package", 15, "Complete metadata; reload gives identical scores; reproducible."),
+        ("2. Validation and tests", 20, "Useful checks with clear messages; meaningful tests that pass; sensible handling of failures."),
+        ("3. Worklist", 15, "Correct ranking and threshold; readable reasons; demographics excluded with a reason."),
+        ("4. Drift and performance", 25, "Correct PSI; root cause found and fixed; performance and calibration over time; drift types explained."),
+        ("5. Plan and summary", 25, "Actionable monitoring plan; concise, accurate, audience-ready summary with ranges and a decision request; a clear chart."),
     ],
 )

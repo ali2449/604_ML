@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Module 11: Time Series &amp; Forecasting | IAF 604</title>
+  <meta name="description" content="IAF 604 Module 11: time series structure, STL decomposition, naive baselines, MAE/RMSE/MAPE/MASE, Holt-Winters, machine learning with lag features, time-series cross-validation, rolling backtests and prediction intervals." />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/clipboard@2.0.11/dist/clipboard.min.js"></script>
+  <style>
+    :root {
+      --bg0: #070A12; --bg1: #0B1020; --panel: #0F172A; --panel2: #0B1226;
+      --text: #EAF0FF; --muted: rgba(234,240,255,0.75); --border: rgba(148,163,184,0.14);
+      --primary: #60A5FA; --secondary: #A78BFA; --success: #34D399; --danger: #FB7185;
+      --warning: #FBBF24; --radius: 16px; --mono: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', monospace;
+    }
+    [data-theme="day"] {
+      --bg0: #F8FAFC; --bg1: #F1F5F9; --panel: #FFFFFF; --panel2: #F8FAFC;
+      --text: #0F172A; --muted: rgba(15,23,42,0.75); --border: rgba(148,163,184,0.25);
+      --primary: #2563EB; --secondary: #7C3AED;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg0); color: var(--text); line-height: 1.7;
+      transition: background 0.3s, color 0.3s;
+    }
+    .container { max-width: 1500px; margin: 0 auto; padding: 22px; }
+    .theme-toggle-container { position: fixed; top: 20px; right: 20px; z-index: 1000; }
+    .theme-toggle {
+      display: inline-flex; align-items: center; gap: 10px; padding: 12px 18px;
+      border-radius: 50px; background: var(--panel); border: 1px solid var(--border);
+      cursor: pointer; backdrop-filter: blur(10px);
+    }
+    header {
+      background: linear-gradient(135deg, color-mix(in srgb, var(--panel) 94%, var(--primary) 6%), color-mix(in srgb, var(--panel2) 92%, var(--secondary) 8%));
+      padding: 28px; border-radius: 22px; margin-bottom: 24px; border: 1px solid var(--border);
+    }
+    .badge { display: inline-flex; gap: 10px; padding: 8px 16px; background: color-mix(in srgb, var(--panel2) 84%, transparent); border-radius: 50px; margin-top: 12px; }
+    .module-nav { display: flex; gap: 10px; margin: 20px 0; flex-wrap: wrap; }
+    .nav-btn {
+      padding: 12px 20px; border-radius: 50px; background: var(--panel);
+      border: 1px solid var(--border); color: var(--text); font-weight: 600; cursor: pointer;
+      transition: all 0.2s;
+    }
+    .nav-btn.active { background: linear-gradient(135deg, var(--primary), var(--secondary)); color: white; border: none; }
+    .module-content { display: none; animation: fadeIn 0.4s ease; }
+    .module-content.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    .panel { background: var(--panel); border-radius: var(--radius); border: 1px solid var(--border); margin-bottom: 24px; overflow: hidden; }
+    .section { padding: 24px; }
+    .section h3 { font-size: 1.5rem; margin-bottom: 20px; display: flex; gap: 12px; border-bottom: 1px solid var(--border); padding-bottom: 12px; }
+    .section h4 { font-size: 1.2rem; margin: 20px 0 12px 0; color: var(--primary); }
+    .info-box, .pro-tip, .common-pitfall, .explanation-box, .performance-box {
+      padding: 20px; margin: 20px 0; border-radius: 0 var(--radius) var(--radius) 0; position: relative;
+    }
+    .info-box { border-left: 4px solid var(--primary); background: rgba(96,165,250,0.05); }
+    .info-box::before { content: '📖 Key Concept'; position: absolute; top: -10px; left: 20px; background: var(--panel); padding: 0 10px; font-size: 12px; }
+    .pro-tip { border-left: 4px solid var(--success); background: rgba(52,211,153,0.05); }
+    .pro-tip::before { content: '💡 Pro Tip'; position: absolute; top: -10px; left: 20px; background: var(--panel); padding: 0 10px; }
+    .common-pitfall { border-left: 4px solid var(--danger); background: rgba(251,113,133,0.05); }
+    .common-pitfall::before { content: '⚠️ Watch Out!'; position: absolute; top: -10px; left: 20px; background: var(--panel); padding: 0 10px; }
+    .performance-box { border-left: 4px solid var(--warning); background: rgba(251,191,36,0.05); }
+    .performance-box::before { content: '📊 Performance Impact'; position: absolute; top: -10px; left: 20px; background: var(--panel); padding: 0 10px; }
+    .concept-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; margin: 20px 0; }
+    .concept-card { background: var(--panel2); padding: 20px; border-radius: var(--radius); border: 1px solid var(--border); }
+    .detailed-table { width: 100%; border-collapse: separate; border-spacing: 0; border-radius: 12px; border: 1px solid var(--border); background: var(--panel2); margin: 16px 0; }
+    .detailed-table th, .detailed-table td { padding: 12px 16px; border-bottom: 1px solid var(--border); text-align: left; }
+    .detailed-table tr:last-child td { border-bottom: none; }
+    .dataframe-table { width: 100%; border-collapse: collapse; font-size: 13px; font-family: var(--mono); background: var(--panel2); border-radius: 12px; overflow: hidden; }
+    .dataframe-table th, .dataframe-table td { padding: 8px 12px; border: 1px solid var(--border); text-align: center; }
+    .dataframe-table th { background: var(--primary); color: white; font-weight: 600; }
+    .code-container { position: relative; margin: 20px 0; }
+    .code-block {
+      background: #1E1E2E; padding: 20px; border-radius: var(--radius); font-family: var(--mono);
+      font-size: 13px; overflow-x: auto; border: 1px solid var(--border);
+      color: #e0e0e0; line-height: 1.5;
+    }
+    [data-theme="day"] .code-block { background: #282C34; color: #ABB2BF; }
+    .copy-btn {
+      position: absolute; top: 10px; right: 10px; background: var(--primary);
+      color: white; border: none; padding: 6px 12px; border-radius: 6px;
+      cursor: pointer; font-size: 12px; z-index: 10;
+    }
+    .keyword { color: #C678DD; } .string { color: #98C379; } .comment { color: #5C6370; font-style: italic; }
+    .function { color: #61AFEF; } .number { color: #D19A66; }
+    .btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 20px; border-radius: 12px; font-weight: 600; cursor: pointer; background: var(--panel); border: 1px solid var(--border); }
+    .btn-primary { background: linear-gradient(135deg, var(--primary), var(--secondary)); color: white; border: none; }
+    .metric-card { background: linear-gradient(135deg, var(--panel2), var(--panel)); padding: 20px; border-radius: var(--radius); text-align: center; border: 1px solid var(--border); }
+    .metric-value { font-size: 32px; font-weight: bold; color: var(--primary); }
+    .math-equation { text-align: center; margin: 15px 0; font-size: 1.1rem; }
+    .badge-success { background: var(--success); color: #000; padding: 4px 8px; border-radius: 20px; font-size: 12px; }
+    footer { text-align: center; margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--border); color: var(--muted); }
+  
+    .output-label { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: -8px 0 6px 4px; }
+    .output-block { background: var(--panel2); border: 1px dashed var(--border); border-radius: 12px; padding: 14px 16px; font-family: var(--mono); font-size: 12.5px; line-height: 1.45; overflow-x: auto; white-space: pre; margin-bottom: 20px; }
+    .section p { margin: 10px 0; }
+    .section ul, .section ol { margin: 10px 0 10px 24px; }
+    .pipeline { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 18px 0; }
+    .pipeline .step { background: var(--panel2); border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px; font-weight: 600; }
+    .pipeline .arrow { color: var(--muted); }
+    .playground textarea, .playground input[type=text] { width: 100%; background: var(--panel2); color: var(--text); border: 1px solid var(--border); border-radius: 12px; padding: 12px; font: 14px/1.5 var(--mono); }
+    .playground label { margin-right: 16px; white-space: nowrap; }
+    .playground select { background: var(--panel2); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 4px 8px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+    .chip { font-family: var(--mono); font-size: 13px; padding: 3px 10px; border-radius: 20px; background: color-mix(in srgb, var(--primary) 18%, transparent); border: 1px solid color-mix(in srgb, var(--primary) 40%, transparent); }
+    .chip.pos { background: rgba(52,211,153,.18); border-color: rgba(52,211,153,.5); }
+    .chip.neg { background: rgba(251,113,133,.18); border-color: rgba(251,113,133,.5); }
+    .chip.neutral { opacity: .55; }
+    .stat-row { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 8px; color: var(--muted); font-size: 14px; }
+    .meter { height: 14px; border-radius: 10px; background: linear-gradient(90deg, var(--danger), var(--warning), var(--success)); position: relative; margin: 14px 0 6px; }
+    .meter .needle { position: absolute; top: -5px; width: 4px; height: 24px; background: var(--text); border-radius: 2px; transform: translateX(-2px); transition: left .3s; }
+    .exercise { border: 1px solid var(--secondary); border-radius: var(--radius); padding: 20px; background: color-mix(in srgb, var(--secondary) 6%, transparent); }
+    details.solution { margin-top: 16px; }
+    details.solution summary { cursor: pointer; font-weight: 600; color: var(--primary); }
+    .quiz-q { background: var(--panel2); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 18px; margin: 14px 0; }
+    .quiz-q label { display: block; margin: 6px 0; cursor: pointer; }
+    .quiz-feedback { margin-top: 8px; border-radius: 8px; }
+    .nav-btn:focus-visible, .btn:focus-visible, .copy-btn:focus-visible, .theme-toggle:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+    .section a, .exercise a { color: var(--primary); }
+    .theme-toggle { color: var(--text); }
+    img.figure { max-width: 100%; border-radius: 12px; border: 1px solid var(--border); background: #fff; display: block; margin: 8px auto 20px; }
+  
+    .figure-caption { text-align: center; color: var(--muted); font-size: 14px; margin: -12px 0 20px; }
+    .worked { background: var(--panel2); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 20px; margin: 16px 0; }
+    .worked h5 { font-size: 1rem; margin-bottom: 6px; color: var(--secondary); }
+    .checklist li { margin: 4px 0; }
+    .twocol { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; }
+    .detailed-table td code, .section code { font-family: var(--mono); font-size: .92em; }
+    .tblwrap { overflow-x: auto; }
+  </style>
+  <script src="js/course-nav.js?v=9" defer></script>
+  <link rel="stylesheet" href="css/course.css?v=9">
+</head>
+<body data-theme="night">
+<!-- c604-nav:start -->
+<div class="c604-top c604-static" aria-label="Course navigation">
+<details class="c604-smenu"><summary class="c604-menubtn"><span class="c604-burger" aria-hidden="true"></span><span>Menu</span></summary>
+<nav aria-label="All course pages"><ul><li><a href="index.html">Course home</a></li><li><a href="Module1.html"><b>Module 1</b> Foundations: AI, ML, Tools, Python &amp; Cloud</a></li><li><a href="Module3.html"><b>Module 2</b> Statistics &amp; Sampling for ML</a><ul><li><a href="Module3_section1.html">1. Statistics as ML Foundation</a></li><li><a href="Module3_section2.html">2. Descriptive Statistics</a></li><li><a href="Module3_section3.html">3. A/B Testing</a></li><li><a href="Module3_section4.html">4. Outlier Detection</a></li><li><a href="Module3_section5.html">5. Sampling Techniques</a></li><li><a href="Module3_section6.html">6. Interactive Python Notebook</a></li><li><a href="Module3_section7.html">7. Sampling &amp; A/B Testing in Python</a></li><li><a href="Module3_section8.html">8. Case Study: E-commerce</a></li></ul></li><li><a href="LR.html"><b>Module 3</b> Linear Algebra &amp; Linear Regression</a></li><li><a href="Module4.html"><b>Module 4</b> Data Wrangling: SQL, Cleaning &amp; Preprocessing</a></li><li><a href="Module5.html"><b>Module 5</b> Supervised Learning: Regression</a></li><li><a href="Module6.html"><b>Module 6</b> Supervised Learning: Classification</a></li><li><a href="Evaluation.html"><b>Module 7</b> Model Evaluation, Validation &amp; Tuning</a></li><li><a href="Module12.html"><b>Module 8</b> Feature Engineering &amp; Selection</a><ul><li><a href="Module12.html">Part A: Feature Engineering</a></li><li><a href="Module8.html">Part B: Feature Selection</a></li></ul></li><li><a href="ResponsibleAI.html"><b>Module 9</b> Interpretability, Fairness &amp; Responsible AI</a></li><li><a href="Module7.html"><b>Module 10</b> Unsupervised Learning: Clustering &amp; Dimensionality Reduction</a><ul><li><a href="Module7.html">Part A: Clustering</a></li><li><a href="Module9.html">Part B: Dimensionality Reduction</a></li></ul></li><li><a href="TimeSeries.html" aria-current="page"><b>Module 11</b> Time Series &amp; Forecasting</a></li><li><a href="Module10.html"><b>Module 12</b> Neural Networks &amp; PyTorch</a><ul><li><a href="Module10.html">Part A: A Simple Neural Network</a></li><li><a href="PyTorch.html">Part B: PyTorch: Regression to Neural Networks</a></li></ul></li><li><a href="NLP1.html"><b>Module 13</b> Text Analytics with Classic NLP</a><ul><li><a href="NLP1.html">Part A: Text Preprocessing &amp; Representation</a></li><li><a href="NLP2.html">Part B: Text Classification, Topics &amp; Embeddings</a></li></ul></li><li><a href="MLOps.html"><b>Module 14</b> Deployment, MLOps &amp; Communicating Results</a></li><li><a href="Project01.html"><b>Final Project</b> End-to-End Clinical Prediction: Random Forest &amp; XGBoost</a></li></ul></nav></details>
+<a class="c604-brand" href="index.html">IAF 604</a><span class="c604-where"><b>Module 11</b><i>: Time Series &amp; Forecasting</i></span>
+</div>
+<div class="c604-spacer c604-static" aria-hidden="true"></div>
+<!-- c604-nav:end -->
+
+<aside class="c604-nb" aria-label="Notebook for this module"><span class="c604-nbtxt">Module 11 notebook:</span> <a href="https://colab.research.google.com/github/ali2449/604_ML/blob/main/notebooks/Module11_Time_Series_Forecasting.ipynb" target="_blank" rel="noopener"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open in Colab"></a> <a href="notebooks/Module11_Time_Series_Forecasting.ipynb" download="Module11_Time_Series_Forecasting.ipynb">Download .ipynb</a> <a href="https://github.com/ali2449/604_ML/blob/main/notebooks/Module11_Time_Series_Forecasting.ipynb" target="_blank" rel="noopener">View on GitHub</a> <a href="#python-lab">Python Lab &darr;</a> <a href="#assignment">Assignment &darr;</a></aside>
+<div class="theme-toggle-container"><button class="theme-toggle" id="themeToggle" aria-label="Switch between night and day mode"><span class="label">Night Mode</span></button></div>
+<div class="container">
+  <header>
+    <h1>📅 Module 11: Time Series &amp; Forecasting</h1>
+    <h2>Forecasting emergency department visits for staffing</h2>
+    <div class="badge"><i class="fas fa-calendar-days"></i> Autocorrelation | STL | Seasonal Naive | MASE | Holt-Winters | Lag Features | TimeSeriesSplit | Backtesting | Prediction Intervals</div>
+    <p><strong>🎯 Learning objectives:</strong> describe a time series by its trend, seasons and events, build and score baseline forecasts, fit exponential smoothing, build leakage-free lag and calendar features for an ML forecaster, compare methods with a rolling backtest, and turn prediction intervals into a staffing decision.</p>
+  </header>
+
+  <div class="module-nav" role="tablist">
+    <button class="nav-btn active" data-module="data" role="tab" aria-selected="true">1. Time Series Data</button>
+    <button class="nav-btn" data-module="stl" role="tab" aria-selected="false">2. Decomposition</button>
+    <button class="nav-btn" data-module="base" role="tab" aria-selected="false">3. Baselines &amp; Metrics</button>
+    <button class="nav-btn" data-module="ets" role="tab" aria-selected="false">4. Exponential Smoothing</button>
+    <button class="nav-btn" data-module="ml" role="tab" aria-selected="false">5. ML Forecasting</button>
+    <button class="nav-btn" data-module="backtest" role="tab" aria-selected="false">6. Backtesting</button>
+    <button class="nav-btn" data-module="pi" role="tab" aria-selected="false">7. Intervals, Exercises &amp; Summary</button>
+  </div>
+
+<!-- ================= 1. TIME SERIES DATA ================= -->
+<div id="data" class="module-content active">
+
+<div class="panel section">
+  <h3><i class="fas fa-clock"></i> 1.1 Why time series are different</h3>
+  <p>Forecasting is one of the most common jobs of an analytics team: patient volumes for staffing, bed occupancy, supply use, call-center load, revenue. In earlier modules rows were independent and could be shuffled. In a time series <strong>order is the information</strong>: today is related to yesterday and to the same weekday last week. Three rules follow:</p>
+  <ol>
+    <li><b>Never shuffle</b> when splitting or cross-validating: train on the past, test on the future.</li>
+    <li>Features may use only information <b>available when the forecast is made</b>.</li>
+    <li>The <b>horizon</b> matters: tomorrow is easier than two weeks ahead, and the features must match the horizon.</li>
+  </ol>
+  <div class="info-box"><b>The case.</b> An emergency department plans nurse staffing two weeks ahead. You forecast daily visits 1 to 14 days ahead and say how uncertain the forecast is. 📁 <a href="data/ed_daily_visits.csv" download>data/ed_daily_visits.csv</a> (synthetic): daily visits 2021 to 2025, the day's maximum temperature and a holiday flag.</div>
+  <div class="code-container"><button class="copy-btn" data-clipboard-target="#c_setup">Copy</button><pre class="code-block" id="c_setup"><code>import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+import warnings
+from statsmodels.tsa.seasonal import STL
+from statsmodels.tsa.holtwinters import ExponentialSmoothing
+from statsmodels.graphics.tsaplots import plot_acf
+from sklearn.ensemble import HistGradientBoostingRegressor
+from sklearn.model_selection import TimeSeriesSplit
+
+BASE_URL = &quot;https://raw.githubusercontent.com/ali2449/604_ML/main/&quot;
+ed = pd.read_csv(BASE_URL + &quot;data/ed_daily_visits.csv&quot;, parse_dates=[&quot;date&quot;]).set_index(&quot;date&quot;).asfreq(&quot;D&quot;)
+print(ed.shape, &quot;| from&quot;, ed.index.min().date(), &quot;to&quot;, ed.index.max().date())
+print(ed.describe().round(1).to_string())</code></pre></div><div class="output-label">Output</div><div class="output-block">(1826, 3) | from 2021-01-01 to 2025-12-31
+       visits  temp_max_f  is_holiday
+count  1826.0      1826.0      1826.0
+mean    184.7        60.0         0.0
+std      30.5        14.7         0.1
+min     114.0        21.0         0.0
+25%     163.0        48.0         0.0
+50%     181.0        60.0         0.0
+75%     202.0        73.0         0.0
+max     343.0        94.0         1.0</div>
+</div>
+<div class="panel section">
+  <h3><i class="fas fa-chart-area"></i> 1.2 Look at the data: trend, seasons, events</h3>
+  <div class="code-container"><button class="copy-btn" data-clipboard-target="#c_explore">Copy</button><pre class="code-block" id="c_explore"><code>fig, ax = plt.subplots(2, 1, figsize=(11, 6))
+ed[&quot;visits&quot;].plot(ax=ax[0], lw=0.6, label=&quot;daily&quot;)
+ed[&quot;visits&quot;].rolling(28, center=True).mean().plot(ax=ax[0], color=&quot;red&quot;, lw=2, label=&quot;28-day centered average (for plotting only)&quot;)
+ax[0].set_title(&quot;Daily ED visits&quot;); ax[0].legend()
+dow = ed.groupby(ed.index.day_name())[&quot;visits&quot;].mean().reindex([&quot;Monday&quot;, &quot;Tuesday&quot;, &quot;Wednesday&quot;, &quot;Thursday&quot;, &quot;Friday&quot;, &quot;Saturday&quot;, &quot;Sunday&quot;])
+month = ed.groupby(ed.index.month)[&quot;visits&quot;].mean()
+ax[1].bar(range(7), dow.values); ax[1].set_xticks(range(7)); ax[1].set_xticklabels([d[:3] for d in dow.index])
+ax[1].set_ylim(dow.min() * 0.9, dow.max() * 1.05); ax[1].set_title(&quot;Average visits by day of week&quot;)
+plt.tight_layout(); plt.show()
+print(&quot;by day of week:&quot;, dow.round(1).to_dict())
+print(&quot;by month:&quot;, month.round(1).to_dict())
+hol = ed.index[ed.is_holiday == 1]
+around = [(ed.visits.get(d - pd.Timedelta(days=7)) + ed.visits.get(d + pd.Timedelta(days=7))) / 2 for d in hol
+          if d + pd.Timedelta(days=7) in ed.index and d - pd.Timedelta(days=7) in ed.index]
+print(f&quot;holidays: {ed.visits[hol].mean():.1f} visits vs {np.mean(around):.1f} on the same weekday a week before and after&quot;)</code></pre></div><div class="output-label">Output</div><div class="output-block">by day of week: {&#x27;Monday&#x27;: 207.3, &#x27;Tuesday&#x27;: 193.9, &#x27;Wednesday&#x27;: 184.2, &#x27;Thursday&#x27;: 182.4, &#x27;Friday&#x27;: 185.2, &#x27;Saturday&#x27;: 167.9, &#x27;Sunday&#x27;: 172.1}
+by month: {1: 204.7, 2: 197.5, 3: 182.7, 4: 173.7, 5: 172.0, 6: 171.2, 7: 173.4, 8: 177.2, 9: 175.4, 10: 179.3, 11: 193.7, 12: 216.2}
+holidays: 172.4 visits vs 194.6 on the same weekday a week before and after</div>
+  <img class="figure" src="img/m11_explore.png" alt="Daily ED visits 2021 to 2025 with a 28-day average, and average visits by day of week" loading="lazy"><p class="figure-caption">A slow upward trend, winter peaks of different sizes, and a strong weekly pattern.</p>
+  <p>Mondays are busiest and weekends quietest; winter months are about 20% busier than summer, with flu-season peaks that differ every year; holidays are about 11% quieter than the same weekday a week before and after. (Compare holidays with nearby days, not with the yearly average: most holidays fall in the busy winter.)</p>
+  <h4>Autocorrelation</h4>
+  <p><b>Autocorrelation</b> at lag k is the correlation of the series with itself k days earlier. Peaks at 7, 14, 21 and 28 days confirm the weekly cycle.</p>
+  <div class="code-container"><button class="copy-btn" data-clipboard-target="#c_acf">Copy</button><pre class="code-block" id="c_acf"><code>plot_acf(ed[&quot;visits&quot;], lags=35); plt.title(&quot;Autocorrelation of daily visits&quot;); plt.show()
+print(&quot;autocorrelation at lag 1:&quot;, round(ed.visits.autocorr(1), 3), &quot;| lag 7:&quot;, round(ed.visits.autocorr(7), 3),
+      &quot;| lag 14:&quot;, round(ed.visits.autocorr(14), 3))</code></pre></div><div class="output-label">Output</div><div class="output-block">autocorrelation at lag 1: 0.518 | lag 7: 0.642 | lag 14: 0.624</div>
+  <img class="figure" src="img/m11_acf.png" alt="Autocorrelation plot with peaks every 7 days" loading="lazy">
+</div>
+
+</div>
+<!-- ================= 2. DECOMPOSITION ================= -->
+<div id="stl" class="module-content">
+
+<div class="panel section">
+  <h3><i class="fas fa-layer-group"></i> 2.1 Decomposition with STL</h3>
+  <p><b>STL</b> (Seasonal-Trend decomposition using LOESS) splits a series into <b>trend + seasonal + remainder</b>. With <code>period=7</code> the seasonal part is the weekly pattern; the yearly pattern and the flu waves end up in the trend.</p>
+  <div class="code-container"><button class="copy-btn" data-clipboard-target="#c_stl">Copy</button><pre class="code-block" id="c_stl"><code>stl = STL(ed[&quot;visits&quot;], period=7, robust=True).fit()
+fig = stl.plot(); fig.set_size_inches(11, 7); plt.tight_layout(); plt.show()
+print(&quot;share of variance: trend&quot;, round(stl.trend.var() / ed.visits.var(), 2),
+      &quot;| weekly&quot;, round(stl.seasonal.var() / ed.visits.var(), 2), &quot;| remainder&quot;, round(stl.resid.var() / ed.visits.var(), 2))</code></pre></div><div class="output-label">Output</div><div class="output-block">share of variance: trend 0.51 | weekly 0.24 | remainder 0.26</div>
+  <img class="figure" src="img/m11_stl.png" alt="STL decomposition into observed, trend, weekly seasonal and residual components" loading="lazy">
+  <p>About half of the day-to-day variation is the slow trend and winter waves, a quarter is the weekly pattern, and a quarter is noise that no forecast can predict. That remainder sets a floor on how accurate any forecast can be.</p>
+</div>
+
+</div>
+<!-- ================= 3. BASELINES &AMP; METRICS ================= -->
+<div id="base" class="module-content">
+
+<div class="panel section">
+  <h3><i class="fas fa-ruler"></i> 3.1 Forecast metrics</h3>
+  <p>With errors e = actual − forecast:</p>
+  <ul>
+    <li><b>MAE</b> = mean |e|, in visits: the easiest to explain.</li>
+    <li><b>RMSE</b> = √(mean e²): punishes big misses.</li>
+    <li><b>MAPE</b> = mean |e / actual| × 100: a percentage; breaks down when actual values are near zero.</li>
+    <li><b>MASE</b> = MAE divided by the MAE of a one-week seasonal naive forecast on the training data: below 1 means better than that simple benchmark.</li>
+  </ul>
+  <div class="worked"><h5>Worked by hand</h5><p>Actual 200, 180, 220; forecast 190, 190, 200; errors 10, −10, 20. MAE = 40/3 = <b>13.3</b>; RMSE = √((100 + 100 + 400)/3) = √200 = <b>14.1</b>; MAPE = (5.0% + 5.6% + 9.1%)/3 = <b>6.6%</b>.</p></div>
+</div>
+<div class="panel section">
+  <h3><i class="fas fa-baby"></i> 3.2 Baselines in a rolling backtest</h3>
+  <p>We test on October to December 2025 (the start of a flu season) with a <b>rolling origin</b>: every 14 days we stand at a new "today", use only the history before it, and forecast the next 14 days.</p>
+  <table class="detailed-table"><thead><tr><th>Baseline</th><th>Forecast for each of the next 14 days</th></tr></thead><tbody>
+  <tr><td>naive</td><td>the last observed day, repeated</td></tr>
+  <tr><td><b>seasonal naive</b></td><td>the last observed week, repeated</td></tr>
+  <tr><td>weekday average</td><td>the mean of the last 4 observed values for that weekday</td></tr></tbody></table>
+  <div class="code-container"><button class="copy-btn" data-clipboard-target="#c_baselines">Copy</button><pre class="code-block" id="c_baselines"><code>TEST_START = &quot;2025-10-01&quot;
+H = 14
+y = ed[&quot;visits&quot;]
+test_idx = y.index[y.index &gt;= TEST_START]
+origins = pd.date_range(TEST_START, test_idx[-1], freq=&quot;14D&quot;)       # each &quot;today&quot; in the backtest
+train_y = y[y.index &lt; TEST_START]
+scale = np.mean(np.abs(train_y.values[7:] - train_y.values[:-7]))   # in-sample one-week seasonal naive MAE
+
+def metrics_row(name, actual, pred):
+    e = actual - pred
+    return {&quot;method&quot;: name, &quot;MAE&quot;: np.mean(np.abs(e)), &quot;RMSE&quot;: np.sqrt(np.mean(e ** 2)),
+            &quot;MAPE %&quot;: 100 * np.mean(np.abs(e / actual)), &quot;MASE&quot;: np.mean(np.abs(e)) / scale}
+
+def rolling_forecast(method):
+    &quot;&quot;&quot;Stand at each origin, give the method only the history before it, collect the next 14 forecasts.&quot;&quot;&quot;
+    out = pd.Series(index=test_idx, dtype=float)
+    for o in origins:
+        days = pd.date_range(o, periods=H, freq=&quot;D&quot;).intersection(test_idx)
+        out[days] = method(y[y.index &lt; o], days)
+    return out
+
+def naive(hist, days):
+    return np.repeat(hist.iloc[-1], len(days))
+def seasonal_naive(hist, days):
+    last_week = hist.iloc[-7:]
+    return [last_week[last_week.index.day_of_week == d.day_of_week].iloc[0] for d in days]
+def weekday_avg(hist, days):
+    return [hist[hist.index.day_of_week == d.day_of_week].iloc[-4:].mean() for d in days]
+
+fc = {name: rolling_forecast(f) for name, f in
+      [(&quot;naive&quot;, naive), (&quot;seasonal naive&quot;, seasonal_naive), (&quot;weekday average (last 4)&quot;, weekday_avg)]}
+print(f&quot;origins: {[o.date().isoformat() for o in origins]}&quot;)
+print(f&quot;scale for MASE (training one-week seasonal-naive MAE): {scale:.2f}\n&quot;)
+print(pd.DataFrame([metrics_row(n, y[test_idx], f) for n, f in fc.items()]).round(2).to_string(index=False))</code></pre></div><div class="output-label">Output</div><div class="output-block">origins: [&#x27;2025-10-01&#x27;, &#x27;2025-10-15&#x27;, &#x27;2025-10-29&#x27;, &#x27;2025-11-12&#x27;, &#x27;2025-11-26&#x27;, &#x27;2025-12-10&#x27;, &#x27;2025-12-24&#x27;]
+scale for MASE (training one-week seasonal-naive MAE): 19.93
+
+                  method   MAE  RMSE  MAPE %  MASE
+                   naive 31.51 37.90   15.69  1.58
+          seasonal naive 19.28 24.47    8.98  0.97
+weekday average (last 4) 22.43 27.08   10.08  1.13</div>
+  <p>The naive forecast ignores the weekly cycle and does worst by far. Repeating last week keeps both the weekly shape and the current level, so it is the baseline to beat. Averaging four weeks smooths noise but lags behind a level that is rising into winter.</p>
+  <div class="pro-tip">Always report a baseline next to any model. A model that does not beat seasonal naive is not worth deploying, however sophisticated it is.</div>
+</div>
+
+</div>
+<!-- ================= 4. EXPONENTIAL SMOOTHING ================= -->
+<div id="ets" class="module-content">
+
+<div class="panel section">
+  <h3><i class="fas fa-wave-square"></i> 4.1 Exponential smoothing (Holt-Winters)</h3>
+  <p>Exponential smoothing forecasts with weighted averages of the past, with weights that shrink exponentially with age. Holt-Winters keeps three running estimates, each with its own smoothing weight between 0 and 1:</p>
+  <div class="math-equation">\( \ell_t = \alpha (y_t - s_{t-m}) + (1-\alpha)(\ell_{t-1} + b_{t-1}) \quad b_t = \beta(\ell_t - \ell_{t-1}) + (1-\beta) b_{t-1} \quad s_t = \gamma(y_t - \ell_t) + (1-\gamma) s_{t-m} \)</div>
+  <p>level ℓ, trend b, and a season s with period m = 7. The forecast h days ahead is \( \hat y_{t+h} = \ell_t + h\,b_t + s_{t+h-m} \) (with a damped trend in practice, so it does not run away).</p>
+  <div class="worked"><h5>Worked by hand (level only, α = 0.3)</h5><p>Level 200; then 230 visits are observed. New level = 0.3 × 230 + 0.7 × 200 = <b>209</b>: the forecast moves 30% of the way toward the new data.</p></div>
+  <div class="code-container"><button class="copy-btn" data-clipboard-target="#c_ets">Copy</button><pre class="code-block" id="c_ets"><code>def holt_winters(hist, days):
+    with warnings.catch_warnings():
+        warnings.simplefilter(&quot;ignore&quot;)
+        m = ExponentialSmoothing(hist.iloc[-730:], trend=&quot;add&quot;, damped_trend=True, seasonal=&quot;add&quot;, seasonal_periods=7,
+                                 initialization_method=&quot;estimated&quot;).fit()      # last two years of history
+    holt_winters.last = m
+    return m.forecast(len(days)).values
+
+fc[&quot;Holt-Winters&quot;] = rolling_forecast(holt_winters)
+m = holt_winters.last
+print(&quot;smoothing weights at the last refit: alpha %.2f, beta %.2f, gamma %.2f&quot; %
+      (m.params[&quot;smoothing_level&quot;], m.params[&quot;smoothing_trend&quot;], m.params[&quot;smoothing_seasonal&quot;]))
+print(pd.DataFrame([metrics_row(&quot;Holt-Winters (refit at each origin)&quot;, y[test_idx], fc[&quot;Holt-Winters&quot;])]).round(2).to_string(index=False))</code></pre></div><div class="output-label">Output</div><div class="output-block">smoothing weights at the last refit: alpha 0.10, beta 0.10, gamma 0.00
+                             method   MAE  RMSE  MAPE %  MASE
+Holt-Winters (refit at each origin) 17.99 22.28    8.19   0.9</div>
+  <p>Holt-Winters beats seasonal naive by about 7% in MAE: it smooths the noise and tracks the level and weekly shape. With only a weekly season it cannot know that December brings the flu. <b>ARIMA / SARIMA</b>, the other classic family (also in <code>statsmodels</code>), models a series through its own past values and past errors; both families work well with little data and give interpretable parts.</p>
+</div>
+
+</div>
+<!-- ================= 5. ML FORECASTING ================= -->
+<div id="ml" class="module-content">
+
+<div class="panel section">
+  <h3><i class="fas fa-table"></i> 5.1 Turning a series into a table</h3>
+  <p>A regression model can forecast if each day becomes a row of <b>features known 14 days earlier</b>:</p>
+  <table class="detailed-table"><thead><tr><th>Feature</th><th>Example</th><th>Leakage trap</th></tr></thead><tbody>
+  <tr><td>lags</td><td>visits 14, 21, 28, 35 and 364 days earlier</td><td>a lag shorter than the horizon (yesterday is unknown 14 days ahead)</td></tr>
+  <tr><td>rolling statistics</td><td>mean of the 28 days ending 14 days earlier</td><td>a window that includes the day being forecast, or a centered average</td></tr>
+  <tr><td>calendar</td><td>day of week, month, day-of-year waves, holidays</td><td>none: the calendar is known in advance</td></tr>
+  <tr><td>external</td><td>temperature</td><td>only a weather <em>forecast</em> is known in advance; the actual value is leakage</td></tr></tbody></table>
+  <p><b>Day-of-year waves</b> (Fourier terms) sin(2πd/365.25) and cos(2πd/365.25), where d is the day of the year, let a model learn the yearly season smoothly, with December next to January.</p>
+  <div class="code-container"><button class="copy-btn" data-clipboard-target="#c_ml">Copy</button><pre class="code-block" id="c_ml"><code>def make_features(s, cal):
+    X = pd.DataFrame(index=s.index)
+    for k in (14, 21, 28, 35, 364):
+        X[f&quot;lag_{k}&quot;] = s.shift(k)
+    X[&quot;roll28_mean_lag14&quot;] = s.shift(14).rolling(28).mean()      # window ends 14 days before
+    X[&quot;roll7_mean_lag14&quot;] = s.shift(14).rolling(7).mean()
+    X[&quot;dow&quot;] = s.index.day_of_week
+    X[&quot;month&quot;] = s.index.month
+    doy = s.index.day_of_year
+    for k in (1, 2):
+        X[f&quot;sin{k}&quot;] = np.sin(2 * np.pi * k * doy / 365.25); X[f&quot;cos{k}&quot;] = np.cos(2 * np.pi * k * doy / 365.25)
+    X[&quot;is_holiday&quot;] = cal[&quot;is_holiday&quot;]
+    X[&quot;t&quot;] = np.arange(len(s))                                    # time index for the trend
+    return X
+
+X = make_features(y, ed)
+data = X.assign(y=y).dropna()
+train = data[data.index &lt; TEST_START]
+test = data[data.index &gt;= TEST_START]
+gbr = HistGradientBoostingRegressor(max_iter=400, learning_rate=0.05, max_leaf_nodes=15, min_samples_leaf=20,
+                                    categorical_features=[list(X.columns).index(&quot;dow&quot;)], random_state=0)
+gbr.fit(train.drop(columns=&quot;y&quot;), train[&quot;y&quot;])
+ml_pred = pd.Series(gbr.predict(test.drop(columns=&quot;y&quot;)), index=test.index)
+print(f&quot;training rows {len(train):,} (from {train.index.min().date()}), test rows {len(test)}&quot;)
+fc[&quot;gradient boosting&quot;] = ml_pred
+print(pd.DataFrame([metrics_row(&quot;gradient boosting with lag + calendar features&quot;, y[test.index], ml_pred)]).round(2).to_string(index=False))</code></pre></div><div class="output-label">Output</div><div class="output-block">training rows 1,370 (from 2021-12-31), test rows 92
+                                        method   MAE  RMSE  MAPE %  MASE
+gradient boosting with lag + calendar features 17.74 22.18    8.54  0.89</div>
+</div>
+<div class="panel section">
+  <h3><i class="fas fa-forward"></i> 5.2 Cross-validation that respects time</h3>
+  <p>Shuffled K-fold would train on days after the ones it validates on. <code>TimeSeriesSplit</code> trains on an expanding window of the past and validates on the next block:</p>
+  <div class="code-container"><button class="copy-btn" data-clipboard-target="#c_tscv">Copy</button><pre class="code-block" id="c_tscv"><code>tss = TimeSeriesSplit(n_splits=4, test_size=90)
+for k, (tr, va) in enumerate(tss.split(train)):
+    print(f&quot;fold {k}: train {train.index[tr[0]].date()} to {train.index[tr[-1]].date()} | validate {train.index[va[0]].date()} to {train.index[va[-1]].date()}&quot;)
+scores = []
+for lr_ in (0.02, 0.05, 0.1):
+    maes = []
+    for tr, va in tss.split(train):
+        m = HistGradientBoostingRegressor(max_iter=400, learning_rate=lr_, max_leaf_nodes=15, min_samples_leaf=20, random_state=0)
+        m.fit(train.drop(columns=&quot;y&quot;).iloc[tr], train[&quot;y&quot;].iloc[tr])
+        maes.append(np.mean(np.abs(m.predict(train.drop(columns=&quot;y&quot;).iloc[va]) - train[&quot;y&quot;].iloc[va])))
+    scores.append((lr_, round(float(np.mean(maes)), 2)))
+print(&quot;\nlearning rate -&gt; mean validation MAE:&quot;, dict(scores))</code></pre></div><div class="output-label">Output</div><div class="output-block">fold 0: train 2021-12-31 to 2024-10-05 | validate 2024-10-06 to 2025-01-03
+fold 1: train 2021-12-31 to 2025-01-03 | validate 2025-01-04 to 2025-04-03
+fold 2: train 2021-12-31 to 2025-04-03 | validate 2025-04-04 to 2025-07-02
+fold 3: train 2021-12-31 to 2025-07-02 | validate 2025-07-03 to 2025-09-30
+
+learning rate -&gt; mean validation MAE: {0.02: 21.04, 0.05: 21.72, 0.1: 21.92}</div>
+</div>
+
+</div>
+<!-- ================= 6. BACKTESTING ================= -->
+<div id="backtest" class="module-content">
+
+<div class="panel section">
+  <h3><i class="fas fa-flag-checkered"></i> 6.1 The backtest: every method on the same days</h3>
+  <p>Each forecast used only data available at its origin (the ML model's features are lagged by at least 14 days, so it obeys the same rule).</p>
+  <div class="code-container"><button class="copy-btn" data-clipboard-target="#c_compare">Copy</button><pre class="code-block" id="c_compare"><code>cmp = pd.DataFrame([metrics_row(n, y[test_idx], f[test_idx]) for n, f in fc.items()]).round(2)
+print(cmp.to_string(index=False))
+plt.figure(figsize=(11, 4))
+plt.plot(y[test.index], &quot;k&quot;, lw=1.5, label=&quot;actual&quot;)
+plt.plot(fc[&quot;weekday average (last 4)&quot;], lw=1, label=&quot;weekday average&quot;)
+plt.plot(fc[&quot;Holt-Winters&quot;], lw=1, label=&quot;Holt-Winters&quot;)
+plt.plot(ml_pred, lw=1.5, label=&quot;gradient boosting&quot;)
+plt.title(&quot;14-day-ahead forecasts, Oct to Dec 2025&quot;); plt.legend(); plt.tight_layout(); plt.show()</code></pre></div><div class="output-label">Output</div><div class="output-block">                  method   MAE  RMSE  MAPE %  MASE
+                   naive 31.51 37.90   15.69  1.58
+          seasonal naive 19.28 24.47    8.98  0.97
+weekday average (last 4) 22.43 27.08   10.08  1.13
+            Holt-Winters 17.99 22.28    8.19  0.90
+       gradient boosting 17.74 22.18    8.54  0.89</div>
+  <img class="figure" src="img/m11_compare.png" alt="Actual visits and three forecasts from October to December 2025" loading="lazy"><p class="figure-caption">All methods track the weekly pattern; all fall behind the December rise.</p>
+  <p>Holt-Winters and gradient boosting tie (MAE about 18 visits, MASE about 0.9), both clearly ahead of the naive forecasts. On 92 days a gap of 0.3 visits is noise, so choose on other grounds: Holt-Winters is simpler; the ML model can take extra inputs such as holidays or temperature forecasts. Every method under-forecasts the December flu surge, because a flu wave's timing and size change each year. Teams add <b>leading indicators</b> (regional flu-test positivity, school absences) and update forecasts daily.</p>
+</div>
+
+</div>
+<!-- ================= 7. INTERVALS, EXERCISES &AMP; SUMMARY ================= -->
+<div id="pi" class="module-content">
+
+<div class="panel section">
+  <h3><i class="fas fa-arrows-left-right-to-line"></i> 7.1 Prediction intervals and a staffing decision</h3>
+  <p>A staffing plan needs a range, not one number. <b>Quantile regression</b> (<code>loss="quantile"</code>) predicts the 10th and 90th percentiles directly; an 80% interval should contain about 80% of actual values, called its <b>coverage</b>. Decision rule for the example: staff for the <b>80th percentile</b> of the forecast, assuming one nurse-shift per 10 visits.</p>
+  <div class="code-container"><button class="copy-btn" data-clipboard-target="#c_intervals">Copy</button><pre class="code-block" id="c_intervals"><code>q = {}
+for alpha in (0.1, 0.8, 0.9):
+    m = HistGradientBoostingRegressor(loss=&quot;quantile&quot;, quantile=alpha, max_iter=400, learning_rate=0.05,
+                                      max_leaf_nodes=15, min_samples_leaf=20, random_state=0)
+    q[alpha] = pd.Series(m.fit(train.drop(columns=&quot;y&quot;), train[&quot;y&quot;]).predict(test.drop(columns=&quot;y&quot;)), index=test.index)
+actual = y[test.index]
+coverage = ((actual &gt;= q[0.1]) &amp; (actual &lt;= q[0.9])).mean()
+print(f&quot;80% interval (10th to 90th percentile): coverage on test days = {coverage:.0%}, mean width {np.mean(q[0.9] - q[0.1]):.1f} visits&quot;)
+shifts_point = np.ceil(ml_pred / 10); shifts_p80 = np.ceil(q[0.8] / 10); shifts_need = np.ceil(actual / 10)
+print(f&quot;days under-staffed if we plan on the point forecast: {(shifts_point &lt; shifts_need).mean():.0%}; &quot;
+      f&quot;on the 80th percentile: {(shifts_p80 &lt; shifts_need).mean():.0%}&quot;)
+print(f&quot;extra nurse-shifts per day planned with the 80th percentile: {np.mean(shifts_p80 - shifts_point):.1f}&quot;)
+plt.figure(figsize=(11, 4))
+plt.fill_between(test.index, q[0.1], q[0.9], alpha=0.3, label=&quot;80% prediction interval&quot;)
+plt.plot(actual, &quot;k&quot;, lw=1.2, label=&quot;actual&quot;); plt.plot(ml_pred, lw=1.2, label=&quot;forecast&quot;)
+plt.legend(); plt.title(&quot;Forecast with an 80% prediction interval&quot;); plt.tight_layout(); plt.show()</code></pre></div><div class="output-label">Output</div><div class="output-block">80% interval (10th to 90th percentile): coverage on test days = 76%, mean width 51.7 visits
+days under-staffed if we plan on the point forecast: 36%; on the 80th percentile: 22%
+extra nurse-shifts per day planned with the 80th percentile: 0.8</div>
+  <img class="figure" src="img/m11_intervals.png" alt="Forecast with an 80 percent prediction interval and the actual visits" loading="lazy">
+  <p>The interval covers about 76% of days, a little less than promised, mainly because of the December surge. Planning on the 80th percentile cuts under-staffed days from about a third to about a fifth, at the cost of under one extra nurse-shift per day. That trade-off is a management decision; your job is to show it in numbers.</p>
+</div>
+<div class="panel section">
+  <h3><i class="fas fa-dumbbell"></i> 7.2 Exercises</h3>
+  <div class="exercise"><p><strong>Exercise 1.</strong> Actual 150, 160, 170, 180; forecast 155, 150, 175, 170. Compute MAE, RMSE and MAPE by hand, then check with code.</p>
+  <details class="solution"><summary>Show solution</summary><p>Errors −5, 10, −5, 10. MAE = 30/4 = 7.5; RMSE = √(250/4) = 7.91; MAPE = (3.33 + 6.25 + 2.94 + 5.56)/4 = 4.52%.</p><div class="code-container"><button class="copy-btn" data-clipboard-target="#c_ex1">Copy</button><pre class="code-block" id="c_ex1"><code># Solution to Exercise 1
+a = np.array([150, 160, 170, 180]); f = np.array([155, 150, 175, 170])
+e = a - f
+print(&quot;errors&quot;, e, &quot;| MAE&quot;, np.mean(np.abs(e)), &quot;| RMSE&quot;, round(float(np.sqrt(np.mean(e ** 2))), 2),
+      &quot;| MAPE %&quot;, round(float(100 * np.mean(np.abs(e / a))), 2))</code></pre></div><div class="output-label">Output</div><div class="output-block">errors [-5 10 -5 10] | MAE 7.5 | RMSE 7.91 | MAPE % 4.52</div></details></div>
+  <div class="exercise" style="margin-top:16px"><p><strong>Exercise 2.</strong> Add <code>lag_1</code> (yesterday's visits) to the ML features and re-evaluate. Why does the error fall, and why is the result invalid for a 14-day staffing forecast?</p>
+  <details class="solution"><summary>Show solution</summary><p>Yesterday's value is very informative, so the error drops, but 14 days ahead you do not know yesterday's value for most target days: it is leakage for this horizon. It would be valid for a next-day forecast.</p></details></div>
+</div>
+<div class="panel section">
+  <h3><i class="fas fa-list-check"></i> 7.3 Summary</h3>
+  <ul>
+    <li>Never shuffle time: split, validate (<code>TimeSeriesSplit</code>) and backtest forward in time.</li>
+    <li>Start with naive and seasonal naive baselines; report MAE and MASE.</li>
+    <li>Decompose to see trend, weekly and yearly patterns, holidays and events.</li>
+    <li>Exponential smoothing and ARIMA are strong classic tools; ML models need lag, rolling and calendar features built only from information available at forecast time.</li>
+    <li>Match features to the horizon; give intervals, check their coverage, and turn them into a decision with explicit trade-offs.</li>
+  </ul>
+  <p><strong>Next:</strong> <a href="Module10.html">Module 12</a> builds neural networks, first by hand (Part A), then in PyTorch (Part B).</p>
+</div>
+
+</div>
+
+  <footer><p>📅 Module 11: Time Series &amp; Forecasting · IAF 604 · UNC Greensboro</p></footer>
+</div>
+<script>
+  const body = document.body;
+  const themeBtn = document.getElementById('themeToggle');
+  function setTheme(theme) { body.setAttribute('data-theme', theme); try { localStorage.setItem('c604-theme', theme); } catch (e) {} themeBtn.querySelector('.label').textContent = theme === 'day' ? 'Day Mode' : 'Night Mode'; }
+  themeBtn.addEventListener('click', () => setTheme(body.getAttribute('data-theme') === 'day' ? 'night' : 'day'));
+  let savedTheme = 'night'; try { savedTheme = localStorage.getItem('c604-theme') || 'night'; } catch (e) {}
+  setTheme(savedTheme);
+  document.querySelectorAll('.nav-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.nav-btn').forEach(b => { b.classList.remove('active'); b.setAttribute('aria-selected', 'false'); });
+      document.querySelectorAll('.module-content').forEach(c => c.classList.remove('active'));
+      btn.classList.add('active'); btn.setAttribute('aria-selected', 'true');
+      document.getElementById(btn.dataset.module).classList.add('active');
+      window.scrollTo({ top: document.querySelector('.module-nav').offsetTop - 70, behavior: 'smooth' });
+    });
+  });
+  document.querySelectorAll('[data-goto]').forEach(a => a.addEventListener('click', e => {
+    e.preventDefault(); document.querySelector('.nav-btn[data-module="' + a.dataset.goto + '"]').click();
+  }));
+  if (typeof ClipboardJS !== 'undefined') {
+    const clip = new ClipboardJS('.copy-btn');
+    clip.on('success', e => { const t = e.trigger.textContent; e.trigger.textContent = 'Copied!'; setTimeout(() => e.trigger.textContent = t, 1200); e.clearSelection(); });
+  }
+  document.querySelectorAll('.quiz-q').forEach(q => {
+    q.querySelectorAll('input[type=radio]').forEach(r => r.addEventListener('change', () => {
+      const fb = q.querySelector('.quiz-feedback');
+      const ok = r.value === q.dataset.answer;
+      fb.innerHTML = (ok ? '✓ Correct. ' : '✗ Not quite. ') + q.dataset.explain;
+      fb.style.color = ok ? 'var(--success)' : 'var(--danger)';
+      fb.style.padding = '8px';
+    }));
+  });
+</script>
+<!-- c604-kc:start -->
+<div class="c604-quiz c604-static" id="knowledge-check" role="region" aria-labelledby="c604-kc-title">
+<details class="c604-kcwrap"><summary class="c604-kcsum"><h2 id="c604-kc-title">Check your knowledge: Module 11</h2><span class="c604-kcscore">10 questions</span><span class="c604-kchint" aria-hidden="true"></span></summary><div class="c604-kcbody">
+<p>10 questions on Time Series &amp; Forecasting. Work out your answer, then open Show answer to check it.</p>
+<ol class="c604-qlist">
+<li class="c604-q"><p class="c604-qtext">Q1. Why must you not use ordinary shuffled K-fold cross-validation on a time series forecast?</p><ol class="c604-sopts"><li>A) It is too slow</li><li>B) Shuffled folds train on days after the ones they test on, so the score uses the future</li><li>C) K-fold only works for classification</li><li>D) It gives too few folds</li></ol><details><summary>Show answer</summary><p><b>Answer: B) Shuffled folds train on days after the ones they test on, so the score uses the future.</b> Use TimeSeriesSplit or a rolling-origin backtest: always train on the past and validate on the next block.</p></details></li>
+<li class="c604-q"><p class="c604-qtext">Q2. Actual visits 200, 180, 220; forecasts 190, 190, 200. What is the MAE? (One decimal.)</p><details><summary>Show answer</summary><p><b>Answer: 13.3.</b> Errors 10, −10, 20; MAE = (10 + 10 + 20) / 3 = 13.3.</p></details></li>
+<li class="c604-q"><p class="c604-qtext">Q3. Same numbers. What is the RMSE? (One decimal.)</p><details><summary>Show answer</summary><p><b>Answer: 14.1.</b> RMSE = √((100 + 100 + 400) / 3) = √200 ≈ 14.1.</p></details></li>
+<li class="c604-q"><p class="c604-qtext">Q4. A forecast has MASE 0.9. What does that mean?</p><ol class="c604-sopts"><li>A) It is 90% accurate</li><li>B) Its MAE is 90% of the MAE of the seasonal naive benchmark, so it is about 10% better</li><li>C) It is worse than the naive forecast</li><li>D) It explains 90% of the variance</li></ol><details><summary>Show answer</summary><p><b>Answer: B) Its MAE is 90% of the MAE of the seasonal naive benchmark, so it is about 10% better.</b> MASE scales the MAE by a simple benchmark&#x27;s MAE. Below 1 means better than the benchmark.</p></details></li>
+<li class="c604-q"><p class="c604-qtext">Q5. What is the seasonal naive forecast for next Monday, made from daily data with a weekly season?</p><ol class="c604-sopts"><li>A) Yesterday&#x27;s value</li><li>B) Last Monday&#x27;s value</li><li>C) The average of all days</li><li>D) Zero</li></ol><details><summary>Show answer</summary><p><b>Answer: B) Last Monday&#x27;s value.</b> Seasonal naive repeats the value from one season earlier: the same weekday last week.</p></details></li>
+<li class="c604-q"><p class="c604-qtext">Q6. Simple exponential smoothing with α = 0.3: the level is 200 and 230 visits are observed. What is the new level?</p><details><summary>Show answer</summary><p><b>Answer: 209.</b> 0.3 × 230 + 0.7 × 200 = 69 + 140 = 209.</p></details></li>
+<li class="c604-q"><p class="c604-qtext">Q7. You forecast 14 days ahead with an ML model. Which feature causes leakage?</p><ol class="c604-sopts"><li>A) Visits 14 days earlier</li><li>B) Day of week</li><li>C) Yesterday&#x27;s visits (lag 1)</li><li>D) A holiday flag</li></ol><details><summary>Show answer</summary><p><b>Answer: C) Yesterday&#x27;s visits (lag 1).</b> Fourteen days ahead, yesterday&#x27;s value is unknown for most target days. Lags must be at least as long as the horizon.</p></details></li>
+<li class="c604-q"><p class="c604-qtext">Q8. Why use sin and cos of the day of the year as features?</p><ol class="c604-sopts"><li>A) To make the model faster</li><li>B) To encode the yearly cycle smoothly, so December 31 is next to January 1</li><li>C) To remove the trend</li><li>D) They replace lag features</li></ol><details><summary>Show answer</summary><p><b>Answer: B) To encode the yearly cycle smoothly, so December 31 is next to January 1.</b> Fourier terms describe a smooth yearly wave; a plain day number would put Dec 31 and Jan 1 far apart.</p></details></li>
+<li class="c604-q"><p class="c604-qtext">Q9. An 80% prediction interval contains the actual value on 61 of 92 test days. What is its coverage, and what does it suggest?</p><ol class="c604-sopts"><li>A) 66%: the interval is too narrow</li><li>B) 80%: as promised</li><li>C) 92%: too wide</li><li>D) Coverage cannot be computed</li></ol><details><summary>Show answer</summary><p><b>Answer: A) 66%: the interval is too narrow.</b> 61 / 92 ≈ 66%, well below 80%: the interval underestimates uncertainty, often because the test period has unusual events.</p></details></li>
+<li class="c604-q"><p class="c604-qtext">Q10. STL with period 7 splits daily visits into which parts?</p><ol class="c604-sopts"><li>A) Mean, median and mode</li><li>B) Trend, weekly seasonal and remainder</li><li>C) Train, validation and test</li><li>D) Lags 1 to 7</li></ol><details><summary>Show answer</summary><p><b>Answer: B) Trend, weekly seasonal and remainder.</b> STL decomposes a series into trend + seasonal (here weekly) + remainder (noise).</p></details></li>
+</ol>
+</div></details>
+</div>
+<!-- c604-kc:end -->
+<!-- c604-lab:start -->
+<section class="c604-lab" id="python-lab" data-lab="labs/m11.json" aria-labelledby="python-lab-title">
+  <h2 id="python-lab-title">Python Lab: run this module's code in your browser</h2>
+  <p>Pick a sample, edit it and press <b>Run</b> (or Ctrl+Enter). Python, NumPy, pandas, scikit-learn and matplotlib run right here in the page; nothing to install. The first run downloads Python, which takes 10 to 30 seconds. The last sample in the list is the starter code for this module's assignment.</p>
+  <noscript><p class="c604-note">The Python Lab needs JavaScript. You can run the same code in this module's Colab notebook.</p></noscript>
+</section>
+<section class="c604-asg" id="assignment" aria-labelledby="assignment-title">
+  <h2 id="assignment-title">Module 11 Assignment: Forecast Next Week&#x27;s Emergency Department Visits</h2>
+  <div class="c604-meta"><span><b>Points:</b> 100</span><span><b>Due:</b> [Instructor: add the due date]</span><span><b>Estimated time:</b> 5 to 6 hours</span><span><b>Dataset:</b> <code>data/ed_daily_visits.csv</code></span></div>
+  <p>The ED manager now plans staffing <b>7 days ahead</b> and asks for a forecast with a range. Build baselines, a classic model and an ML model for a 7-day horizon, compare them in an honest rolling backtest over July to December 2025, and recommend a forecasting method and a staffing rule.</p>
+  <div class="c604-links"><b>Starter notebook:</b> <a href="https://colab.research.google.com/github/ali2449/604_ML/blob/main/assignments/Module11_Assignment.ipynb" target="_blank" rel="noopener"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open the assignment in Colab"></a> <a href="assignments/Module11_Assignment.ipynb" download="Module11_Assignment.ipynb">Download .ipynb</a> <a href="https://github.com/ali2449/604_ML/blob/main/assignments/Module11_Assignment.ipynb" target="_blank" rel="noopener">View on GitHub</a> <a href="#python-lab">Try the starter code in the Python Lab</a></div>
+  <h3>Learning objectives</h3>
+  <ul>
+    <li>Describe a time series by its trend, weekly and yearly seasons, and events.</li>
+    <li>Score forecasts with MAE, RMSE, MAPE and MASE against seasonal-naive baselines.</li>
+    <li>Fit Holt-Winters exponential smoothing and an ML model with leakage-free lag features matched to the horizon.</li>
+    <li>Compare methods with a rolling-origin backtest and tune with TimeSeriesSplit.</li>
+    <li>Produce prediction intervals, check their coverage and turn them into a staffing decision.</li>
+  </ul>
+  <h3>Dataset</h3>
+  <ul>
+    <li><a href="data/ed_daily_visits.csv"><code>data/ed_daily_visits.csv</code></a>: Synthetic daily emergency department visits, 2021 to 2025, with the daily maximum temperature and a holiday flag.</li>
+  </ul>
+  <h3>Tasks</h3>
+  <div class="c604-task">
+    <h4><span>Task 1: Explore and decompose</span><span class="c604-pts">15 pts</span></h4>
+    <p>Understand the series before forecasting it.</p>
+    <ol><li>Plot the series with a 28-day average; report mean visits by weekday and by month.</li><li>Estimate the holiday effect by comparing each holiday with the same weekday one week before and after.</li><li>Run an STL decomposition with <code>period=7</code> and report the share of variance in trend, weekly and remainder.</li></ol>
+    <p><b>Answer in writing:</b></p><ul><li>What does the remainder share tell you about the best accuracy any forecast can reach?</li></ul>
+  </div>
+  <div class="c604-task">
+    <h4><span>Task 2: Baselines and metrics in a rolling backtest</span><span class="c604-pts">20 pts</span></h4>
+    <p>Origins every 7 days from <code>TEST_START</code>; at each origin forecast the next 7 days using only earlier data.</p>
+    <ol><li>Write a <code>backtest(method)</code> function and score naive, seasonal naive (last week repeated) and the average of the last 4 same weekdays.</li><li>Report MAE, RMSE, MAPE and MASE (scale = in-sample one-week seasonal-naive MAE before <code>TEST_START</code>) in one table.</li></ol>
+  </div>
+  <div class="c604-task">
+    <h4><span>Task 3: Holt-Winters</span><span class="c604-pts">15 pts</span></h4>
+    <p>Fit additive Holt-Winters with a damped trend and a weekly season at every origin.</p>
+    <ol><li>Use the last two years of history at each origin. Add it to the metrics table.</li><li>Report the smoothing weights of the last fit and explain what a small alpha means.</li></ol>
+    <p><b>Answer in writing:</b></p><ul><li>Why can a model with only a weekly season not anticipate the winter flu peak?</li></ul>
+  </div>
+  <div class="c604-task">
+    <h4><span>Task 4: ML forecaster with horizon-matched features</span><span class="c604-pts">25 pts</span></h4>
+    <p>Build a feature table for a 7-day horizon.</p>
+    <ol><li>Create lags of at least 7 days (for example 7, 14, 21, 28, 364), rolling means that end at least 7 days before the target day, calendar features (day of week, Fourier terms for the day of year, holiday) and a time index.</li><li>Tune one setting of <code>HistGradientBoostingRegressor</code> with <code>TimeSeriesSplit</code> on data before <code>TEST_START</code>, then fit on all of it and score the backtest period.</li><li>Show what happens to the score if you (wrongly) add <code>lag_1</code>, and explain why that result is invalid.</li></ol>
+    <p><b>Answer in writing:</b></p><ul><li>Is the temperature column safe to use as a feature for a 7-day forecast? What would you use instead in practice?</li></ul>
+  </div>
+  <div class="c604-task">
+    <h4><span>Task 5: Intervals and a staffing recommendation</span><span class="c604-pts">25 pts</span></h4>
+    <p>Turn forecasts into a decision.</p>
+    <ol><li>Fit quantile models (10th, 50th, 80th and 90th percentiles); report the coverage of the 80% interval on the backtest period and plot the interval with the actual values.</li><li>Assume one nurse-shift per 10 visits. For plans based on the 50th, 80th and 90th percentiles, report the share of under-staffed days and the average extra shifts per day.</li><li>Write a recommendation for the ED manager (150 to 200 words): which method, which staffing percentile, the trade-off, and what extra data would improve the forecast.</li></ol>
+  </div>
+  <h3>How to submit: Canvas</h3>
+  <p>Submit online on <b>Canvas</b>: open the Module 11 assignment in the IAF 604 Canvas course and upload your files before the due date. In Colab, use <i>File &rarr; Download &rarr; Download .ipynb</i> to get the notebook file. Name it <code>LastName_FirstName_Module11.ipynb</code> (for example <code>Smith_Jordan_Module11.ipynb</code>) and keep any other file names given below.</p>
+  <p><b>Upload:</b></p>
+  <ul>
+    <li>Your completed notebook, renamed <code>LastName_FirstName_Module11.ipynb</code>, run from top to bottom with all outputs showing.</li>
+    <li>The metrics table with all methods, the interval plot and the staffing trade-off table.</li>
+    <li>All written answers and the recommendation in the <b>Your answer</b> cells.</li>
+  </ul>
+  <h3>Grading rubric</h3>
+  <div class="c604-tblwrap"><table><thead><tr><th>Task</th><th>Points</th><th>Full credit looks like</th></tr></thead><tbody>
+    <tr><td>1. Explore and decompose</td><td>15</td><td>Clear plots and summaries; sensible holiday estimate; correct STL shares and interpretation.</td></tr>
+    <tr><td>2. Baselines and backtest</td><td>20</td><td>Correct rolling backtest with no future data; correct metrics including MASE.</td></tr>
+    <tr><td>3. Holt-Winters</td><td>15</td><td>Correctly refit at each origin; weights explained.</td></tr>
+    <tr><td>4. ML forecaster</td><td>25</td><td>Horizon-matched features with no leakage; time-series tuning; leakage experiment explained.</td></tr>
+    <tr><td>5. Intervals and recommendation</td><td>25</td><td>Correct quantiles and coverage; staffing table; clear, honest recommendation.</td></tr>
+    <tr><th>Total</th><th>100</th><th></th></tr>
+  </tbody></table></div>
+  <p><i>Write your own code and explanations. If you use an AI assistant or any outside source, say where and how in a short note at the end of your notebook.</i></p>
+</section>
+<script src="js/pylab.js?v=3" defer></script>
+<!-- c604-lab:end -->
+</body>
+</html>

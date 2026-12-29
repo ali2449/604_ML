@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Module 14: Deployment, MLOps &amp; Communicating Results | IAF 604</title>
+  <meta name="description" content="IAF 604 Module 14: batch and real-time scoring, reproducible projects and Git, saving pipelines with metadata, input validation and tests, drift monitoring with PSI, delayed labels, model governance, and communicating results to decision-makers." />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/clipboard@2.0.11/dist/clipboard.min.js"></script>
+  <style>
+    :root {
+      --bg0: #070A12; --bg1: #0B1020; --panel: #0F172A; --panel2: #0B1226;
+      --text: #EAF0FF; --muted: rgba(234,240,255,0.75); --border: rgba(148,163,184,0.14);
+      --primary: #60A5FA; --secondary: #A78BFA; --success: #34D399; --danger: #FB7185;
+      --warning: #FBBF24; --radius: 16px; --mono: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', monospace;
+    }
+    [data-theme="day"] {
+      --bg0: #F8FAFC; --bg1: #F1F5F9; --panel: #FFFFFF; --panel2: #F8FAFC;
+      --text: #0F172A; --muted: rgba(15,23,42,0.75); --border: rgba(148,163,184,0.25);
+      --primary: #2563EB; --secondary: #7C3AED;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg0); color: var(--text); line-height: 1.7;
+      transition: background 0.3s, color 0.3s;
+    }
+    .container { max-width: 1500px; margin: 0 auto; padding: 22px; }
+    .theme-toggle-container { position: fixed; top: 20px; right: 20px; z-index: 1000; }
+    .theme-toggle {
+      display: inline-flex; align-items: center; gap: 10px; padding: 12px 18px;
+      border-radius: 50px; background: var(--panel); border: 1px solid var(--border);
+      cursor: pointer; backdrop-filter: blur(10px);
+    }
+    header {
+      background: linear-gradient(135deg, color-mix(in srgb, var(--panel) 94%, var(--primary) 6%), color-mix(in srgb, var(--panel2) 92%, var(--secondary) 8%));
+      padding: 28px; border-radius: 22px; margin-bottom: 24px; border: 1px solid var(--border);
+    }
+    .badge { display: inline-flex; gap: 10px; padding: 8px 16px; background: color-mix(in srgb, var(--panel2) 84%, transparent); border-radius: 50px; margin-top: 12px; }
+    .module-nav { display: flex; gap: 10px; margin: 20px 0; flex-wrap: wrap; }
+    .nav-btn {
+      padding: 12px 20px; border-radius: 50px; background: var(--panel);
+      border: 1px solid var(--border); color: var(--text); font-weight: 600; cursor: pointer;
+      transition: all 0.2s;
+    }
+    .nav-btn.active { background: linear-gradient(135deg, var(--primary), var(--secondary)); color: white; border: none; }
+    .module-content { display: none; animation: fadeIn 0.4s ease; }
+    .module-content.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    .panel { background: var(--panel); border-radius: var(--radius); border: 1px solid var(--border); margin-bottom: 24px; overflow: hidden; }
+    .section { padding: 24px; }
+    .section h3 { font-size: 1.5rem; margin-bottom: 20px; display: flex; gap: 12px; border-bottom: 1px solid var(--border); padding-bottom: 12px; }
+    .section h4 { font-size: 1.2rem; margin: 20px 0 12px 0; color: var(--primary); }
+    .info-box, .pro-tip, .common-pitfall, .explanation-box, .performance-box {
+      padding: 20px; margin: 20px 0; border-radius: 0 var(--radius) var(--radius) 0; position: relative;
+    }
+    .info-box { border-left: 4px solid var(--primary); background: rgba(96,165,250,0.05); }
+    .info-box::before { content: '📖 Key Concept'; position: absolute; top: -10px; left: 20px; background: var(--panel); padding: 0 10px; font-size: 12px; }
+    .pro-tip { border-left: 4px solid var(--success); background: rgba(52,211,153,0.05); }
+    .pro-tip::before { content: '💡 Pro Tip'; position: absolute; top: -10px; left: 20px; background: var(--panel); padding: 0 10px; }
+    .common-pitfall { border-left: 4px solid var(--danger); background: rgba(251,113,133,0.05); }
+    .common-pitfall::before { content: '⚠️ Watch Out!'; position: absolute; top: -10px; left: 20px; background: var(--panel); padding: 0 10px; }
+    .performance-box { border-left: 4px solid var(--warning); background: rgba(251,191,36,0.05); }
+    .performance-box::before { content: '📊 Performance Impact'; position: absolute; top: -10px; left: 20px; background: var(--panel); padding: 0 10px; }
+    .concept-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; margin: 20px 0; }
+    .concept-card { background: var(--panel2); padding: 20px; border-radius: var(--radius); border: 1px solid var(--border); }
+    .detailed-table { width: 100%; border-collapse: separate; border-spacing: 0; border-radius: 12px; border: 1px solid var(--border); background: var(--panel2); margin: 16px 0; }
+    .detailed-table th, .detailed-table td { padding: 12px 16px; border-bottom: 1px solid var(--border); text-align: left; }
+    .detailed-table tr:last-child td { border-bottom: none; }
+    .dataframe-table { width: 100%; border-collapse: collapse; font-size: 13px; font-family: var(--mono); background: var(--panel2); border-radius: 12px; overflow: hidden; }
+    .dataframe-table th, .dataframe-table td { padding: 8px 12px; border: 1px solid var(--border); text-align: center; }
+    .dataframe-table th { background: var(--primary); color: white; font-weight: 600; }
+    .code-container { position: relative; margin: 20px 0; }
+    .code-block {
+      background: #1E1E2E; padding: 20px; border-radius: var(--radius); font-family: var(--mono);
+      font-size: 13px; overflow-x: auto; border: 1px solid var(--border);
+      color: #e0e0e0; line-height: 1.5;
+    }
+    [data-theme="day"] .code-block { background: #282C34; color: #ABB2BF; }
+    .copy-btn {
+      position: absolute; top: 10px; right: 10px; background: var(--primary);
+      color: white; border: none; padding: 6px 12px; border-radius: 6px;
+      cursor: pointer; font-size: 12px; z-index: 10;
+    }
+    .keyword { color: #C678DD; } .string { color: #98C379; } .comment { color: #5C6370; font-style: italic; }
+    .function { color: #61AFEF; } .number { color: #D19A66; }
+    .btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 20px; border-radius: 12px; font-weight: 600; cursor: pointer; background: var(--panel); border: 1px solid var(--border); }
+    .btn-primary { background: linear-gradient(135deg, var(--primary), var(--secondary)); color: white; border: none; }
+    .metric-card { background: linear-gradient(135deg, var(--panel2), var(--panel)); padding: 20px; border-radius: var(--radius); text-align: center; border: 1px solid var(--border); }
+    .metric-value { font-size: 32px; font-weight: bold; color: var(--primary); }
+    .math-equation { text-align: center; margin: 15px 0; font-size: 1.1rem; }
+    .badge-success { background: var(--success); color: #000; padding: 4px 8px; border-radius: 20px; font-size: 12px; }
+    footer { text-align: center; margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--border); color: var(--muted); }
+  
+    .output-label { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: -8px 0 6px 4px; }
+    .output-block { background: var(--panel2); border: 1px dashed var(--border); border-radius: 12px; padding: 14px 16px; font-family: var(--mono); font-size: 12.5px; line-height: 1.45; overflow-x: auto; white-space: pre; margin-bottom: 20px; }
+    .section p { margin: 10px 0; }
+    .section ul, .section ol { margin: 10px 0 10px 24px; }
+    .pipeline { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 18px 0; }
+    .pipeline .step { background: var(--panel2); border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px; font-weight: 600; }
+    .pipeline .arrow { color: var(--muted); }
+    .playground textarea, .playground input[type=text] { width: 100%; background: var(--panel2); color: var(--text); border: 1px solid var(--border); border-radius: 12px; padding: 12px; font: 14px/1.5 var(--mono); }
+    .playground label { margin-right: 16px; white-space: nowrap; }
+    .playground select { background: var(--panel2); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 4px 8px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+    .chip { font-family: var(--mono); font-size: 13px; padding: 3px 10px; border-radius: 20px; background: color-mix(in srgb, var(--primary) 18%, transparent); border: 1px solid color-mix(in srgb, var(--primary) 40%, transparent); }
+    .chip.pos { background: rgba(52,211,153,.18); border-color: rgba(52,211,153,.5); }
+    .chip.neg { background: rgba(251,113,133,.18); border-color: rgba(251,113,133,.5); }
+    .chip.neutral { opacity: .55; }
+    .stat-row { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 8px; color: var(--muted); font-size: 14px; }
+    .meter { height: 14px; border-radius: 10px; background: linear-gradient(90deg, var(--danger), var(--warning), var(--success)); position: relative; margin: 14px 0 6px; }
+    .meter .needle { position: absolute; top: -5px; width: 4px; height: 24px; background: var(--text); border-radius: 2px; transform: translateX(-2px); transition: left .3s; }
+    .exercise { border: 1px solid var(--secondary); border-radius: var(--radius); padding: 20px; background: color-mix(in srgb, var(--secondary) 6%, transparent); }
+    details.solution { margin-top: 16px; }
+    details.solution summary { cursor: pointer; font-weight: 600; color: var(--primary); }
+    .quiz-q { background: var(--panel2); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 18px; margin: 14px 0; }
+    .quiz-q label { display: block; margin: 6px 0; cursor: pointer; }
+    .quiz-feedback { margin-top: 8px; border-radius: 8px; }
+    .nav-btn:focus-visible, .btn:focus-visible, .copy-btn:focus-visible, .theme-toggle:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+    .section a, .exercise a { color: var(--primary); }
+    .theme-toggle { color: var(--text); }
+    img.figure { max-width: 100%; border-radius: 12px; border: 1px solid var(--border); background: #fff; display: block; margin: 8px auto 20px; }
+  
+    .figure-caption { text-align: center; color: var(--muted); font-size: 14px; margin: -12px 0 20px; }
+    .worked { background: var(--panel2); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 20px; margin: 16px 0; }
+    .worked h5 { font-size: 1rem; margin-bottom: 6px; color: var(--secondary); }
+    .checklist li { margin: 4px 0; }
+    .twocol { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; }
+    .detailed-table td code, .section code { font-family: var(--mono); font-size: .92em; }
+    .tblwrap { overflow-x: auto; }
+  </style>
+  <script src="js/course-nav.js?v=9" defer></script>
+  <link rel="stylesheet" href="css/course.css?v=9">
+</head>
+<body data-theme="night">
+<!-- c604-nav:start -->
+<div class="c604-top c604-static" aria-label="Course navigation">
+<details class="c604-smenu"><summary class="c604-menubtn"><span class="c604-burger" aria-hidden="true"></span><span>Menu</span></summary>
+<nav aria-label="All course pages"><ul><li><a href="index.html">Course home</a></li><li><a href="Module1.html"><b>Module 1</b> Foundations: AI, ML, Tools, Python &amp; Cloud</a></li><li><a href="Module3.html"><b>Module 2</b> Statistics &amp; Sampling for ML</a><ul><li><a href="Module3_section1.html">1. Statistics as ML Foundation</a></li><li><a href="Module3_section2.html">2. Descriptive Statistics</a></li><li><a href="Module3_section3.html">3. A/B Testing</a></li><li><a href="Module3_section4.html">4. Outlier Detection</a></li><li><a href="Module3_section5.html">5. Sampling Techniques</a></li><li><a href="Module3_section6.html">6. Interactive Python Notebook</a></li><li><a href="Module3_section7.html">7. Sampling &amp; A/B Testing in Python</a></li><li><a href="Module3_section8.html">8. Case Study: E-commerce</a></li></ul></li><li><a href="LR.html"><b>Module 3</b> Linear Algebra &amp; Linear Regression</a></li><li><a href="Module4.html"><b>Module 4</b> Data Wrangling: SQL, Cleaning &amp; Preprocessing</a></li><li><a href="Module5.html"><b>Module 5</b> Supervised Learning: Regression</a></li><li><a href="Module6.html"><b>Module 6</b> Supervised Learning: Classification</a></li><li><a href="Evaluation.html"><b>Module 7</b> Model Evaluation, Validation &amp; Tuning</a></li><li><a href="Module12.html"><b>Module 8</b> Feature Engineering &amp; Selection</a><ul><li><a href="Module12.html">Part A: Feature Engineering</a></li><li><a href="Module8.html">Part B: Feature Selection</a></li></ul></li><li><a href="ResponsibleAI.html"><b>Module 9</b> Interpretability, Fairness &amp; Responsible AI</a></li><li><a href="Module7.html"><b>Module 10</b> Unsupervised Learning: Clustering &amp; Dimensionality Reduction</a><ul><li><a href="Module7.html">Part A: Clustering</a></li><li><a href="Module9.html">Part B: Dimensionality Reduction</a></li></ul></li><li><a href="TimeSeries.html"><b>Module 11</b> Time Series &amp; Forecasting</a></li><li><a href="Module10.html"><b>Module 12</b> Neural Networks &amp; PyTorch</a><ul><li><a href="Module10.html">Part A: A Simple Neural Network</a></li><li><a href="PyTorch.html">Part B: PyTorch: Regression to Neural Networks</a></li></ul></li><li><a href="NLP1.html"><b>Module 13</b> Text Analytics with Classic NLP</a><ul><li><a href="NLP1.html">Part A: Text Preprocessing &amp; Representation</a></li><li><a href="NLP2.html">Part B: Text Classification, Topics &amp; Embeddings</a></li></ul></li><li><a href="MLOps.html" aria-current="page"><b>Module 14</b> Deployment, MLOps &amp; Communicating Results</a></li><li><a href="Project01.html"><b>Final Project</b> End-to-End Clinical Prediction: Random Forest &amp; XGBoost</a></li></ul></nav></details>
+<a class="c604-brand" href="index.html">IAF 604</a><span class="c604-where"><b>Module 14</b><i>: Deployment, MLOps &amp; Communicating Results</i></span>
+</div>
+<div class="c604-spacer c604-static" aria-hidden="true"></div>
+<!-- c604-nav:end -->
+
+<aside class="c604-nb" aria-label="Notebook for this module"><span class="c604-nbtxt">Module 14 notebook:</span> <a href="https://colab.research.google.com/github/ali2449/604_ML/blob/main/notebooks/Module14_Deployment_MLOps_Communication.ipynb" target="_blank" rel="noopener"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open in Colab"></a> <a href="notebooks/Module14_Deployment_MLOps_Communication.ipynb" download="Module14_Deployment_MLOps_Communication.ipynb">Download .ipynb</a> <a href="https://github.com/ali2449/604_ML/blob/main/notebooks/Module14_Deployment_MLOps_Communication.ipynb" target="_blank" rel="noopener">View on GitHub</a> <a href="#python-lab">Python Lab &darr;</a> <a href="#assignment">Assignment &darr;</a></aside>
+<div class="theme-toggle-container"><button class="theme-toggle" id="themeToggle" aria-label="Switch between night and day mode"><span class="label">Night Mode</span></button></div>
+<div class="container">
+  <header>
+    <h1>🚀 Module 14: Deployment, MLOps &amp; Communicating Results</h1>
+    <h2>From a notebook to a model people use and trust</h2>
+    <div class="badge"><i class="fas fa-rocket"></i> Batch &amp; Real-Time Scoring | Git &amp; Reproducibility | Pipelines &amp; Metadata | Validation &amp; Tests | Drift &amp; PSI | Governance | Executive Summaries</div>
+    <p><strong>🎯 Learning objectives:</strong> package a model as one versioned pipeline with metadata, validate inputs and write tests, produce a scored worklist with reasons, monitor data drift and performance after launch, describe governance practices, and write a one-page summary for decision-makers.</p>
+  </header>
+
+  <div class="module-nav" role="tablist">
+    <button class="nav-btn active" data-module="product" role="tab" aria-selected="true">1. Notebook to Product</button>
+    <button class="nav-btn" data-module="repro" role="tab" aria-selected="false">2. Reproducibility &amp; Git</button>
+    <button class="nav-btn" data-module="package" role="tab" aria-selected="false">3. Package, Validate &amp; Test</button>
+    <button class="nav-btn" data-module="serve" role="tab" aria-selected="false">4. Serve</button>
+    <button class="nav-btn" data-module="monitor" role="tab" aria-selected="false">5. Monitor</button>
+    <button class="nav-btn" data-module="govern" role="tab" aria-selected="false">6. Govern</button>
+    <button class="nav-btn" data-module="comm" role="tab" aria-selected="false">7. Communicate, Exercises &amp; Summary</button>
+  </div>
+
+<!-- ================= 1. NOTEBOOK TO PRODUCT ================= -->
+<div id="product" class="module-content active">
+
+<div class="panel section">
+  <h3><i class="fas fa-industry"></i> 1.1 A model is a product, not a notebook</h3>
+  <p>Most models never create value: they stay in a notebook, break on new data, or nobody acts on them. This module takes the Module 7 readmission model through the steps that make it useful and trustworthy after launch, and ends with how to present results to decision-makers.</p>
+  <div class="pipeline"><span class="step">EHR data</span><span class="arrow">→</span><span class="step">feature pipeline</span><span class="arrow">→</span><span class="step">model</span><span class="arrow">→</span><span class="step">scores + reasons</span><span class="arrow">→</span><span class="step">worklist</span><span class="arrow">→</span><span class="step">care team acts</span><span class="arrow">→</span><span class="step">outcomes</span><span class="arrow">→</span><span class="step">monitoring &amp; retraining</span></div>
+  <table class="detailed-table"><thead><tr><th>Pattern</th><th>How</th><th>Good for</th></tr></thead><tbody>
+  <tr><td><b>Batch</b></td><td>a scheduled job scores all new records (for example nightly) and writes a table</td><td>worklists, outreach, reports: most healthcare and business models</td></tr>
+  <tr><td><b>Real-time</b></td><td>an API answers one request in milliseconds</td><td>decisions during a transaction or a clinical encounter</td></tr>
+  <tr><td><b>Embedded</b></td><td>the model runs inside another product (an EHR vendor's platform, an app)</td><td>when the host system owns the workflow</td></tr></tbody></table>
+  <p>Our model runs as a <b>nightly batch</b>: each morning the care team sees yesterday's discharges ranked, with the top reasons for each patient. We train on 2023 and 2024 and treat 2025 as "after launch" (📁 <a href="data/readmissions.csv" download>data/readmissions.csv</a>, synthetic).</p>
+  <div class="code-container"><button class="copy-btn" data-clipboard-target="#c_setup">Copy</button><pre class="code-block" id="c_setup"><code>import json, os, sys, platform, hashlib, datetime
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+import sklearn, joblib
+from sklearn.compose import ColumnTransformer
+from sklearn.pipeline import Pipeline, make_pipeline
+from sklearn.preprocessing import OneHotEncoder, StandardScaler
+from sklearn.impute import SimpleImputer
+from sklearn.linear_model import LogisticRegression
+from sklearn import metrics
+
+BASE_URL = &quot;https://raw.githubusercontent.com/ali2449/604_ML/main/&quot;
+df = pd.read_csv(BASE_URL + &quot;data/readmissions.csv&quot;, parse_dates=[&quot;admit_date&quot;, &quot;discharge_date&quot;])
+NUM = [&quot;age&quot;, &quot;adi_decile&quot;, &quot;length_of_stay&quot;, &quot;charlson_index&quot;, &quot;n_medications&quot;, &quot;prior_admits_12m&quot;,
+       &quot;days_since_last_discharge&quot;, &quot;hemoglobin&quot;, &quot;sodium&quot;, &quot;creatinine&quot;, &quot;bun&quot;, &quot;hba1c&quot;]
+CAT = [&quot;sex&quot;, &quot;insurance&quot;, &quot;admission_type&quot;, &quot;dx_group&quot;, &quot;discharge_disposition&quot;]
+TARGET = &quot;readmit_30d&quot;
+train = df[df.discharge_date &lt; &quot;2025-01-01&quot;].reset_index(drop=True)
+live = df[df.discharge_date &gt;= &quot;2025-01-01&quot;].reset_index(drop=True)          # &quot;after launch&quot;
+print(f&quot;training: {len(train):,} discharges (2023-2024) | after launch: {len(live):,} discharges (2025)&quot;)</code></pre></div><div class="output-label">Output</div><div class="output-block">training: 8,885 discharges (2023-2024) | after launch: 4,285 discharges (2025)</div>
+</div>
+
+</div>
+<!-- ================= 2. REPRODUCIBILITY &AMP; GIT ================= -->
+<div id="repro" class="module-content">
+
+<div class="panel section">
+  <h3><i class="fas fa-code-branch"></i> 2.1 A reproducible project</h3>
+  <p>Explore in notebooks; ship from a <b>Git repository</b> with a clear layout:</p>
+  <div class="output-block">readmission-model/
+├── README.md          what it does, how to run it, who owns it
+├── requirements.txt   pinned versions, e.g. scikit-learn==1.6.1
+├── config.yaml        dates, features, threshold, paths (never passwords)
+├── src/
+│   ├── features.py    build features from the EHR tables (Module 4's SQL)
+│   ├── train.py       fit, evaluate, save model + metadata
+│   └── score.py       validate inputs, score, write the worklist
+├── tests/             automated checks, run on every change
+├── notebooks/         exploration only
+└── models/            saved models (or a model registry)</div>
+  <div class="concept-grid">
+    <div class="concept-card"><h5>📌 Pin the environment</h5><p><code>requirements.txt</code> with exact versions, or a container image. The same code with a different library version can give different results.</p></div>
+    <div class="concept-card"><h5>🎲 Fix seeds and record data</h5><p>Set <code>random_state</code>; store training dates, row counts and a fingerprint (hash) of the training data.</p></div>
+    <div class="concept-card"><h5>🔐 No secrets in code</h5><p>Database passwords and API keys go in a secrets manager or environment variables, never in Git.</p></div>
+    <div class="concept-card"><h5>🔀 Git workflow</h5><p>Branch → small commits with clear messages → pull request → review and automated tests → merge. The history shows who changed what and why.</p></div>
+  </div>
+  <div class="code-container"><button class="copy-btn" data-clipboard-target="#c_env">Copy</button><pre class="code-block" id="c_env"><code># Record the environment and a fingerprint of the training data: part of the model&#x27;s metadata
+data_hash = hashlib.sha256(pd.util.hash_pandas_object(train[NUM + CAT + [TARGET]], index=False).values.tobytes()).hexdigest()[:16]
+env = {&quot;python&quot;: platform.python_version(), &quot;scikit-learn&quot;: sklearn.__version__, &quot;pandas&quot;: pd.__version__, &quot;numpy&quot;: np.__version__}
+print(&quot;environment:&quot;, env)
+print(&quot;training-data fingerprint:&quot;, data_hash)</code></pre></div><div class="output-label">Output</div><div class="output-block">environment: {&#x27;python&#x27;: &#x27;3.13.18&#x27;, &#x27;scikit-learn&#x27;: &#x27;1.10.0&#x27;, &#x27;pandas&#x27;: &#x27;3.1.2&#x27;, &#x27;numpy&#x27;: &#x27;2.6.0&#x27;}
+training-data fingerprint: 73592f564e194f1a</div>
+</div>
+
+</div>
+<!-- ================= 3. PACKAGE, VALIDATE &AMP; TEST ================= -->
+<div id="package" class="module-content">
+
+<div class="panel section">
+  <h3><i class="fas fa-box"></i> 3.1 Save the whole pipeline with metadata</h3>
+  <p>Save the <b>entire</b> <code>Pipeline</code> (imputation, scaling, encoding, model) as one file, so production runs exactly the preprocessing you validated. Re-coding preprocessing by hand in another system is a classic source of silent errors (<em>training/serving skew</em>). Next to it, save metadata: version, training dates, data fingerprint, features, metrics, threshold, package versions, owner.</p>
+  <div class="code-container"><button class="copy-btn" data-clipboard-target="#c_package">Copy</button><pre class="code-block" id="c_package"><code>SEED = 604
+model = Pipeline([
+    (&quot;prep&quot;, ColumnTransformer([
+        (&quot;num&quot;, make_pipeline(SimpleImputer(strategy=&quot;median&quot;, add_indicator=True), StandardScaler()), NUM),
+        (&quot;cat&quot;, OneHotEncoder(handle_unknown=&quot;ignore&quot;), CAT)])),
+    (&quot;model&quot;, LogisticRegression(max_iter=2000, random_state=SEED))])
+model.fit(train[NUM + CAT], train[TARGET])
+p_train = model.predict_proba(train[NUM + CAT])[:, 1]
+threshold = float(np.quantile(p_train, 0.85))                       # top-15% capacity rule
+
+os.makedirs(&quot;models&quot;, exist_ok=True)
+version = &quot;readmit-lr-1.0.0&quot;
+joblib.dump(model, f&quot;models/{version}.joblib&quot;)
+meta = {&quot;version&quot;: version, &quot;trained_on&quot;: [str(train.discharge_date.min().date()), str(train.discharge_date.max().date())],
+        &quot;n_train&quot;: len(train), &quot;data_fingerprint&quot;: data_hash, &quot;features&quot;: NUM + CAT, &quot;target&quot;: TARGET,
+        &quot;threshold_top15&quot;: round(threshold, 4), &quot;train_auc&quot;: round(metrics.roc_auc_score(train[TARGET], p_train), 4),
+        &quot;environment&quot;: env, &quot;owner&quot;: &quot;Analytics team + clinical sponsor&quot;, &quot;created&quot;: datetime.date(2025, 1, 2).isoformat()}
+json.dump(meta, open(f&quot;models/{version}.json&quot;, &quot;w&quot;), indent=2)
+print(json.dumps(meta, indent=2))</code></pre></div><div class="output-label">Output</div><div class="output-block">{
+  &quot;version&quot;: &quot;readmit-lr-1.0.0&quot;,
+  &quot;trained_on&quot;: [
+    &quot;2023-01-02&quot;,
+    &quot;2024-12-31&quot;
+  ],
+  &quot;n_train&quot;: 8885,
+  &quot;data_fingerprint&quot;: &quot;73592f564e194f1a&quot;,
+  &quot;features&quot;: [
+    &quot;age&quot;,
+    &quot;adi_decile&quot;,
+    &quot;length_of_stay&quot;,
+    &quot;charlson_index&quot;,
+    &quot;n_medications&quot;,
+    &quot;prior_admits_12m&quot;,
+    &quot;days_since_last_discharge&quot;,
+    &quot;hemoglobin&quot;,
+    &quot;sodium&quot;,
+    &quot;creatinine&quot;,
+    &quot;bun&quot;,
+    &quot;hba1c&quot;,
+    &quot;sex&quot;,
+    &quot;insurance&quot;,
+    &quot;admission_type&quot;,
+    &quot;dx_group&quot;,
+    &quot;discharge_disposition&quot;
+  ],
+  &quot;target&quot;: &quot;readmit_30d&quot;,
+  &quot;threshold_top15&quot;: 0.309,
+  &quot;train_auc&quot;: 0.7806,
+  &quot;environment&quot;: {
+    &quot;python&quot;: &quot;3.13.18&quot;,
+    &quot;scikit-learn&quot;: &quot;1.10.0&quot;,
+    &quot;pandas&quot;: &quot;3.1.2&quot;,
+    &quot;numpy&quot;: &quot;2.6.0&quot;
+  },
+  &quot;owner&quot;: &quot;Analytics team + clinical sponsor&quot;,
+  &quot;created&quot;: &quot;2025-01-02&quot;
+}</div>
+</div>
+<div class="panel section">
+  <h3><i class="fas fa-shield-halved"></i> 3.2 Validate every batch</h3>
+  <p>Production data break in new ways: a renamed column, a new code, a lab that switches units. Check every batch and refuse or flag bad records instead of scoring garbage. Libraries such as <i>pandera</i> or <i>Great Expectations</i> do this at scale; the idea fits in one function.</p>
+  <div class="code-container"><button class="copy-btn" data-clipboard-target="#c_validate">Copy</button><pre class="code-block" id="c_validate"><code>SCHEMA = {
+    &quot;age&quot;: (18, 110), &quot;length_of_stay&quot;: (0, 365), &quot;charlson_index&quot;: (0, 30), &quot;n_medications&quot;: (0, 80),
+    &quot;hemoglobin&quot;: (3, 25), &quot;sodium&quot;: (100, 180), &quot;creatinine&quot;: (0.1, 20), &quot;bun&quot;: (1, 200), &quot;hba1c&quot;: (3, 20),
+}
+ALLOWED = {c: set(train[c].dropna().unique()) for c in CAT}
+
+def validate(batch):
+    &quot;&quot;&quot;Return a list of problems found in a batch of records (empty list = OK).&quot;&quot;&quot;
+    problems = []
+    missing = [c for c in NUM + CAT if c not in batch.columns]
+    if missing:
+        return [f&quot;missing columns: {missing}&quot;]
+    for col, (lo, hi) in SCHEMA.items():
+        bad = batch[col].notna() &amp; ~batch[col].between(lo, hi)
+        if bad.any():
+            problems.append(f&quot;{col}: {bad.sum()} values outside [{lo}, {hi}], e.g. {batch.loc[bad, col].iloc[0]}&quot;)
+    for col, ok in ALLOWED.items():
+        new = set(batch[col].dropna().unique()) - ok
+        if new:
+            problems.append(f&quot;{col}: unseen categories {sorted(new)}&quot;)
+    return problems
+
+for month in [&quot;2025-01&quot;, &quot;2025-06&quot;, &quot;2025-08&quot;]:
+    batch = live[live.discharge_date.dt.strftime(&quot;%Y-%m&quot;) == month]
+    print(month, &quot;-&gt;&quot;, validate(batch) or &quot;OK&quot;)</code></pre></div><div class="output-label">Output</div><div class="output-block">2025-01 -&gt; OK
+2025-06 -&gt; OK
+2025-08 -&gt; [&#x27;creatinine: 169 values outside [0.1, 20], e.g. 143.0&#x27;]</div>
+  <div class="common-pitfall">From July 2025 creatinine values above 20 appear: a lab system at the North campus started reporting creatinine in <b>µmol/L</b> instead of mg/dL (1 mg/dL = 88.4 µmol/L). Without this check the model would score those patients as if their kidneys had failed.</div>
+</div>
+<div class="panel section">
+  <h3><i class="fas fa-vial-circle-check"></i> 3.3 Automated tests</h3>
+  <p>Tests are small functions that must pass before any change is merged (with <code>pytest</code> in a real project). Include tests of <b>assumptions</b>, such as "more comorbidity never lowers risk", not only of code.</p>
+  <div class="code-container"><button class="copy-btn" data-clipboard-target="#c_tests">Copy</button><pre class="code-block" id="c_tests"><code>def test_model_loads_and_scores():
+    m = joblib.load(f&quot;models/{version}.joblib&quot;)
+    p = m.predict_proba(train[NUM + CAT].head(50))[:, 1]
+    assert p.shape == (50,) and np.all((p &gt;= 0) &amp; (p &lt;= 1))
+
+def test_missing_values_are_handled():
+    row = train[NUM + CAT].head(1).copy()
+    row[NUM] = np.nan
+    assert np.isfinite(model.predict_proba(row)[:, 1]).all()
+
+def test_more_comorbidity_does_not_lower_risk():          # a clinical sanity check
+    row = train[NUM + CAT].head(1).copy()
+    low, high = row.assign(charlson_index=1), row.assign(charlson_index=8)
+    assert model.predict_proba(high)[0, 1] &gt; model.predict_proba(low)[0, 1]
+
+def test_validation_catches_unit_change():
+    bad = train.head(5).assign(creatinine=120.0)
+    assert any(&quot;creatinine&quot; in p for p in validate(bad))
+
+for t in [test_model_loads_and_scores, test_missing_values_are_handled,
+          test_more_comorbidity_does_not_lower_risk, test_validation_catches_unit_change]:
+    t(); print(&quot;PASS&quot;, t.__name__)</code></pre></div><div class="output-label">Output</div><div class="output-block">PASS test_model_loads_and_scores
+PASS test_missing_values_are_handled
+PASS test_more_comorbidity_does_not_lower_risk
+PASS test_validation_catches_unit_change</div>
+</div>
+
+</div>
+<!-- ================= 4. SERVE ================= -->
+<div id="serve" class="module-content">
+
+<div class="panel section">
+  <h3><i class="fas fa-list-ol"></i> 4.1 The nightly worklist, with reasons</h3>
+  <p>Scores alone do not get used. Each row shows the risk, whether the patient is on the outreach list, and the top reasons from linear SHAP (Module 9). Reasons are limited to clinical factors the patient actually has; demographics such as sex, insurance and neighborhood are not shown as "reasons".</p>
+  <div class="code-container"><button class="copy-btn" data-clipboard-target="#c_batch">Copy</button><pre class="code-block" id="c_batch"><code>prep, lr = model.named_steps[&quot;prep&quot;], model.named_steps[&quot;model&quot;]
+names = [n.split(&quot;__&quot;, 1)[1] for n in prep.get_feature_names_out()]
+Xtr = prep.transform(train[NUM + CAT]); Xtr = Xtr.toarray() if hasattr(Xtr, &quot;toarray&quot;) else Xtr
+mean_x = Xtr.mean(axis=0)
+NICE = {&quot;charlson_index&quot;: &quot;many chronic conditions&quot;, &quot;n_medications&quot;: &quot;many medications&quot;, &quot;prior_admits_12m&quot;: &quot;recent admissions&quot;,
+        &quot;hemoglobin&quot;: &quot;low hemoglobin&quot;, &quot;creatinine&quot;: &quot;kidney function&quot;, &quot;length_of_stay&quot;: &quot;long stay&quot;,
+        &quot;discharge_disposition_Left AMA&quot;: &quot;left against advice&quot;, &quot;dx_group_Heart failure&quot;: &quot;heart failure&quot;,
+        &quot;dx_group_COPD&quot;: &quot;COPD&quot;, &quot;dx_group_Sepsis&quot;: &quot;sepsis&quot;, &quot;age&quot;: &quot;older age&quot;, &quot;adi_decile&quot;: &quot;area deprivation&quot;,
+        &quot;discharge_disposition_Skilled nursing&quot;: &quot;discharged to nursing facility&quot;, &quot;sodium&quot;: &quot;abnormal sodium&quot;}
+
+def score_batch(batch, k=3):
+    problems = validate(batch)
+    p = model.predict_proba(batch[NUM + CAT])[:, 1]
+    X = prep.transform(batch[NUM + CAT]); X = X.toarray() if hasattr(X, &quot;toarray&quot;) else X
+    contrib = (X - mean_x) * lr.coef_[0]
+    onehot = np.array([n.split(&quot;_&quot;)[0] in (&quot;sex&quot;, &quot;insurance&quot;, &quot;admission&quot;, &quot;dx&quot;, &quot;discharge&quot;) for n in names])
+    hidden = np.array([n.startswith((&quot;sex&quot;, &quot;insurance&quot;, &quot;adi_decile&quot;, &quot;missingindicator&quot;)) for n in names])
+    reasons = []
+    for x, row in zip(X, contrib):
+        ok = (row &gt; 0) &amp; ~hidden &amp; (~onehot | (x == 1))      # a category counts only if the patient has it
+        top = [names[j] for j in np.argsort(np.where(ok, row, -np.inf))[::-1][:k] if ok[j]]
+        reasons.append(&quot;; &quot;.join(NICE.get(t, t.replace(&quot;_&quot;, &quot; &quot;)) for t in top))
+    out = batch[[&quot;encounter_id&quot;, &quot;discharge_date&quot;, &quot;dx_group&quot;]].assign(risk=p.round(3), outreach=p &gt;= threshold, top_reasons=reasons)
+    return out.sort_values(&quot;risk&quot;, ascending=False), problems
+
+day = live[live.discharge_date == &quot;2025-03-03&quot;]
+worklist, problems = score_batch(day)
+print(f&quot;{len(day)} discharges on 2025-03-03 | validation: {problems or &#x27;OK&#x27;}&quot;)
+print(worklist.head(8).to_string(index=False))</code></pre></div><div class="output-label">Output</div><div class="output-block">10 discharges on 2025-03-03 | validation: OK
+ encounter_id discharge_date      dx_group  risk  outreach                                                       top_reasons
+       503821     2025-03-03 Heart failure 0.770      True          many chronic conditions; heart failure; many medications
+       506405     2025-03-03        Sepsis 0.600      True                many chronic conditions; low hemoglobin; long stay
+       505134     2025-03-03 Heart failure 0.341      True       left against advice; heart failure; many chronic conditions
+       502683     2025-03-03         Other 0.099     False          low hemoglobin; kidney function; many chronic conditions
+       500769     2025-03-03         Other 0.077     False left against advice; days since last discharge; recent admissions
+       511109     2025-03-03 Heart failure 0.063     False         heart failure; days since last discharge; kidney function
+       506578     2025-03-03    Orthopedic 0.040     False             older age; days since last discharge; abnormal sodium
+       510974     2025-03-03         Other 0.039     False                                          recent admissions; hba1c</div>
+</div>
+<div class="panel section">
+  <h3><i class="fas fa-plug"></i> 4.2 Real-time: a small API (sketch)</h3>
+  <p>If the score is needed during a visit, wrap the same saved pipeline in a web API. Run this on your own machine (<code>pip install fastapi uvicorn</code>, then <code>uvicorn app:app</code>), not in the browser.</p>
+  <div class="code-container"><button class="copy-btn" data-clipboard-target="#c_api">Copy</button><pre class="code-block" id="c_api"><code># app.py
+import joblib, pandas as pd
+from fastapi import FastAPI
+from pydantic import BaseModel
+
+model = joblib.load(&quot;models/readmit-lr-1.0.0.joblib&quot;)
+app = FastAPI()
+
+class Discharge(BaseModel):
+    age: float
+    charlson_index: float
+    # ... one field per feature, with types and allowed ranges
+
+@app.post(&quot;/score&quot;)
+def score(d: Discharge):
+    risk = float(model.predict_proba(pd.DataFrame([d.model_dump()]))[0, 1])
+    return {&quot;risk&quot;: round(risk, 3), &quot;model_version&quot;: &quot;readmit-lr-1.0.0&quot;}</code></pre></div>
+  <p>In production the API runs in a <b>container</b> (Docker) on approved infrastructure, behind authentication, and logs every request with the model version.</p>
+</div>
+
+</div>
+<!-- ================= 5. MONITOR ================= -->
+<div id="monitor" class="module-content">
+
+<div class="panel section">
+  <h3><i class="fas fa-heart-pulse"></i> 5.1 Why models decay</h3>
+  <ul>
+    <li><b>Data drift:</b> the inputs change: a new patient mix, a new lab unit, a new code list.</li>
+    <li><b>Concept drift:</b> the link between inputs and outcome changes: a new heart failure clinic lowers readmissions for the same risk profile.</li>
+    <li><b>Label delay:</b> a 30-day readmission is known only 30 days later. Watch inputs daily and outcomes monthly.</li>
+  </ul>
+  <h4>Population Stability Index (PSI)</h4>
+  <p>PSI compares a feature's distribution now with training, bin by bin: \( PSI = \sum_b (a_b - e_b)\ln(a_b / e_b) \). Rules of thumb: below 0.1 stable, 0.1 to 0.25 watch, above 0.25 investigate.</p>
+  <div class="worked"><h5>Worked by hand</h5><p>Training shares 0.3, 0.4, 0.3; this month 0.2, 0.4, 0.4. PSI = (−0.1)·ln(0.2/0.3) + 0 + (0.1)·ln(0.4/0.3) = 0.041 + 0.029 = <b>0.070</b>: stable.</p></div>
+  <div class="code-container"><button class="copy-btn" data-clipboard-target="#c_psi">Copy</button><pre class="code-block" id="c_psi"><code>def psi(expected, actual, bins=10):
+    expected, actual = pd.Series(expected).dropna(), pd.Series(actual).dropna()
+    edges = np.unique(np.quantile(expected, np.linspace(0, 1, bins + 1)))
+    edges[0], edges[-1] = -np.inf, np.inf
+    e = np.histogram(expected, edges)[0] / len(expected)
+    a = np.histogram(actual, edges)[0] / len(actual)
+    e, a = np.clip(e, 1e-4, None), np.clip(a, 1e-4, None)
+    return float(np.sum((a - e) * np.log(a / e)))
+
+print(&quot;by hand check:&quot;, round(psi_hand := sum((a - e) * np.log(a / e) for e, a in [(0.3, 0.2), (0.4, 0.4), (0.3, 0.4)]), 3))
+live[&quot;month&quot;] = live.discharge_date.dt.to_period(&quot;M&quot;)
+rows = []
+for m, g in live.groupby(&quot;month&quot;):
+    rows.append({&quot;month&quot;: str(m), **{c: psi(train[c], g[c]) for c in [&quot;age&quot;, &quot;charlson_index&quot;, &quot;n_medications&quot;, &quot;hemoglobin&quot;, &quot;creatinine&quot;]}})
+drift = pd.DataFrame(rows).set_index(&quot;month&quot;).round(3)
+print(drift.to_string())</code></pre></div><div class="output-label">Output</div><div class="output-block">by hand check: 0.069
+           age  charlson_index  n_medications  hemoglobin  creatinine
+month                                                                
+2025-01  0.044           0.010          0.010       0.038       0.034
+2025-02  0.034           0.039          0.011       0.025       0.050
+2025-03  0.037           0.010          0.022       0.016       0.013
+2025-04  0.021           0.023          0.028       0.022       0.013
+2025-05  0.012           0.006          0.014       0.020       0.054
+2025-06  0.037           0.012          0.048       0.022       0.039
+2025-07  0.027           0.017          0.012       0.023       0.793
+2025-08  0.022           0.021          0.034       0.020       0.801
+2025-09  0.050           0.014          0.027       0.035       0.743
+2025-10  0.049           0.017          0.033       0.046       0.756
+2025-11  0.066           0.012          0.021       0.026       0.732</div>
+  <p>Every feature is stable until July 2025, when <b>creatinine</b> jumps far above 0.25: the same unit change the input checks caught. The fix belongs in the <b>pipeline</b> (convert µmol/L to mg/dL at ingestion, with a test), not in the model.</p>
+</div>
+<div class="panel section">
+  <h3><i class="fas fa-chart-line"></i> 5.2 Performance and calibration, once labels arrive</h3>
+  <div class="code-container"><button class="copy-btn" data-clipboard-target="#c_perf">Copy</button><pre class="code-block" id="c_perf"><code>live_fixed = live.copy()
+umol = live_fixed.creatinine &gt; 20                     # the North campus unit change
+live_fixed.loc[umol, &quot;creatinine&quot;] = live_fixed.loc[umol, &quot;creatinine&quot;] / 88.4
+rows = []
+for name, data in [(&quot;as received&quot;, live), (&quot;after fixing units&quot;, live_fixed)]:
+    data = data.assign(p=model.predict_proba(data[NUM + CAT])[:, 1], q=data.discharge_date.dt.to_period(&quot;Q&quot;))
+    for q, g in data.groupby(&quot;q&quot;):
+        hf = g[g.dx_group == &quot;Heart failure&quot;]
+        rows.append({&quot;data&quot;: name, &quot;quarter&quot;: str(q), &quot;n&quot;: len(g), &quot;AUC&quot;: metrics.roc_auc_score(g[TARGET], g.p),
+                     &quot;observed&quot;: g[TARGET].mean(), &quot;predicted&quot;: g.p.mean(),
+                     &quot;HF observed&quot;: hf[TARGET].mean(), &quot;HF predicted&quot;: hf.p.mean()})
+mon = pd.DataFrame(rows).round(3)
+print(f&quot;(training AUC {meta[&#x27;train_auc&#x27;]}, training readmission rate {train[TARGET].mean():.3f})\n&quot;)
+print(mon.to_string(index=False))</code></pre></div><div class="output-label">Output</div><div class="output-block">(training AUC 0.7806, training readmission rate 0.166)
+
+              data quarter    n   AUC  observed  predicted  HF observed  HF predicted
+       as received  2025Q1 1192 0.760     0.174      0.173        0.303         0.290
+       as received  2025Q2 1148 0.756     0.153      0.165        0.233         0.261
+       as received  2025Q3 1224 0.640     0.165      0.497        0.169         0.534
+       as received  2025Q4  721 0.578     0.146      0.500        0.106         0.578
+after fixing units  2025Q1 1192 0.760     0.174      0.173        0.303         0.290
+after fixing units  2025Q2 1148 0.756     0.153      0.165        0.233         0.261
+after fixing units  2025Q3 1224 0.773     0.165      0.178        0.169         0.257
+after fixing units  2025Q4  721 0.762     0.146      0.169        0.106         0.249</div>
+  <div class="code-container"><button class="copy-btn" data-clipboard-target="#c_perf_plot">Copy</button><pre class="code-block" id="c_perf_plot"><code>fig, ax = plt.subplots(1, 2, figsize=(11, 3.8))
+for name, g in mon.groupby(&quot;data&quot;):
+    ax[0].plot(g.quarter, g.AUC, &quot;o-&quot;, label=name)
+ax[0].set_title(&quot;ROC-AUC by quarter, 2025&quot;); ax[0].legend(); ax[0].set_ylim(0.6, 0.85)
+g = mon[mon.data == &quot;after fixing units&quot;]
+ax[1].plot(g.quarter, g[&quot;HF observed&quot;], &quot;o-&quot;, label=&quot;heart failure: observed&quot;)
+ax[1].plot(g.quarter, g[&quot;HF predicted&quot;], &quot;s--&quot;, label=&quot;heart failure: predicted&quot;)
+ax[1].set_title(&quot;Heart failure: calibration drifts after the new clinic&quot;); ax[1].legend()
+plt.tight_layout(); plt.show()</code></pre></div>
+  <img class="figure" src="img/m14_monitoring.png" alt="Left: AUC by quarter in 2025, falling with the unit error and recovering after the fix. Right: heart failure readmissions fall below the predicted rate after April 2025" loading="lazy"><p class="figure-caption">Left: a data problem that looks like a model problem. Right: concept drift after the new heart failure clinic.</p>
+  <ul>
+    <li>With data as received, AUC falls from about 0.76 to 0.58 in the second half of 2025; fixing the units at ingestion restores it. Data problems often look like "the model got worse".</li>
+    <li>For heart failure patients, observed readmissions fall well below the predicted rate after the clinic opened in April 2025. Ranking still works, but these patients now take outreach slots others need: time to <b>recalibrate or retrain</b> on recent data and to explain why to the care team.</li>
+  </ul>
+  <table class="detailed-table"><thead><tr><th>Monitor</th><th>How often</th><th>Alert when</th><th>Action</th></tr></thead><tbody>
+  <tr><td>input checks</td><td>every batch</td><td>any failure</td><td>hold affected rows; notify the data team</td></tr>
+  <tr><td>PSI of key features</td><td>weekly</td><td>above 0.25</td><td>investigate the source system</td></tr>
+  <tr><td>share flagged, mean risk</td><td>weekly</td><td>outside the expected band</td><td>check inputs and the threshold</td></tr>
+  <tr><td>AUC and calibration, overall and by group</td><td>monthly, after the label delay</td><td>AUC down more than 0.05, or observed/predicted outside 0.8 to 1.2</td><td>recalibrate or retrain; fairness review</td></tr>
+  <tr><td>user feedback</td><td>continuous</td><td>repeated reports</td><td>case review with the clinical sponsor</td></tr></tbody></table>
+</div>
+
+</div>
+<!-- ================= 6. GOVERN ================= -->
+<div id="govern" class="module-content">
+
+<div class="panel section">
+  <h3><i class="fas fa-gavel"></i> 6.1 Govern it</h3>
+  <ul>
+    <li><b>Versions and a registry:</b> every model has a version (<code>readmit-lr-1.0.0</code>), metadata, an evaluation report and an approval record (MLflow, a cloud ML platform, or a well-kept folder with clear rules).</li>
+    <li><b>Champion vs challenger:</b> retraining produces a <em>new</em> version, compared with the current one on the same recent data before it replaces it.</li>
+    <li><b>Rollback:</b> keep the previous version ready to switch back in minutes.</li>
+    <li><b>Audit trail:</b> log which version scored which record, when, and what the user saw.</li>
+    <li><b>Access:</b> least privilege; protected health information stays in approved systems.</li>
+    <li><b>Documentation:</b> update the model card (Module 9) with every version: what changed and why.</li>
+  </ul>
+</div>
+
+</div>
+<!-- ================= 7. COMMUNICATE, EXERCISES &AMP; SUMMARY ================= -->
+<div id="comm" class="module-content">
+
+<div class="panel section">
+  <h3><i class="fas fa-bullhorn"></i> 7.1 Communicating results</h3>
+  <p>Executives, clinicians and managers decide in minutes. <b>BLUF</b>: bottom line up front, then the evidence, then the detail. A structure that works: <em>situation → complication → recommendation → what we need from you</em>.</p>
+  <table class="detailed-table"><thead><tr><th>Do</th><th>Avoid</th></tr></thead><tbody>
+  <tr><td>Use the audience's units: patients reached, readmissions avoided, dollars, nurse-shifts</td><td>AUC, log loss and raw feature names without translation</td></tr>
+  <tr><td>Give ranges and say what drives the uncertainty</td><td>false precision ("saves $576,812")</td></tr>
+  <tr><td>One chart per message, with a title that states the message</td><td>dense dashboards with no takeaway</td></tr>
+  <tr><td>Say what the model cannot do and how it is watched</td><td>presenting the model as the decision-maker</td></tr>
+  <tr><td>End with a clear decision request</td><td>ending with "Any questions?"</td></tr></tbody></table>
+  <div class="code-container"><button class="copy-btn" data-clipboard-target="#c_summary">Copy</button><pre class="code-block" id="c_summary"><code># Build the numbers for a one-page summary from the 2025 data (units fixed)
+d = live_fixed.assign(p=model.predict_proba(live_fixed[NUM + CAT])[:, 1])
+flag = d.p &gt;= threshold
+reached = int((flag &amp; (d[TARGET] == 1)).sum())
+COST, EFFECT, READMIT_COST = 400, 0.25, 12_000
+avoided = reached * EFFECT
+net = avoided * READMIT_COST - flag.sum() * COST
+print(f&quot;2025: {len(d):,} discharges, {int(d[TARGET].sum()):,} readmissions&quot;)
+print(f&quot;outreach list (top 15%): {int(flag.sum()):,} patients, {reached:,} of whom were readmitted &quot;
+      f&quot;({reached / flag.sum():.0%} vs {d[TARGET].mean():.0%} overall)&quot;)
+for eff in (0.15, 0.25, 0.35):
+    print(f&quot;  if the program prevents {eff:.0%} of readmissions among those reached: {reached * eff:.0f} avoided, &quot;
+          f&quot;net savings ${(reached * eff * READMIT_COST - flag.sum() * COST) / 1e3:,.0f}k&quot;)
+# What would more capacity add? Top 20% instead of 15%
+flag20 = d.p &gt;= np.quantile(p_train, 0.80)
+extra = int((flag20 &amp; (d[TARGET] == 1)).sum()) - reached
+print(f&quot;top 20% instead of 15%: {int(flag20.sum() - flag.sum())} more patients, {extra} more future readmissions reached&quot;)</code></pre></div><div class="output-label">Output</div><div class="output-block">2025: 4,285 discharges, 691 readmissions
+outreach list (top 15%): 651 patients, 279 of whom were readmitted (43% vs 16% overall)
+  if the program prevents 15% of readmissions among those reached: 42 avoided, net savings $242k
+  if the program prevents 25% of readmissions among those reached: 70 avoided, net savings $577k
+  if the program prevents 35% of readmissions among those reached: 98 avoided, net savings $911k
+top 20% instead of 15%: 257 more patients, 76 more future readmissions reached</div>
+  <h4>Example: a one-page summary for leadership</h4>
+  <div class="info-box">
+  <p><b>Bottom line:</b> the readmission risk list lets the transitional-care team reach <b>almost 3 times as many future readmissions per patient contacted</b> as choosing patients at random. We recommend making it the standard way to choose patients, with quarterly reviews.</p>
+  <p><b>What we found (Jan to Nov 2025):</b> 43% of the patients on the team's list were readmitted within 30 days, against 16% of all patients. If the program prevents a quarter of those readmissions, that is about 70 avoided readmissions and roughly $580,000 in net savings; the honest range is about $240,000 to $910,000, depending mainly on how effective the program is, which we will now measure.</p>
+  <p><b>What we fixed and are watching:</b> a lab unit change in July was caught by automated checks and corrected. Heart failure patients now do better than the model expects because of the new clinic, so we will recalibrate the model next month. Performance is reviewed by patient group every quarter.</p>
+  <p><b>What we need from you:</b> approval to keep the program at current capacity, and a decision on extra capacity: enrolling the top 20% instead of 15% would have added about 260 patients over these 11 months and reached about 75 more future readmissions.</p></div>
+  <p>Notice what is <em>not</em> there: no AUC, no feature names, no code. Those belong in the appendix and the model card.</p>
+</div>
+<div class="panel section">
+  <h3><i class="fas fa-dumbbell"></i> 7.2 Exercises</h3>
+  <div class="exercise"><p><strong>Exercise 1.</strong> Training shares 0.25, 0.25, 0.25, 0.25; current shares 0.10, 0.20, 0.30, 0.40. Compute the PSI by hand. Is the feature stable?</p></div>
+  <div class="exercise" style="margin-top:16px"><p><strong>Exercise 2.</strong> Write an ingestion function that converts creatinine values above 20 from µmol/L to mg/dL, and a test for it.</p>
+  <details class="solution"><summary>Show solutions to Exercises 1 and 2</summary><div class="code-container"><button class="copy-btn" data-clipboard-target="#c_ex">Copy</button><pre class="code-block" id="c_ex"><code># Solution to Exercise 1
+e = np.array([0.25, 0.25, 0.25, 0.25]); a = np.array([0.10, 0.20, 0.30, 0.40])
+terms = (a - e) * np.log(a / e)
+print(&quot;terms&quot;, terms.round(4), &quot;| PSI =&quot;, round(float(terms.sum()), 3), &quot;-&gt; moderate shift (0.1 to 0.25): watch&quot;)
+
+# Solution to Exercise 2
+def fix_creatinine_units(batch):
+    b = batch.copy()
+    umol = b[&quot;creatinine&quot;] &gt; 20
+    b.loc[umol, &quot;creatinine&quot;] = b.loc[umol, &quot;creatinine&quot;] / 88.4
+    return b
+
+def test_creatinine_units_are_converted():
+    b = pd.DataFrame({&quot;creatinine&quot;: [1.1, 97.2]})
+    out = fix_creatinine_units(b)
+    assert np.allclose(out.creatinine, [1.1, 1.1], atol=0.01)
+test_creatinine_units_are_converted(); print(&quot;PASS test_creatinine_units_are_converted&quot;)</code></pre></div><div class="output-label">Output</div><div class="output-block">terms [0.1374 0.0112 0.0091 0.0705] | PSI = 0.228 -&gt; moderate shift (0.1 to 0.25): watch
+PASS test_creatinine_units_are_converted</div></details></div>
+  <div class="exercise" style="margin-top:16px"><p><strong>Exercise 3.</strong> Rewrite "What we found" for the nurses on the care team. What changes, and why?</p></div>
+</div>
+<div class="panel section">
+  <h3><i class="fas fa-list-check"></i> 7.3 Summary</h3>
+  <ul>
+    <li>Deploy the whole pipeline as one versioned object with metadata; most production problems are data problems.</li>
+    <li>Make work reproducible: Git, pinned environments, seeds, data fingerprints, no secrets in code.</li>
+    <li>Validate every batch; test code and clinical assumptions automatically.</li>
+    <li>Choose batch or real-time scoring by when the decision is made; deliver reasons with scores.</li>
+    <li>Monitor inputs (PSI), outputs and, after the label delay, performance and calibration overall and by group.</li>
+    <li>Govern with versions, champion-challenger comparisons, rollback and audit logs; keep the model card current.</li>
+    <li>Communicate the bottom line first, in the audience's units, with honest ranges and a clear request.</li>
+  </ul>
+  <p><strong>Next:</strong> the <a href="Project01.html">final project</a> puts the whole course together on a real clinical dataset.</p>
+</div>
+
+</div>
+
+  <footer><p>🚀 Module 14: Deployment, MLOps &amp; Communicating Results · IAF 604 · UNC Greensboro</p></footer>
+</div>
+<script>
+  const body = document.body;
+  const themeBtn = document.getElementById('themeToggle');
+  function setTheme(theme) { body.setAttribute('data-theme', theme); try { localStorage.setItem('c604-theme', theme); } catch (e) {} themeBtn.querySelector('.label').textContent = theme === 'day' ? 'Day Mode' : 'Night Mode'; }
+  themeBtn.addEventListener('click', () => setTheme(body.getAttribute('data-theme') === 'day' ? 'night' : 'day'));
+  let savedTheme = 'night'; try { savedTheme = localStorage.getItem('c604-theme') || 'night'; } catch (e) {}
+  setTheme(savedTheme);
+  document.querySelectorAll('.nav-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.nav-btn').forEach(b => { b.classList.remove('active'); b.setAttribute('aria-selected', 'false'); });
+      document.querySelectorAll('.module-content').forEach(c => c.classList.remove('active'));
+      btn.classList.add('active'); btn.setAttribute('aria-selected', 'true');
+      document.getElementById(btn.dataset.module).classList.add('active');
+      window.scrollTo({ top: document.querySelector('.module-nav').offsetTop - 70, behavior: 'smooth' });
+    });
+  });
+  document.querySelectorAll('[data-goto]').forEach(a => a.addEventListener('click', e => {
+    e.preventDefault(); document.querySelector('.nav-btn[data-module="' + a.dataset.goto + '"]').click();
+  }));
+  if (typeof ClipboardJS !== 'undefined') {
+    const clip = new ClipboardJS('.copy-btn');
+    clip.on('success', e => { const t = e.trigger.textContent; e.trigger.textContent = 'Copied!'; setTimeout(() => e.trigger.textContent = t, 1200); e.clearSelection(); });
+  }
+  document.querySelectorAll('.quiz-q').forEach(q => {
+    q.querySelectorAll('input[type=radio]').forEach(r => r.addEventListener('change', () => {
+      const fb = q.querySelector('.quiz-feedback');
+      const ok = r.value === q.dataset.answer;
+      fb.innerHTML = (ok ? '✓ Correct. ' : '✗ Not quite. ') + q.dataset.explain;
+      fb.style.color = ok ? 'var(--success)' : 'var(--danger)';
+      fb.style.padding = '8px';
+    }));
+  });
+</script>
+<!-- c604-kc:start -->
+<div class="c604-quiz c604-static" id="knowledge-check" role="region" aria-labelledby="c604-kc-title">
+<details class="c604-kcwrap"><summary class="c604-kcsum"><h2 id="c604-kc-title">Check your knowledge: Module 14</h2><span class="c604-kcscore">10 questions</span><span class="c604-kchint" aria-hidden="true"></span></summary><div class="c604-kcbody">
+<p>10 questions on Deployment, MLOps &amp; Communicating Results. Work out your answer, then open Show answer to check it.</p>
+<ol class="c604-qlist">
+<li class="c604-q"><p class="c604-qtext">Q1. A readmission model scores yesterday&#x27;s discharges every morning and writes a ranked list for the care team. What kind of deployment is this?</p><ol class="c604-sopts"><li>A) Real-time API scoring</li><li>B) Batch scoring</li><li>C) Federated learning</li><li>D) Online training</li></ol><details><summary>Show answer</summary><p><b>Answer: B) Batch scoring.</b> A scheduled job that scores a group of records at once is batch scoring, the most common pattern for worklists and outreach.</p></details></li>
+<li class="c604-q"><p class="c604-qtext">Q2. Why save the whole scikit-learn Pipeline instead of only the fitted model?</p><ol class="c604-sopts"><li>A) It is smaller</li><li>B) So production runs exactly the preprocessing that was validated, avoiding training/serving skew</li><li>C) Because joblib cannot save models</li><li>D) To hide the code</li></ol><details><summary>Show answer</summary><p><b>Answer: B) So production runs exactly the preprocessing that was validated, avoiding training/serving skew.</b> Re-coding imputation, scaling and encoding elsewhere is a classic source of silent errors.</p></details></li>
+<li class="c604-q"><p class="c604-qtext">Q3. Which item does NOT belong in a model&#x27;s saved metadata?</p><ol class="c604-sopts"><li>A) Training data dates and a data fingerprint</li><li>B) Package versions</li><li>C) The database password used to pull the data</li><li>D) The threshold and training metrics</li></ol><details><summary>Show answer</summary><p><b>Answer: C) The database password used to pull the data.</b> Secrets never go in code, metadata or Git. Use a secrets manager or environment variables.</p></details></li>
+<li class="c604-q"><p class="c604-qtext">Q4. Training shares in three bins are 0.3, 0.4, 0.3; this month&#x27;s are 0.2, 0.4, 0.4. What is the PSI? (Three decimals.)</p><details><summary>Show answer</summary><p><b>Answer: 0.07.</b> (0.2−0.3)·ln(0.2/0.3) + 0 + (0.4−0.3)·ln(0.4/0.3) = 0.041 + 0.029 ≈ 0.070, which is stable (below 0.1).</p></details></li>
+<li class="c604-q"><p class="c604-qtext">Q5. In July, creatinine PSI jumps to 0.8 because one lab started reporting µmol/L instead of mg/dL. What kind of problem is it, and where is the fix?</p><ol class="c604-sopts"><li>A) Concept drift; retrain the model</li><li>B) Data drift from a data-quality change; fix the units in the ingestion pipeline and add a test</li><li>C) Label delay; wait 30 days</li><li>D) Overfitting; add regularization</li></ol><details><summary>Show answer</summary><p><b>Answer: B) Data drift from a data-quality change; fix the units in the ingestion pipeline and add a test.</b> The patients did not change, the data did. Fix it where the data enter, and add a validation rule so it is caught next time.</p></details></li>
+<li class="c604-q"><p class="c604-qtext">Q6. A new heart failure clinic lowers readmissions, so heart failure patients are now readmitted less often than the model predicts. What is this called?</p><ol class="c604-sopts"><li>A) Data leakage</li><li>B) Concept drift</li><li>C) Label leakage</li><li>D) Class imbalance</li></ol><details><summary>Show answer</summary><p><b>Answer: B) Concept drift.</b> The relationship between inputs and outcome changed. Recalibrate or retrain on recent data and explain the change to users.</p></details></li>
+<li class="c604-q"><p class="c604-qtext">Q7. Why can you not compute the readmission model&#x27;s AUC for yesterday&#x27;s discharges today?</p><ol class="c604-sopts"><li>A) AUC needs at least a year of data</li><li>B) The label (readmitted within 30 days) is known only 30 days later</li><li>C) AUC cannot be computed on new data</li><li>D) The model has no probabilities</li></ol><details><summary>Show answer</summary><p><b>Answer: B) The label (readmitted within 30 days) is known only 30 days later.</b> Label delay: monitor inputs and outputs daily, and performance once labels arrive.</p></details></li>
+<li class="c604-q"><p class="c604-qtext">Q8. Which test checks a clinical assumption rather than only the code?</p><ol class="c604-sopts"><li>A) The model file loads</li><li>B) Scores are between 0 and 1</li><li>C) More comorbidity never lowers the predicted risk</li><li>D) The output has one row per input</li></ol><details><summary>Show answer</summary><p><b>Answer: C) More comorbidity never lowers the predicted risk.</b> Tests of expected direction catch models that learned something implausible, for example after a data error.</p></details></li>
+<li class="c604-q"><p class="c604-qtext">Q9. Which opening line is best for a one-page summary to hospital leadership?</p><ol class="c604-sopts"><li>A) Our logistic regression achieved a ROC-AUC of 0.76 with a Brier score of 0.12</li><li>B) The risk list lets the care team reach almost 3 times as many future readmissions per call; we recommend making it standard</li><li>C) We used scikit-learn 1.6 and pandas 2.2</li><li>D) Here are 14 charts of our results</li></ol><details><summary>Show answer</summary><p><b>Answer: B) The risk list lets the care team reach almost 3 times as many future readmissions per call; we recommend making it standard.</b> Bottom line up front, in the audience&#x27;s units, with a recommendation. Technical metrics go in the appendix.</p></details></li>
+<li class="c604-q"><p class="c604-qtext">Q10. What is a champion-challenger comparison?</p><ol class="c604-sopts"><li>A) Two analysts compete for a promotion</li><li>B) A retrained model (challenger) is compared with the current model (champion) on the same recent data before it replaces it</li><li>C) Comparing two hospitals</li><li>D) A fairness test</li></ol><details><summary>Show answer</summary><p><b>Answer: B) A retrained model (challenger) is compared with the current model (champion) on the same recent data before it replaces it.</b> Never replace a production model without showing on the same data that the new version is better and safe.</p></details></li>
+</ol>
+</div></details>
+</div>
+<!-- c604-kc:end -->
+<!-- c604-lab:start -->
+<section class="c604-lab" id="python-lab" data-lab="labs/m14.json" aria-labelledby="python-lab-title">
+  <h2 id="python-lab-title">Python Lab: run this module's code in your browser</h2>
+  <p>Pick a sample, edit it and press <b>Run</b> (or Ctrl+Enter). Python, NumPy, pandas, scikit-learn and matplotlib run right here in the page; nothing to install. The first run downloads Python, which takes 10 to 30 seconds. The last sample in the list is the starter code for this module's assignment.</p>
+  <noscript><p class="c604-note">The Python Lab needs JavaScript. You can run the same code in this module's Colab notebook.</p></noscript>
+</section>
+<section class="c604-asg" id="assignment" aria-labelledby="assignment-title">
+  <h2 id="assignment-title">Module 14 Assignment: Ship, Monitor and Brief: The Readmission Model After Launch</h2>
+  <div class="c604-meta"><span><b>Points:</b> 100</span><span><b>Due:</b> [Instructor: add the due date]</span><span><b>Estimated time:</b> 5 to 6 hours</span><span><b>Dataset:</b> <code>data/readmissions.csv</code></span></div>
+  <p>The readmission model went live on January 1, 2025. It is now December, and the chief medical officer wants to know whether it worked, whether it can be trusted, and what to do next. Package the model properly, build the checks that should have been running, replay 2025 month by month, and write the briefing.</p>
+  <div class="c604-links"><b>Starter notebook:</b> <a href="https://colab.research.google.com/github/ali2449/604_ML/blob/main/assignments/Module14_Assignment.ipynb" target="_blank" rel="noopener"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open the assignment in Colab"></a> <a href="assignments/Module14_Assignment.ipynb" download="Module14_Assignment.ipynb">Download .ipynb</a> <a href="https://github.com/ali2449/604_ML/blob/main/assignments/Module14_Assignment.ipynb" target="_blank" rel="noopener">View on GitHub</a> <a href="#python-lab">Try the starter code in the Python Lab</a></div>
+  <h3>Learning objectives</h3>
+  <ul>
+    <li>Save a full pipeline as one versioned artifact with metadata and reload it reproducibly.</li>
+    <li>Validate incoming data and write automated tests of code and clinical assumptions.</li>
+    <li>Produce a ranked worklist with plain-language reasons.</li>
+    <li>Detect data drift and concept drift with PSI, performance and calibration over time.</li>
+    <li>Write a monitoring plan and a one-page summary for decision-makers.</li>
+  </ul>
+  <h3>Dataset</h3>
+  <ul>
+    <li><a href="data/readmissions.csv"><code>data/readmissions.csv</code></a>: Synthetic discharges. Train on 2023 to 2024; treat 2025 as live data arriving after launch.</li>
+  </ul>
+  <h3>Tasks</h3>
+  <div class="c604-task">
+    <h4><span>Task 1: Package the model</span><span class="c604-pts">15 pts</span></h4>
+    <p>Build one artifact that production could load.</p>
+    <ol><li>Fit the full pipeline (preprocessing + logistic regression or your Module 7 model) on the training data with a fixed seed.</li><li>Save it with <code>joblib</code> and save a metadata JSON: version, training dates, row count, a data fingerprint, features, training AUC, the top-15% threshold, package versions and owner.</li><li>Reload the file and show that it gives identical scores.</li></ol>
+  </div>
+  <div class="c604-task">
+    <h4><span>Task 2: Validation and tests</span><span class="c604-pts">20 pts</span></h4>
+    <p>Protect the model from bad inputs and bad changes.</p>
+    <ol><li>Write <code>validate(batch)</code> that checks required columns, plausible ranges for numeric features and unseen categories. Run it on every month of 2025 and report the results.</li><li>Write at least four test functions (for example: probabilities in [0, 1]; missing values handled; more comorbidity never lowers risk; validation catches a unit change) and run them.</li></ol>
+    <p><b>Answer in writing:</b></p><ul><li>What should the production job do with records that fail validation, and who should be told?</li></ul>
+  </div>
+  <div class="c604-task">
+    <h4><span>Task 3: A worklist with reasons</span><span class="c604-pts">15 pts</span></h4>
+    <p>Make the output usable by the care team.</p>
+    <ol><li>For one day of 2025 discharges, produce a ranked worklist: encounter, diagnosis group, risk, outreach flag (top-15% threshold) and the top 3 clinical reasons (linear SHAP), in plain words.</li><li>Exclude demographic features from the reasons and explain why.</li></ol>
+  </div>
+  <div class="c604-task">
+    <h4><span>Task 4: Replay 2025: drift and performance</span><span class="c604-pts">25 pts</span></h4>
+    <p>Find out what happened after launch.</p>
+    <ol><li>Compute monthly PSI for at least five numeric features and flag values above 0.25. Plot them.</li><li>Find the cause of any alarm in the data, fix it in an ingestion function, and show PSI after the fix.</li><li>Report AUC and calibration (mean predicted vs observed) by quarter, before and after the fix, overall and for at least two diagnosis groups.</li><li>Identify any concept drift and propose what to do about it (recalibrate, retrain, or change the workflow).</li></ol>
+    <p><b>Answer in writing:</b></p><ul><li>Which problem was data drift and which was concept drift? How would you have detected each one, and how fast?</li></ul>
+  </div>
+  <div class="c604-task">
+    <h4><span>Task 5: Monitoring plan and leadership summary</span><span class="c604-pts">25 pts</span></h4>
+    <p>Turn the analysis into decisions.</p>
+    <ol><li>Write a monitoring plan table: what is monitored, how often, the alert rule, and the action.</li><li>Write a one-page summary for the chief medical officer (250 words or less): bottom line first, results in patients and dollars with a range (program cost $400, readmission cost $12,000, program effect 15% to 35%), what was fixed, risks, and a clear decision request.</li><li>Include one chart that supports the bottom line, with a title that states the message.</li></ol>
+    <p><b>Answer in writing:</b></p><ul><li>Your monitoring plan (table):</li><li>Your one-page summary:</li></ul>
+  </div>
+  <h3>How to submit: Canvas</h3>
+  <p>Submit online on <b>Canvas</b>: open the Module 14 assignment in the IAF 604 Canvas course and upload your files before the due date. In Colab, use <i>File &rarr; Download &rarr; Download .ipynb</i> to get the notebook file. Name it <code>LastName_FirstName_Module14.ipynb</code> (for example <code>Smith_Jordan_Module14.ipynb</code>) and keep any other file names given below.</p>
+  <p><b>Upload:</b></p>
+  <ul>
+    <li>Your completed notebook, renamed <code>LastName_FirstName_Module14.ipynb</code>, run from top to bottom with all outputs showing.</li>
+    <li>The saved model and metadata files are created by the notebook (no need to upload them separately).</li>
+    <li>The PSI plot, the performance table, the monitoring plan and the one-page summary.</li>
+  </ul>
+  <h3>Grading rubric</h3>
+  <div class="c604-tblwrap"><table><thead><tr><th>Task</th><th>Points</th><th>Full credit looks like</th></tr></thead><tbody>
+    <tr><td>1. Package</td><td>15</td><td>Complete metadata; reload gives identical scores; reproducible.</td></tr>
+    <tr><td>2. Validation and tests</td><td>20</td><td>Useful checks with clear messages; meaningful tests that pass; sensible handling of failures.</td></tr>
+    <tr><td>3. Worklist</td><td>15</td><td>Correct ranking and threshold; readable reasons; demographics excluded with a reason.</td></tr>
+    <tr><td>4. Drift and performance</td><td>25</td><td>Correct PSI; root cause found and fixed; performance and calibration over time; drift types explained.</td></tr>
+    <tr><td>5. Plan and summary</td><td>25</td><td>Actionable monitoring plan; concise, accurate, audience-ready summary with ranges and a decision request; a clear chart.</td></tr>
+    <tr><th>Total</th><th>100</th><th></th></tr>
+  </tbody></table></div>
+  <p><i>Write your own code and explanations. If you use an AI assistant or any outside source, say where and how in a short note at the end of your notebook.</i></p>
+</section>
+<script src="js/pylab.js?v=3" defer></script>
+<!-- c604-lab:end -->
+</body>
+</html>

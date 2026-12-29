@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Module 7: Model Evaluation, Validation &amp; Tuning | IAF 604</title>
+  <meta name="description" content="IAF 604 Module 7: problem framing, leakage, grouped and time-based splits, cross-validation, pipelines, tuning, metrics for imbalanced data, calibration, cost-based thresholds and confidence intervals." />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/clipboard@2.0.11/dist/clipboard.min.js"></script>
+  <style>
+    :root {
+      --bg0: #070A12; --bg1: #0B1020; --panel: #0F172A; --panel2: #0B1226;
+      --text: #EAF0FF; --muted: rgba(234,240,255,0.75); --border: rgba(148,163,184,0.14);
+      --primary: #60A5FA; --secondary: #A78BFA; --success: #34D399; --danger: #FB7185;
+      --warning: #FBBF24; --radius: 16px; --mono: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', monospace;
+    }
+    [data-theme="day"] {
+      --bg0: #F8FAFC; --bg1: #F1F5F9; --panel: #FFFFFF; --panel2: #F8FAFC;
+      --text: #0F172A; --muted: rgba(15,23,42,0.75); --border: rgba(148,163,184,0.25);
+      --primary: #2563EB; --secondary: #7C3AED;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg0); color: var(--text); line-height: 1.7;
+      transition: background 0.3s, color 0.3s;
+    }
+    .container { max-width: 1500px; margin: 0 auto; padding: 22px; }
+    .theme-toggle-container { position: fixed; top: 20px; right: 20px; z-index: 1000; }
+    .theme-toggle {
+      display: inline-flex; align-items: center; gap: 10px; padding: 12px 18px;
+      border-radius: 50px; background: var(--panel); border: 1px solid var(--border);
+      cursor: pointer; backdrop-filter: blur(10px);
+    }
+    header {
+      background: linear-gradient(135deg, color-mix(in srgb, var(--panel) 94%, var(--primary) 6%), color-mix(in srgb, var(--panel2) 92%, var(--secondary) 8%));
+      padding: 28px; border-radius: 22px; margin-bottom: 24px; border: 1px solid var(--border);
+    }
+    .badge { display: inline-flex; gap: 10px; padding: 8px 16px; background: color-mix(in srgb, var(--panel2) 84%, transparent); border-radius: 50px; margin-top: 12px; }
+    .module-nav { display: flex; gap: 10px; margin: 20px 0; flex-wrap: wrap; }
+    .nav-btn {
+      padding: 12px 20px; border-radius: 50px; background: var(--panel);
+      border: 1px solid var(--border); color: var(--text); font-weight: 600; cursor: pointer;
+      transition: all 0.2s;
+    }
+    .nav-btn.active { background: linear-gradient(135deg, var(--primary), var(--secondary)); color: white; border: none; }
+    .module-content { display: none; animation: fadeIn 0.4s ease; }
+    .module-content.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    .panel { background: var(--panel); border-radius: var(--radius); border: 1px solid var(--border); margin-bottom: 24px; overflow: hidden; }
+    .section { padding: 24px; }
+    .section h3 { font-size: 1.5rem; margin-bottom: 20px; display: flex; gap: 12px; border-bottom: 1px solid var(--border); padding-bottom: 12px; }
+    .section h4 { font-size: 1.2rem; margin: 20px 0 12px 0; color: var(--primary); }
+    .info-box, .pro-tip, .common-pitfall, .explanation-box, .performance-box {
+      padding: 20px; margin: 20px 0; border-radius: 0 var(--radius) var(--radius) 0; position: relative;
+    }
+    .info-box { border-left: 4px solid var(--primary); background: rgba(96,165,250,0.05); }
+    .info-box::before { content: '📖 Key Concept'; position: absolute; top: -10px; left: 20px; background: var(--panel); padding: 0 10px; font-size: 12px; }
+    .pro-tip { border-left: 4px solid var(--success); background: rgba(52,211,153,0.05); }
+    .pro-tip::before { content: '💡 Pro Tip'; position: absolute; top: -10px; left: 20px; background: var(--panel); padding: 0 10px; }
+    .common-pitfall { border-left: 4px solid var(--danger); background: rgba(251,113,133,0.05); }
+    .common-pitfall::before { content: '⚠️ Watch Out!'; position: absolute; top: -10px; left: 20px; background: var(--panel); padding: 0 10px; }
+    .performance-box { border-left: 4px solid var(--warning); background: rgba(251,191,36,0.05); }
+    .performance-box::before { content: '📊 Performance Impact'; position: absolute; top: -10px; left: 20px; background: var(--panel); padding: 0 10px; }
+    .concept-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; margin: 20px 0; }
+    .concept-card { background: var(--panel2); padding: 20px; border-radius: var(--radius); border: 1px solid var(--border); }
+    .detailed-table { width: 100%; border-collapse: separate; border-spacing: 0; border-radius: 12px; border: 1px solid var(--border); background: var(--panel2); margin: 16px 0; }
+    .detailed-table th, .detailed-table td { padding: 12px 16px; border-bottom: 1px solid var(--border); text-align: left; }
+    .detailed-table tr:last-child td { border-bottom: none; }
+    .dataframe-table { width: 100%; border-collapse: collapse; font-size: 13px; font-family: var(--mono); background: var(--panel2); border-radius: 12px; overflow: hidden; }
+    .dataframe-table th, .dataframe-table td { padding: 8px 12px; border: 1px solid var(--border); text-align: center; }
+    .dataframe-table th { background: var(--primary); color: white; font-weight: 600; }
+    .code-container { position: relative; margin: 20px 0; }
+    .code-block {
+      background: #1E1E2E; padding: 20px; border-radius: var(--radius); font-family: var(--mono);
+      font-size: 13px; overflow-x: auto; border: 1px solid var(--border);
+      color: #e0e0e0; line-height: 1.5;
+    }
+    [data-theme="day"] .code-block { background: #282C34; color: #ABB2BF; }
+    .copy-btn {
+      position: absolute; top: 10px; right: 10px; background: var(--primary);
+      color: white; border: none; padding: 6px 12px; border-radius: 6px;
+      cursor: pointer; font-size: 12px; z-index: 10;
+    }
+    .keyword { color: #C678DD; } .string { color: #98C379; } .comment { color: #5C6370; font-style: italic; }
+    .function { color: #61AFEF; } .number { color: #D19A66; }
+    .btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 20px; border-radius: 12px; font-weight: 600; cursor: pointer; background: var(--panel); border: 1px solid var(--border); }
+    .btn-primary { background: linear-gradient(135deg, var(--primary), var(--secondary)); color: white; border: none; }
+    .metric-card { background: linear-gradient(135deg, var(--panel2), var(--panel)); padding: 20px; border-radius: var(--radius); text-align: center; border: 1px solid var(--border); }
+    .metric-value { font-size: 32px; font-weight: bold; color: var(--primary); }
+    .math-equation { text-align: center; margin: 15px 0; font-size: 1.1rem; }
+    .badge-success { background: var(--success); color: #000; padding: 4px 8px; border-radius: 20px; font-size: 12px; }
+    footer { text-align: center; margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--border); color: var(--muted); }
+  
+    .output-label { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: -8px 0 6px 4px; }
+    .output-block { background: var(--panel2); border: 1px dashed var(--border); border-radius: 12px; padding: 14px 16px; font-family: var(--mono); font-size: 12.5px; line-height: 1.45; overflow-x: auto; white-space: pre; margin-bottom: 20px; }
+    .section p { margin: 10px 0; }
+    .section ul, .section ol { margin: 10px 0 10px 24px; }
+    .pipeline { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 18px 0; }
+    .pipeline .step { background: var(--panel2); border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px; font-weight: 600; }
+    .pipeline .arrow { color: var(--muted); }
+    .playground textarea, .playground input[type=text] { width: 100%; background: var(--panel2); color: var(--text); border: 1px solid var(--border); border-radius: 12px; padding: 12px; font: 14px/1.5 var(--mono); }
+    .playground label { margin-right: 16px; white-space: nowrap; }
+    .playground select { background: var(--panel2); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 4px 8px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+    .chip { font-family: var(--mono); font-size: 13px; padding: 3px 10px; border-radius: 20px; background: color-mix(in srgb, var(--primary) 18%, transparent); border: 1px solid color-mix(in srgb, var(--primary) 40%, transparent); }
+    .chip.pos { background: rgba(52,211,153,.18); border-color: rgba(52,211,153,.5); }
+    .chip.neg { background: rgba(251,113,133,.18); border-color: rgba(251,113,133,.5); }
+    .chip.neutral { opacity: .55; }
+    .stat-row { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 8px; color: var(--muted); font-size: 14px; }
+    .meter { height: 14px; border-radius: 10px; background: linear-gradient(90deg, var(--danger), var(--warning), var(--success)); position: relative; margin: 14px 0 6px; }
+    .meter .needle { position: absolute; top: -5px; width: 4px; height: 24px; background: var(--text); border-radius: 2px; transform: translateX(-2px); transition: left .3s; }
+    .exercise { border: 1px solid var(--secondary); border-radius: var(--radius); padding: 20px; background: color-mix(in srgb, var(--secondary) 6%, transparent); }
+    details.solution { margin-top: 16px; }
+    details.solution summary { cursor: pointer; font-weight: 600; color: var(--primary); }
+    .quiz-q { background: var(--panel2); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 18px; margin: 14px 0; }
+    .quiz-q label { display: block; margin: 6px 0; cursor: pointer; }
+    .quiz-feedback { margin-top: 8px; border-radius: 8px; }
+    .nav-btn:focus-visible, .btn:focus-visible, .copy-btn:focus-visible, .theme-toggle:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+    .section a, .exercise a { color: var(--primary); }
+    .theme-toggle { color: var(--text); }
+    img.figure { max-width: 100%; border-radius: 12px; border: 1px solid var(--border); background: #fff; display: block; margin: 8px auto 20px; }
+  
+    .figure-caption { text-align: center; color: var(--muted); font-size: 14px; margin: -12px 0 20px; }
+    .worked { background: var(--panel2); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 20px; margin: 16px 0; }
+    .worked h5 { font-size: 1rem; margin-bottom: 6px; color: var(--secondary); }
+    .checklist li { margin: 4px 0; }
+    .twocol { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; }
+    .detailed-table td code, .section code { font-family: var(--mono); font-size: .92em; }
+    .tblwrap { overflow-x: auto; }
+  </style>
+  <script src="js/course-nav.js?v=9" defer></script>
+  <link rel="stylesheet" href="css/course.css?v=9">
+</head>
+<body data-theme="night">
+<!-- c604-nav:start -->
+<div class="c604-top c604-static" aria-label="Course navigation">
+<details class="c604-smenu"><summary class="c604-menubtn"><span class="c604-burger" aria-hidden="true"></span><span>Menu</span></summary>
+<nav aria-label="All course pages"><ul><li><a href="index.html">Course home</a></li><li><a href="Module1.html"><b>Module 1</b> Foundations: AI, ML, Tools, Python &amp; Cloud</a></li><li><a href="Module3.html"><b>Module 2</b> Statistics &amp; Sampling for ML</a><ul><li><a href="Module3_section1.html">1. Statistics as ML Foundation</a></li><li><a href="Module3_section2.html">2. Descriptive Statistics</a></li><li><a href="Module3_section3.html">3. A/B Testing</a></li><li><a href="Module3_section4.html">4. Outlier Detection</a></li><li><a href="Module3_section5.html">5. Sampling Techniques</a></li><li><a href="Module3_section6.html">6. Interactive Python Notebook</a></li><li><a href="Module3_section7.html">7. Sampling &amp; A/B Testing in Python</a></li><li><a href="Module3_section8.html">8. Case Study: E-commerce</a></li></ul></li><li><a href="LR.html"><b>Module 3</b> Linear Algebra &amp; Linear Regression</a></li><li><a href="Module4.html"><b>Module 4</b> Data Wrangling: SQL, Cleaning &amp; Preprocessing</a></li><li><a href="Module5.html"><b>Module 5</b> Supervised Learning: Regression</a></li><li><a href="Module6.html"><b>Module 6</b> Supervised Learning: Classification</a></li><li><a href="Evaluation.html" aria-current="page"><b>Module 7</b> Model Evaluation, Validation &amp; Tuning</a></li><li><a href="Module12.html"><b>Module 8</b> Feature Engineering &amp; Selection</a><ul><li><a href="Module12.html">Part A: Feature Engineering</a></li><li><a href="Module8.html">Part B: Feature Selection</a></li></ul></li><li><a href="ResponsibleAI.html"><b>Module 9</b> Interpretability, Fairness &amp; Responsible AI</a></li><li><a href="Module7.html"><b>Module 10</b> Unsupervised Learning: Clustering &amp; Dimensionality Reduction</a><ul><li><a href="Module7.html">Part A: Clustering</a></li><li><a href="Module9.html">Part B: Dimensionality Reduction</a></li></ul></li><li><a href="TimeSeries.html"><b>Module 11</b> Time Series &amp; Forecasting</a></li><li><a href="Module10.html"><b>Module 12</b> Neural Networks &amp; PyTorch</a><ul><li><a href="Module10.html">Part A: A Simple Neural Network</a></li><li><a href="PyTorch.html">Part B: PyTorch: Regression to Neural Networks</a></li></ul></li><li><a href="NLP1.html"><b>Module 13</b> Text Analytics with Classic NLP</a><ul><li><a href="NLP1.html">Part A: Text Preprocessing &amp; Representation</a></li><li><a href="NLP2.html">Part B: Text Classification, Topics &amp; Embeddings</a></li></ul></li><li><a href="MLOps.html"><b>Module 14</b> Deployment, MLOps &amp; Communicating Results</a></li><li><a href="Project01.html"><b>Final Project</b> End-to-End Clinical Prediction: Random Forest &amp; XGBoost</a></li></ul></nav></details>
+<a class="c604-brand" href="index.html">IAF 604</a><span class="c604-where"><b>Module 7</b><i>: Model Evaluation, Validation &amp; Tuning</i></span>
+</div>
+<div class="c604-spacer c604-static" aria-hidden="true"></div>
+<!-- c604-nav:end -->
+
+<aside class="c604-nb" aria-label="Notebook for this module"><span class="c604-nbtxt">Module 7 notebook:</span> <a href="https://colab.research.google.com/github/ali2449/604_ML/blob/main/notebooks/Module07_Model_Evaluation_Tuning.ipynb" target="_blank" rel="noopener"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open in Colab"></a> <a href="notebooks/Module07_Model_Evaluation_Tuning.ipynb" download="Module07_Model_Evaluation_Tuning.ipynb">Download .ipynb</a> <a href="https://github.com/ali2449/604_ML/blob/main/notebooks/Module07_Model_Evaluation_Tuning.ipynb" target="_blank" rel="noopener">View on GitHub</a> <a href="#python-lab">Python Lab &darr;</a> <a href="#assignment">Assignment &darr;</a></aside>
+<div class="theme-toggle-container"><button class="theme-toggle" id="themeToggle" aria-label="Switch between night and day mode"><span class="label">Night Mode</span></button></div>
+<div class="container">
+  <header>
+    <h1>🎯 Module 7: Model Evaluation, Validation &amp; Tuning</h1>
+    <h2>Building a model you can trust: a hospital readmission case</h2>
+    <div class="badge"><i class="fas fa-scale-balanced"></i> Framing | Leakage | Grouped &amp; Time Splits | Cross-Validation | Tuning | PR-AUC | Calibration | Thresholds &amp; Costs | Bootstrap CIs</div>
+    <p><strong>🎯 Learning objectives:</strong> frame a prediction problem around a decision, split data without leakage, cross-validate a full pipeline, tune hyperparameters honestly, choose metrics for an imbalanced outcome, check and fix calibration, set a threshold from costs and capacity, and report results with confidence intervals.</p>
+  </header>
+
+  <div class="module-nav" role="tablist">
+    <button class="nav-btn active" data-module="frame" role="tab" aria-selected="true">1. Frame the Problem</button>
+    <button class="nav-btn" data-module="leak" role="tab" aria-selected="false">2. Splits &amp; Leakage</button>
+    <button class="nav-btn" data-module="cv" role="tab" aria-selected="false">3. Cross-Validation</button>
+    <button class="nav-btn" data-module="tune" role="tab" aria-selected="false">4. Tuning</button>
+    <button class="nav-btn" data-module="metrics" role="tab" aria-selected="false">5. Metrics</button>
+    <button class="nav-btn" data-module="calib" role="tab" aria-selected="false">6. Calibration</button>
+    <button class="nav-btn" data-module="thresh" role="tab" aria-selected="false">7. Thresholds &amp; Costs</button>
+    <button class="nav-btn" data-module="report" role="tab" aria-selected="false">8. Reporting</button>
+    <button class="nav-btn" data-module="ex" role="tab" aria-selected="false">9. Exercises &amp; Summary</button>
+  </div>
+
+<!-- ================= 1. FRAME THE PROBLEM ================= -->
+<div id="frame" class="module-content active">
+
+<div class="panel section">
+  <h3><i class="fas fa-bullseye"></i> 1.1 Why evaluation is the job</h3>
+  <p>Earlier modules taught algorithms. In industry, the algorithm is rarely what makes a model succeed or fail. Projects fail because the model answered the wrong question, was tested in a way that does not match how it is used, optimized a metric nobody cares about, or produced probabilities that cannot be trusted. This module is about the work around the algorithm: <strong>framing, validation, metrics, calibration, thresholds and honest reporting</strong>.</p>
+  <div class="info-box">A model's test score is a claim about the future: "on patients we have not seen yet, it will perform about this well". Evaluation is how you make that claim true.</div>
+  <h4>The case for this module</h4>
+  <p>A hospital wants to predict which patients will be <strong>readmitted within 30 days</strong> of discharge. A transitional-care team (a nurse call, a home visit, a medication review) can then focus on the highest-risk patients. Readmissions are costly, and US hospitals with high readmission rates for some conditions are penalized by Medicare, so this is one of the most common predictive models in health systems.</p>
+  <p>📁 <strong>Data:</strong> <a href="data/readmissions.csv" download>data/readmissions.csv</a> (synthetic, no real patients): one row per discharge, 2023 to 2025, with features known at discharge (age, insurance, diagnosis group, length of stay, comorbidity index, medications, prior admissions, discharge labs, disposition) and the label <code>readmit_30d</code>. Module 4 shows how this table is built with SQL from raw EHR tables. This module uses 2023 and 2024.</p>
+</div>
+<div class="panel section">
+  <h3><i class="fas fa-clipboard-question"></i> 1.2 Frame the problem before you model</h3>
+  <p>Write these down before any code. Each answer changes how you split, which metric you pick and where you set the threshold.</p>
+  <table class="detailed-table">
+    <thead><tr><th>Question</th><th>Our answer</th><th>Why it matters</th></tr></thead>
+    <tbody>
+      <tr><td>Who acts on the prediction, and how?</td><td>The transitional-care team calls and visits high-risk patients within 7 days.</td><td>Defines what a "useful" score is.</td></tr>
+      <tr><td>Unit of prediction</td><td>one discharge (patients can have several)</td><td>Rows are not independent: split by patient.</td></tr>
+      <tr><td>Prediction time</td><td>the moment of discharge</td><td>Only data recorded before discharge may be a feature.</td></tr>
+      <tr><td>Label</td><td>admitted again within 30 days</td><td>A 30-day follow-up window must be complete.</td></tr>
+      <tr><td>Capacity</td><td>about 15% of discharges</td><td>Sets the operating point (Section 7).</td></tr>
+      <tr><td>Costs</td><td>a visit costs far less than a readmission</td><td>Sets the threshold (Section 7).</td></tr>
+    </tbody>
+  </table>
+  <h4>The baseline</h4>
+  <p>Always compute what you get <em>without</em> a model. For a rare outcome, "nobody is readmitted" is already very accurate:</p>
+  <div class="code-container"><button class="copy-btn" data-clipboard-target="#c_setup">Copy</button><pre class="code-block" id="c_setup"><code>import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+from sklearn.compose import ColumnTransformer
+from sklearn.pipeline import Pipeline, make_pipeline
+from sklearn.preprocessing import OneHotEncoder, StandardScaler
+from sklearn.impute import SimpleImputer
+from sklearn.linear_model import LogisticRegression
+from sklearn.ensemble import RandomForestClassifier, HistGradientBoostingClassifier
+from sklearn.model_selection import (train_test_split, GroupShuffleSplit, StratifiedGroupKFold,
+                                     cross_validate, RandomizedSearchCV)
+from sklearn.calibration import calibration_curve, CalibratedClassifierCV
+from sklearn import metrics
+
+BASE_URL = &quot;https://raw.githubusercontent.com/ali2449/604_ML/main/&quot;
+df = pd.read_csv(BASE_URL + &quot;data/readmissions.csv&quot;, parse_dates=[&quot;admit_date&quot;, &quot;discharge_date&quot;])
+df = df[df[&quot;discharge_date&quot;] &lt; &quot;2025-01-01&quot;].reset_index(drop=True)      # 2023 and 2024 only
+
+NUM = [&quot;age&quot;, &quot;adi_decile&quot;, &quot;length_of_stay&quot;, &quot;charlson_index&quot;, &quot;n_medications&quot;, &quot;prior_admits_12m&quot;,
+       &quot;days_since_last_discharge&quot;, &quot;hemoglobin&quot;, &quot;sodium&quot;, &quot;creatinine&quot;, &quot;bun&quot;, &quot;hba1c&quot;]
+CAT = [&quot;sex&quot;, &quot;insurance&quot;, &quot;admission_type&quot;, &quot;dx_group&quot;, &quot;discharge_disposition&quot;]
+TARGET = &quot;readmit_30d&quot;
+print(df.shape)
+df.head(3)</code></pre></div>
+  <div class="code-container"><button class="copy-btn" data-clipboard-target="#c_baseline">Copy</button><pre class="code-block" id="c_baseline"><code>prev = df[TARGET].mean()
+print(f&quot;discharges: {len(df):,} | patients: {df.patient_id.nunique():,}&quot;)
+print(f&quot;30-day readmission rate (prevalence): {prev:.3f}&quot;)
+print(f&quot;accuracy of &#x27;nobody is readmitted&#x27;:   {1 - prev:.3f}&quot;)
+print(&quot;discharges per patient:&quot;, df.groupby(&quot;patient_id&quot;).size().describe()[[&quot;mean&quot;, &quot;50%&quot;, &quot;max&quot;]].round(2).to_dict())</code></pre></div><div class="output-label">Output</div><div class="output-block">discharges: 8,885 | patients: 2,334
+30-day readmission rate (prevalence): 0.166
+accuracy of &#x27;nobody is readmitted&#x27;:   0.834
+discharges per patient: {&#x27;mean&#x27;: 3.81, &#x27;50%&#x27;: 3.0, &#x27;max&#x27;: 21.0}</div>
+  <div class="common-pitfall">A readmission model with 84% accuracy can be useless: that is the accuracy of predicting "no" for everyone. For rare outcomes accuracy hides exactly the cases you care about. Section 5 gives better metrics.</div>
+</div>
+
+</div>
+<!-- ================= 2. SPLITS &AMP; LEAKAGE ================= -->
+<div id="leak" class="module-content">
+
+<div class="panel section">
+  <h3><i class="fas fa-faucet-drip"></i> 2.1 Leakage: the most expensive mistake in applied ML</h3>
+  <p><strong>Leakage</strong> is information in the training data that would not be available when the model is used. The model learns a shortcut, the test score looks great, and performance collapses after launch.</p>
+  <table class="detailed-table">
+    <thead><tr><th>Kind</th><th>Hospital example</th><th>Fix</th></tr></thead>
+    <tbody>
+      <tr><td>Target leakage</td><td>"follow-up visit missed", "discharge summary mentions readmission", a patient-level readmission rate</td><td>Build every feature only from data timestamped before the prediction time.</td></tr>
+      <tr><td>Train/test contamination</td><td>the same patient's stays in both train and test</td><td>Split by patient (a <em>grouped</em> split).</td></tr>
+      <tr><td>Temporal leakage</td><td>training on 2024, testing on 2023; random splits of time-ordered data</td><td>Train on the past, test on the future.</td></tr>
+      <tr><td>Preprocessing leakage</td><td>scaling, imputing or selecting features on the full dataset</td><td>Fit every step inside a <code>Pipeline</code>, on training data only.</td></tr>
+    </tbody>
+  </table>
+  <h4>A leaky feature you can watch</h4>
+  <p>We add each patient's readmission rate computed over <em>all</em> their discharges. It includes the label of the row itself, so it is pure target leakage. Then we compare three splits:</p>
+  <div class="code-container"><button class="copy-btn" data-clipboard-target="#c_leakage">Copy</button><pre class="code-block" id="c_leakage"><code>pre = ColumnTransformer([
+    (&quot;num&quot;, make_pipeline(SimpleImputer(strategy=&quot;median&quot;, add_indicator=True), StandardScaler()), NUM),
+    (&quot;cat&quot;, OneHotEncoder(handle_unknown=&quot;ignore&quot;), CAT)])
+
+def auc_on(train_idx, test_idx, cols_num, data):
+    p = ColumnTransformer([
+        (&quot;num&quot;, make_pipeline(SimpleImputer(strategy=&quot;median&quot;, add_indicator=True), StandardScaler()), cols_num),
+        (&quot;cat&quot;, OneHotEncoder(handle_unknown=&quot;ignore&quot;), CAT)])
+    model = make_pipeline(p, HistGradientBoostingClassifier(random_state=0))
+    model.fit(data.loc[train_idx, cols_num + CAT], data.loc[train_idx, TARGET])
+    s = model.predict_proba(data.loc[test_idx, cols_num + CAT])[:, 1]
+    return metrics.roc_auc_score(data.loc[test_idx, TARGET], s)
+
+leaky = df.copy()
+leaky[&quot;patient_readmit_rate&quot;] = leaky.groupby(&quot;patient_id&quot;)[TARGET].transform(&quot;mean&quot;)   # LEAKY on purpose
+
+idx = np.arange(len(df))
+rnd_tr, rnd_te = train_test_split(idx, test_size=0.25, random_state=0, stratify=df[TARGET])
+grp_tr, grp_te = next(GroupShuffleSplit(test_size=0.25, random_state=0).split(idx, groups=df.patient_id))
+time_tr = idx[df.discharge_date &lt; &quot;2024-07-01&quot;]; time_te = idx[df.discharge_date &gt;= &quot;2024-07-01&quot;]
+
+rows = []
+for name, (tr, te) in {&quot;random rows&quot;: (rnd_tr, rnd_te), &quot;grouped by patient&quot;: (grp_tr, grp_te),
+                       &quot;time-based (train &lt; Jul 2024)&quot;: (time_tr, time_te)}.items():
+    rows.append({&quot;split&quot;: name,
+                 &quot;AUC honest features&quot;: auc_on(tr, te, NUM, df),
+                 &quot;AUC + leaky feature&quot;: auc_on(tr, te, NUM + [&quot;patient_readmit_rate&quot;], leaky)})
+split_table = pd.DataFrame(rows).round(3)
+print(split_table.to_string(index=False))</code></pre></div><div class="output-label">Output</div><div class="output-block">                        split  AUC honest features  AUC + leaky feature
+                  random rows                0.768                0.884
+           grouped by patient                0.766                0.901
+time-based (train &lt; Jul 2024)                0.746                0.897</div>
+  <ul>
+    <li>With honest features the three splits agree (0.75 to 0.77). The time-based split is slightly lower and is the one that matches deployment.</li>
+    <li>The leaky feature lifts the AUC to about 0.9 under <strong>every</strong> split. A correct split cannot cure target leakage, because the feature contains the answer. Only point-in-time feature construction fixes it.</li>
+    <li>Ask of every feature: <em>would I know this value at the moment of discharge?</em> A suspiciously good score is the most common symptom.</li>
+  </ul>
+</div>
+<div class="panel section">
+  <h3><i class="fas fa-scissors"></i> 2.2 Split like you will deploy</h3>
+  <p>We combine both rules. 30% of patients are set aside; their discharges from July to December 2024 are the <strong>test set</strong>, touched once at the end. The <strong>development set</strong> is the other 70% of patients, January 2023 to June 2024. All cross-validation and tuning happen there.</p>
+  <div class="pipeline"><span class="step">Development: 70% of patients, Jan 2023 to Jun 2024</span><span class="arrow">→ CV, tuning →</span><span class="step">Test: new patients, Jul to Dec 2024</span></div>
+  <div class="code-container"><button class="copy-btn" data-clipboard-target="#c_devtest">Copy</button><pre class="code-block" id="c_devtest"><code>held_out = GroupShuffleSplit(test_size=0.30, random_state=42).split(df, groups=df.patient_id)
+dev_pat_idx, test_pat_idx = next(held_out)
+test_patients = set(df.patient_id.iloc[test_pat_idx])
+is_test_patient = df.patient_id.isin(test_patients)
+dev = df[~is_test_patient &amp; (df.discharge_date &lt; &quot;2024-07-01&quot;)].reset_index(drop=True)
+test = df[is_test_patient &amp; (df.discharge_date &gt;= &quot;2024-07-01&quot;)].reset_index(drop=True)
+X_dev, y_dev, g_dev = dev[NUM + CAT], dev[TARGET], dev[&quot;patient_id&quot;]
+X_test, y_test = test[NUM + CAT], test[TARGET]
+print(f&quot;development: {len(dev):,} discharges from {dev.patient_id.nunique():,} patients, rate {y_dev.mean():.3f}&quot;)
+print(f&quot;test:        {len(test):,} discharges from {test.patient_id.nunique():,} patients, rate {y_test.mean():.3f}&quot;)</code></pre></div><div class="output-label">Output</div><div class="output-block">development: 4,590 discharges from 1,518 patients, rate 0.172
+test:        706 discharges from 437 patients, rate 0.164</div>
+  <div class="pro-tip">Three sets in practice: <strong>training</strong> (fit), <strong>validation</strong> (choose models and settings; cross-validation reuses the development data for this) and <strong>test</strong> (one final, untouched estimate). If you look at the test set repeatedly, it quietly becomes a validation set and stops being honest.</div>
+</div>
+
+</div>
+<!-- ================= 3. CROSS-VALIDATION ================= -->
+<div id="cv" class="module-content">
+
+<div class="panel section">
+  <h3><i class="fas fa-layer-group"></i> 3.1 Cross-validation with the right folds</h3>
+  <p>One split gives one noisy number. <strong>k-fold cross-validation</strong> trains k models, each tested on a different fold, and reports the average and the spread.</p>
+  <div class="concept-grid">
+    <div class="concept-card"><h5>StratifiedKFold</h5><p>Same class balance in every fold. The default for classification.</p></div>
+    <div class="concept-card"><h5>GroupKFold</h5><p>Each group (patient, store, hospital) sits in one fold only.</p></div>
+    <div class="concept-card"><h5>StratifiedGroupKFold</h5><p>Both: balanced folds without splitting a patient. Our choice.</p></div>
+    <div class="concept-card"><h5>TimeSeriesSplit</h5><p>Folds move forward in time. For forecasting (Module 11).</p></div>
+  </div>
+  <h4>Everything inside a pipeline</h4>
+  <p>Imputation, scaling and one-hot encoding are learned from data, so they must be learned on the training folds only. A <code>Pipeline</code> with a <code>ColumnTransformer</code> does that automatically and also gives you one object to save and deploy (Module 14).</p>
+  <div class="pipeline"><span class="step">numeric: impute median + missing flag → scale</span><span class="arrow">+</span><span class="step">categorical: one-hot</span><span class="arrow">→</span><span class="step">model</span></div>
+  <div class="code-container"><button class="copy-btn" data-clipboard-target="#c_cv">Copy</button><pre class="code-block" id="c_cv"><code>cv = StratifiedGroupKFold(n_splits=5, shuffle=True, random_state=0)
+models = {
+    &quot;Logistic regression&quot;: LogisticRegression(max_iter=2000),
+    &quot;Random forest&quot;: RandomForestClassifier(n_estimators=300, min_samples_leaf=20, n_jobs=-1, random_state=0),
+    &quot;Gradient boosting (HGB)&quot;: HistGradientBoostingClassifier(random_state=0),
+}
+cv_rows = []
+for name, m in models.items():
+    pipe = Pipeline([(&quot;prep&quot;, pre), (&quot;model&quot;, m)])
+    r = cross_validate(pipe, X_dev, y_dev, groups=g_dev, cv=cv,
+                       scoring=[&quot;roc_auc&quot;, &quot;average_precision&quot;, &quot;neg_brier_score&quot;])
+    cv_rows.append({&quot;model&quot;: name,
+                    &quot;ROC-AUC&quot;: f&quot;{r[&#x27;test_roc_auc&#x27;].mean():.3f} ± {r[&#x27;test_roc_auc&#x27;].std():.3f}&quot;,
+                    &quot;PR-AUC&quot;: f&quot;{r[&#x27;test_average_precision&#x27;].mean():.3f} ± {r[&#x27;test_average_precision&#x27;].std():.3f}&quot;,
+                    &quot;Brier&quot;: f&quot;{-r[&#x27;test_neg_brier_score&#x27;].mean():.4f}&quot;})
+print(pd.DataFrame(cv_rows).to_string(index=False))</code></pre></div><div class="output-label">Output</div><div class="output-block">                  model       ROC-AUC        PR-AUC  Brier
+    Logistic regression 0.769 ± 0.024 0.473 ± 0.044 0.1176
+          Random forest 0.761 ± 0.015 0.459 ± 0.038 0.1203
+Gradient boosting (HGB) 0.742 ± 0.017 0.435 ± 0.033 0.1250</div>
+  <p>Logistic regression comes first. On structured clinical data with a modest number of well-chosen features this happens often, which is why a simple baseline model belongs in every comparison. Read the ± (standard deviation across folds) before you declare a winner: a gap smaller than the spread is weak evidence. And read PR-AUC against the prevalence (about 0.17), which is what random guessing scores.</p>
+  <div class="worked"><h5>Bias and variance, in one sentence each</h5><p>If training and CV scores are both low, the model is too simple (high bias): add features or flexibility. If the training score is much higher than the CV score, it overfits (high variance): regularize, simplify or get more data. <code>learning_curve</code> in scikit-learn plots both against training size.</p></div>
+</div>
+
+</div>
+<!-- ================= 4. TUNING ================= -->
+<div id="tune" class="module-content">
+
+<div class="panel section">
+  <h3><i class="fas fa-sliders"></i> 4.1 Tuning hyperparameters without fooling yourself</h3>
+  <p><strong>Parameters</strong> are learned from data (coefficients, tree splits). <strong>Hyperparameters</strong> are settings you choose (learning rate, tree size, regularization). Tune them with the same grouped cross-validation, on the development set only.</p>
+  <table class="detailed-table">
+    <thead><tr><th>Method</th><th>How</th><th>When</th></tr></thead>
+    <tbody>
+      <tr><td><code>GridSearchCV</code></td><td>tries every combination</td><td>2 or 3 settings with few values</td></tr>
+      <tr><td><code>RandomizedSearchCV</code></td><td>samples combinations</td><td>many settings; usually only a few matter</td></tr>
+      <tr><td>Bayesian optimization (Optuna)</td><td>picks the next try from past results</td><td>slow models, large search spaces</td></tr>
+    </tbody>
+  </table>
+  <p>Choose the scoring metric that matches the decision. The care team works from the top of the risk list, so we tune for <strong>average precision (PR-AUC)</strong>, then compare the tuned model with logistic regression on the same folds:</p>
+  <div class="code-container"><button class="copy-btn" data-clipboard-target="#c_tune">Copy</button><pre class="code-block" id="c_tune"><code>pipe = Pipeline([(&quot;prep&quot;, pre), (&quot;model&quot;, HistGradientBoostingClassifier(random_state=0))])
+space = {
+    &quot;model__learning_rate&quot;: [0.02, 0.05, 0.1],
+    &quot;model__max_leaf_nodes&quot;: [15, 31, 63],
+    &quot;model__min_samples_leaf&quot;: [20, 50, 100],
+    &quot;model__l2_regularization&quot;: [0.0, 1.0, 5.0],
+    &quot;model__max_iter&quot;: [200, 400],
+}
+search = RandomizedSearchCV(pipe, space, n_iter=15, scoring=&quot;average_precision&quot;, cv=cv,
+                            random_state=0, n_jobs=-1)
+search.fit(X_dev, y_dev, groups=g_dev)
+print(&quot;best CV PR-AUC:&quot;, round(search.best_score_, 3))
+print(&quot;best settings:&quot;, {k.replace(&quot;model__&quot;, &quot;&quot;): v for k, v in search.best_params_.items()})
+res = pd.DataFrame(search.cv_results_).sort_values(&quot;rank_test_score&quot;)
+print(&quot;spread of the 15 tries (CV PR-AUC):&quot;, res.mean_test_score.min().round(3), &quot;to&quot;, res.mean_test_score.max().round(3))
+
+# Compare the tuned boosting model with plain logistic regression on the same folds
+lr_pipe = Pipeline([(&quot;prep&quot;, pre), (&quot;model&quot;, LogisticRegression(max_iter=2000))])
+lr_ap = cross_validate(lr_pipe, X_dev, y_dev, groups=g_dev, cv=cv, scoring=&quot;average_precision&quot;)[&quot;test_score&quot;].mean()
+print(f&quot;\nlogistic regression CV PR-AUC: {lr_ap:.3f}  vs tuned HGB: {search.best_score_:.3f}&quot;)
+final = search.best_estimator_ if search.best_score_ &gt; lr_ap + 0.005 else lr_pipe.fit(X_dev, y_dev)
+other = lr_pipe.fit(X_dev, y_dev) if final is search.best_estimator_ else search.best_estimator_
+print(&quot;final model:&quot;, type(final.named_steps[&quot;model&quot;]).__name__)</code></pre></div><div class="output-label">Output</div><div class="output-block">best CV PR-AUC: 0.468
+best settings: {&#x27;min_samples_leaf&#x27;: 50, &#x27;max_leaf_nodes&#x27;: 15, &#x27;max_iter&#x27;: 400, &#x27;learning_rate&#x27;: 0.02, &#x27;l2_regularization&#x27;: 5.0}
+spread of the 15 tries (CV PR-AUC): 0.42 to 0.468
+
+logistic regression CV PR-AUC: 0.473  vs tuned HGB: 0.468
+final model: LogisticRegression</div>
+  <p>Slower learning, smaller trees and more regularization lift gradient boosting by about 0.03, but it still only ties logistic regression. When models tie, <strong>keep the simpler one</strong>: it trains in seconds and is easier to explain (Module 9) and to monitor (Module 14). Our final model is the logistic regression pipeline.</p>
+  <div class="common-pitfall">Tuning on the test set, or picking among many models by their test scores, makes the final number optimistic. If you need an unbiased estimate of the <em>whole</em> procedure (model choice plus tuning), use <strong>nested cross-validation</strong>: an inner CV loop tunes, an outer loop scores.</div>
+</div>
+
+</div>
+<!-- ================= 5. METRICS ================= -->
+<div id="metrics" class="module-content">
+
+<div class="panel section">
+  <h3><i class="fas fa-table-cells"></i> 5.1 From the confusion matrix to decisions</h3>
+  <div class="worked"><h5>Worked by hand</h5>
+  <p>Of 1,000 discharges, 160 are readmitted. A model flags 200 patients and 80 of them are readmitted.</p>
+  <table class="detailed-table" style="max-width:520px"><thead><tr><th></th><th>flagged</th><th>not flagged</th><th>total</th></tr></thead>
+  <tbody><tr><td><b>readmitted</b></td><td>TP = 80</td><td>FN = 80</td><td>160</td></tr><tr><td><b>not readmitted</b></td><td>FP = 120</td><td>TN = 720</td><td>840</td></tr></tbody></table>
+  <ul>
+    <li>Precision (PPV) = 80 / 200 = <b>0.40</b>: 40% of the patients we call would have been readmitted.</li>
+    <li>Recall (sensitivity) = 80 / 160 = <b>0.50</b>: we reach half of the future readmissions.</li>
+    <li>Specificity = 720 / 840 = 0.857; F1 = 2 × 0.40 × 0.50 / 0.90 = 0.444.</li>
+    <li>Accuracy = 800 / 1,000 = <b>0.80</b>, <em>lower</em> than the do-nothing baseline (0.84), although this model is clearly useful.</li>
+  </ul></div>
+  <h4>Threshold-free metrics</h4>
+  <table class="detailed-table">
+    <thead><tr><th>Metric</th><th>Meaning</th><th>Random model</th></tr></thead>
+    <tbody>
+      <tr><td>ROC-AUC</td><td>chance a random readmitted patient scores higher than a random non-readmitted one</td><td>0.5</td></tr>
+      <tr><td>PR-AUC (average precision)</td><td>precision averaged over recall levels; focuses on the top of the ranking</td><td>the prevalence</td></tr>
+      <tr><td>Brier score</td><td>mean squared error of the probabilities (lower is better); rewards calibration</td><td>prevalence × (1 − prevalence)</td></tr>
+      <tr><td>Log loss</td><td>penalizes confident wrong probabilities</td><td>about 0.45 here</td></tr>
+    </tbody>
+  </table>
+  <div class="code-container"><button class="copy-btn" data-clipboard-target="#c_metrics">Copy</button><pre class="code-block" id="c_metrics"><code>p_test = final.predict_proba(X_test)[:, 1]       # final model, refit on the whole development set
+
+def report(y, p, thr):
+    pred = (p &gt;= thr).astype(int)
+    tn, fp, fn, tp = metrics.confusion_matrix(y, pred).ravel()
+    return {&quot;threshold&quot;: thr, &quot;flagged %&quot;: round(100 * pred.mean(), 1), &quot;TP&quot;: tp, &quot;FP&quot;: fp, &quot;FN&quot;: fn, &quot;TN&quot;: tn,
+            &quot;precision&quot;: round(tp / max(tp + fp, 1), 3), &quot;recall&quot;: round(tp / (tp + fn), 3),
+            &quot;accuracy&quot;: round((tp + tn) / len(y), 3)}
+
+print(pd.DataFrame([report(y_test, p_test, t) for t in [0.5, 0.3, 0.2]]).to_string(index=False))
+print(f&quot;\nROC-AUC {metrics.roc_auc_score(y_test, p_test):.3f} | PR-AUC {metrics.average_precision_score(y_test, p_test):.3f} &quot;
+      f&quot;(random = {y_test.mean():.3f}) | Brier {metrics.brier_score_loss(y_test, p_test):.4f} | log loss {metrics.log_loss(y_test, p_test):.3f}&quot;)</code></pre></div><div class="output-label">Output</div><div class="output-block"> threshold  flagged %  TP  FP  FN  TN  precision  recall  accuracy
+       0.5        5.8  23  18  93 572      0.561   0.198     0.843
+       0.3       17.7  52  73  64 517      0.416   0.448     0.806
+       0.2       29.9  72 139  44 451      0.341   0.621     0.741
+
+ROC-AUC 0.764 | PR-AUC 0.429 (random = 0.164) | Brier 0.1174 | log loss 0.381</div>
+  <img class="figure" src="img/m07_roc_pr.png" alt="ROC curve and precision-recall curve of the final model on the test set" loading="lazy"><p class="figure-caption">The ROC curve (left) looks respectable; the precision-recall curve (right) shows how far from perfect the top of the list is. Dashed lines are random guessing.</p>
+  <p>At the default threshold of 0.5 the model flags only about 6% of patients and finds 1 readmission in 5, yet that threshold has the best accuracy. Nothing about 0.5 is special: it is a default, not a decision. Section 7 chooses the threshold properly.</p>
+  <div class="pro-tip">Report ROC-AUC <em>and</em> PR-AUC for rare outcomes, plus precision and recall at the operating point you will actually use. Clinicians usually ask "of the patients you flag, how many are real?" (precision) and "of the real cases, how many do you catch?" (recall).</div>
+</div>
+
+</div>
+<!-- ================= 6. CALIBRATION ================= -->
+<div id="calib" class="module-content">
+
+<div class="panel section">
+  <h3><i class="fas fa-scale-balanced"></i> 6.1 Calibration: can you trust the number?</h3>
+  <p>A model is <strong>calibrated</strong> if, among patients given a risk of 0.30, about 30% are readmitted. Ranking (AUC) and calibration are different properties. Calibration matters whenever someone uses the number itself: comparing it with a cost-based threshold, explaining risk to a patient, or forecasting how many readmissions to expect next month.</p>
+  <p>A <strong>reliability diagram</strong> bins the predictions and plots mean predicted risk against the observed rate. A calibrated model follows the diagonal.</p>
+  <div class="common-pitfall"><code>class_weight="balanced"</code>, oversampling and SMOTE are often used to "fix" imbalance. They can raise recall at a 0.5 threshold, but they push every probability up, so the scores stop meaning what they say. If you use them, recalibrate. Usually it is simpler to leave the data alone and move the threshold.</div>
+  <div class="code-container"><button class="copy-btn" data-clipboard-target="#c_calib">Copy</button><pre class="code-block" id="c_calib"><code>from sklearn.base import clone
+cand = {
+    &quot;final model&quot;: final,
+    &quot;final + class_weight=&#x27;balanced&#x27;&quot;: clone(final).set_params(model__class_weight=&quot;balanced&quot;).fit(X_dev, y_dev),
+}
+cand[&quot;balanced, then recalibrated (isotonic)&quot;] = CalibratedClassifierCV(
+    clone(final).set_params(model__class_weight=&quot;balanced&quot;), method=&quot;isotonic&quot;,
+    cv=list(StratifiedGroupKFold(5, shuffle=True, random_state=1).split(X_dev, y_dev, g_dev))).fit(X_dev, y_dev)
+
+plt.figure(figsize=(5.5, 5))
+plt.plot([0, 1], [0, 1], &quot;k--&quot;, lw=1, label=&quot;perfectly calibrated&quot;)
+for name, m in cand.items():
+    p = m.predict_proba(X_test)[:, 1]
+    frac, mean_pred = calibration_curve(y_test, p, n_bins=10, strategy=&quot;quantile&quot;)
+    plt.plot(mean_pred, frac, &quot;o-&quot;, label=f&quot;{name}&quot;)
+    print(f&quot;{name:42s} mean predicted {p.mean():.3f} | observed {y_test.mean():.3f} | &quot;
+          f&quot;Brier {metrics.brier_score_loss(y_test, p):.4f} | AUC {metrics.roc_auc_score(y_test, p):.3f}&quot;)
+plt.xlabel(&quot;mean predicted risk&quot;); plt.ylabel(&quot;observed readmission rate&quot;); plt.legend(fontsize=8)
+plt.title(&quot;Reliability diagram (test set)&quot;); plt.show()</code></pre></div><div class="output-label">Output</div><div class="output-block">final model                                mean predicted 0.174 | observed 0.164 | Brier 0.1174 | AUC 0.764
+final + class_weight=&#x27;balanced&#x27;            mean predicted 0.429 | observed 0.164 | Brier 0.1975 | AUC 0.763
+balanced, then recalibrated (isotonic)     mean predicted 0.175 | observed 0.164 | Brier 0.1177 | AUC 0.765</div>
+  <img class="figure" src="img/m07_calibration.png" alt="Reliability diagram: the final model and the recalibrated model follow the diagonal; the class-weighted model lies far below it" loading="lazy"><p class="figure-caption">The class-weighted model ranks as well as the others but predicts about 0.43 on average when the real rate is about 0.16.</p>
+  <p>Fixes for a miscalibrated model: <code>CalibratedClassifierCV</code> with <code>method="sigmoid"</code> (Platt scaling, good for small data) or <code>"isotonic"</code> (flexible, needs more data), fitted with cross-validation, never on the test set.</p>
+</div>
+
+</div>
+<!-- ================= 7. THRESHOLDS &AMP; COSTS ================= -->
+<div id="thresh" class="module-content">
+
+<div class="panel section">
+  <h3><i class="fas fa-coins"></i> 7.1 The threshold is a business decision</h3>
+  <p>Finance gives you three numbers: the program costs <strong>$400</strong> per enrolled patient; it prevents <strong>25%</strong> of readmissions among enrolled patients who would have been readmitted; a readmission costs the hospital about <strong>$12,000</strong>.</p>
+  <div class="worked"><h5>Worked by hand: the cost-based threshold</h5>
+  <p>Enrolling a patient with true risk p saves on average p × 0.25 × $12,000 = $3,000 × p and costs $400. Enrolling pays off when 3,000 p &gt; 400, that is when <b>p &gt; 400 / 3,000 = 0.133</b>.</p>
+  <p>This only works if p is a calibrated probability. With the class-weighted scores from Section 6 the same rule would enroll almost everyone.</p></div>
+  <p><strong>Capacity</strong> changes the question. The team can enroll about 15% of discharges, so the rule becomes "enroll the top 15% by risk", and you report what that group is worth.</p>
+  <div class="code-container"><button class="copy-btn" data-clipboard-target="#c_costs">Copy</button><pre class="code-block" id="c_costs"><code>p_cal = cand[&quot;balanced, then recalibrated (isotonic)&quot;].predict_proba(X_test)[:, 1]
+p_use = p_test                                    # the final model is not class-weighted, so it is well calibrated
+COST, EFFECT, READMIT_COST = 400, 0.25, 12_000
+
+def dollars(y, p, thr):
+    flag = p &gt;= thr
+    tp = int((flag &amp; (y == 1)).sum()); fp = int((flag &amp; (y == 0)).sum())
+    return tp * EFFECT * READMIT_COST - (tp + fp) * COST, flag.mean(), tp
+
+rows = []
+for thr in [0.05, 0.10, 0.133, 0.20, 0.30, 0.40]:
+    net, share, tp = dollars(y_test.values, p_use, thr)
+    rows.append({&quot;threshold&quot;: thr, &quot;enrolled %&quot;: round(100 * share, 1), &quot;readmissions reached&quot;: tp,
+                 &quot;net savings $&quot;: int(round(net, -2))})
+k = int(0.15 * len(y_test)); thr15 = np.sort(p_use)[::-1][k - 1]
+net, share, tp = dollars(y_test.values, p_use, thr15)
+rows.append({&quot;threshold&quot;: round(thr15, 3), &quot;enrolled %&quot;: round(100 * share, 1), &quot;readmissions reached&quot;: tp,
+             &quot;net savings $&quot;: int(round(net, -2))})
+print(pd.DataFrame(rows).to_string(index=False))
+print(f&quot;\nlast row = top 15% capacity rule; precision there {tp / (share * len(y_test)):.3f}, &quot;
+      f&quot;recall {tp / y_test.sum():.3f}&quot;)</code></pre></div><div class="output-label">Output</div><div class="output-block"> threshold  enrolled %  readmissions reached  net savings $
+     0.050        82.0                   112         104400
+     0.100        58.6                   100         134400
+     0.133        47.3                    92         142400
+     0.200        29.9                    72         131600
+     0.300        17.7                    52         106000
+     0.400         9.9                    35          77000
+     0.331        14.9                    46          96000
+
+last row = top 15% capacity rule; precision there 0.438, recall 0.397</div>
+  <ul>
+    <li>Net savings peak at the cost-based threshold (0.133), as the hand calculation predicts, because the probabilities are calibrated.</li>
+    <li>That threshold would enroll almost half of all patients. Under the capacity limit (threshold about 0.33) the program still saves money, and the enrolled patients are readmitted at almost three times the average rate.</li>
+    <li>The difference between the two rows is what extra capacity would be worth: a number you can take to management.</li>
+  </ul>
+</div>
+<div class="panel section">
+  <h3><i class="fas fa-chart-area"></i> 7.2 Decision curves</h3>
+  <p><strong>Net benefit</strong> at threshold p<sub>t</sub> is TP/n − FP/n × p<sub>t</sub>/(1 − p<sub>t</sub>): true positives found, minus false positives weighted by how much they cost at that threshold. Plot it for the model, for "enroll everyone" and for "enroll no one". A model is worth using over the range of thresholds where it beats both.</p>
+  <div class="code-container"><button class="copy-btn" data-clipboard-target="#c_dca">Copy</button><pre class="code-block" id="c_dca"><code>def net_benefit(y, p, pt):
+    flag = p &gt;= pt; n = len(y)
+    tp = (flag &amp; (y == 1)).sum(); fp = (flag &amp; (y == 0)).sum()
+    return tp / n - fp / n * pt / (1 - pt)
+
+pts = np.linspace(0.02, 0.5, 49)
+yv = y_test.values
+plt.figure(figsize=(7, 4))
+plt.plot(pts, [net_benefit(yv, p_use, t) for t in pts], label=&quot;final model&quot;)
+plt.plot(pts, [net_benefit(yv, np.ones_like(p_use), t) for t in pts], label=&quot;enroll everyone&quot;)
+plt.axhline(0, color=&quot;k&quot;, lw=1, label=&quot;enroll no one&quot;)
+plt.axvline(0.133, color=&quot;gray&quot;, ls=&quot;:&quot;, label=&quot;cost-based threshold 0.133&quot;)
+plt.ylim(-0.05, 0.17); plt.xlabel(&quot;threshold probability&quot;); plt.ylabel(&quot;net benefit&quot;)
+plt.title(&quot;Decision curve (test set)&quot;); plt.legend(); plt.show()</code></pre></div>
+  <img class="figure" src="img/m07_decision_curve.png" alt="Decision curve: the model&#x27;s net benefit is above both enroll-everyone and enroll-no-one for thresholds from about 0.05 to 0.5" loading="lazy"><p class="figure-caption">Decision curve analysis is widely used in clinical prediction papers; it turns AUC into the question decision-makers ask.</p>
+</div>
+
+</div>
+<!-- ================= 8. REPORTING ================= -->
+<div id="report" class="module-content">
+
+<div class="panel section">
+  <h3><i class="fas fa-ruler-combined"></i> 8.1 Confidence intervals with the bootstrap</h3>
+  <p>The test set is a sample, so every metric has sampling error. The <strong>bootstrap</strong> resamples the test rows with replacement (here 500 times), recomputes the metric each time, and takes the middle 95% as a confidence interval. Bootstrap the <em>difference</em> between two models to see whether one is really better.</p>
+  <div class="code-container"><button class="copy-btn" data-clipboard-target="#c_boot">Copy</button><pre class="code-block" id="c_boot"><code>p_lr = other.predict_proba(X_test)[:, 1]          # the runner-up model
+rng = np.random.default_rng(0)
+yv = y_test.values
+boot = []
+for _ in range(500):
+    i = rng.integers(0, len(yv), len(yv))
+    a_hgb = metrics.roc_auc_score(yv[i], p_use[i]); a_lr = metrics.roc_auc_score(yv[i], p_lr[i])
+    boot.append((a_hgb, a_lr, a_hgb - a_lr, metrics.average_precision_score(yv[i], p_use[i])))
+boot = np.array(boot)
+lo, hi = np.percentile(boot, [2.5, 97.5], axis=0)
+print(f&quot;final  ROC-AUC {metrics.roc_auc_score(yv, p_use):.3f}  (95% CI {lo[0]:.3f} to {hi[0]:.3f})&quot;)
+print(f&quot;runner-up ROC-AUC {metrics.roc_auc_score(yv, p_lr):.3f}  (95% CI {lo[1]:.3f} to {hi[1]:.3f})&quot;)
+print(f&quot;difference   {metrics.roc_auc_score(yv, p_use) - metrics.roc_auc_score(yv, p_lr):.3f}  (95% CI {lo[2]:.3f} to {hi[2]:.3f})&quot;)
+print(f&quot;final  PR-AUC  {metrics.average_precision_score(yv, p_use):.3f}  (95% CI {lo[3]:.3f} to {hi[3]:.3f})&quot;)</code></pre></div><div class="output-label">Output</div><div class="output-block">final  ROC-AUC 0.764  (95% CI 0.718 to 0.805)
+runner-up ROC-AUC 0.751  (95% CI 0.703 to 0.795)
+difference   0.013  (95% CI -0.013 to 0.037)
+final  PR-AUC  0.429  (95% CI 0.342 to 0.522)</div>
+  <p>Each AUC is uncertain by about ±0.04, because the test set has about 700 discharges and only about 115 readmissions. The interval for the difference includes 0, so the test set cannot tell the two models apart, which supports keeping the simpler one.</p>
+</div>
+<div class="panel section">
+  <h3><i class="fas fa-file-lines"></i> 8.2 An evaluation summary a manager can read</h3>
+  <table class="detailed-table">
+    <tbody>
+      <tr><td><b>Question</b></td><td>Which discharged patients should the transitional-care team enroll?</td></tr>
+      <tr><td><b>Data</b></td><td>synthetic discharges, Jan 2023 to Dec 2024; test = new patients, Jul to Dec 2024</td></tr>
+      <tr><td><b>Model</b></td><td>logistic regression in a scikit-learn pipeline; tied with tuned gradient boosting in patient-grouped 5-fold CV</td></tr>
+      <tr><td><b>Ranking</b></td><td>ROC-AUC and PR-AUC with 95% bootstrap intervals</td></tr>
+      <tr><td><b>Calibration</b></td><td>mean predicted risk within about 0.01 of the observed rate</td></tr>
+      <tr><td><b>Operating point</b></td><td>top 15% of risk (team capacity): almost 3 times the base readmission rate</td></tr>
+      <tr><td><b>Value</b></td><td>expected net savings at that operating point, and what more capacity would add</td></tr>
+      <tr><td><b>Limits</b></td><td>synthetic data; check performance by patient group (Module 9); monitor after launch (Module 14)</td></tr>
+    </tbody>
+  </table>
+</div>
+
+</div>
+<!-- ================= 9. EXERCISES &AMP; SUMMARY ================= -->
+<div id="ex" class="module-content">
+
+<div class="panel section">
+  <h3><i class="fas fa-dumbbell"></i> 9.1 Exercises</h3>
+  <div class="exercise">
+    <p><strong>Exercise 1.</strong> A colleague reports ROC-AUC 0.93 for a readmission model trained with a random 80/20 split of all rows. One feature is "number of readmissions in the patient's record". Name two reasons the score is probably too high, and how you would re-evaluate.</p>
+    <details class="solution"><summary>Show solution</summary>
+      <ol><li><b>Patient overlap:</b> a random row split puts the same patients on both sides, so the model partly recognizes people. Use a split grouped by patient.</li>
+      <li><b>Target leakage:</b> "readmissions in the record" probably counts stays after this discharge, including the one being predicted. Rebuild it as "admissions in the 12 months before this admission".</li>
+      <li>Then test on a later period, and expect an honest AUC around 0.75 on data like ours.</li></ol>
+    </details>
+  </div>
+  <div class="exercise" style="margin-top:16px">
+    <p><strong>Exercise 2.</strong> The program cost drops to $250 and it now prevents 30% of readmissions (readmission cost $12,000). What is the new cost-based threshold, and roughly what share of patients would it enroll?</p>
+    <details class="solution"><summary>Show solution</summary>
+      <p>Threshold = 250 / (0.30 × 12,000) = 250 / 3,600 = <b>0.069</b>. Cheaper, more effective programs justify enrolling more people:</p>
+      <div class="output-label">Output</div><div class="output-block">threshold = 250 / 3,600 = 0.069; enrolls 72.2% of discharges; net savings $250,500</div>
+    </details>
+  </div>
+  <div class="exercise" style="margin-top:16px">
+    <p><strong>Exercise 3.</strong> In the notebook, replace the logistic regression with the tuned gradient boosting model and redo Sections 6 and 7. Does the best threshold move? Why should it not, if both models are calibrated?</p>
+  </div>
+</div>
+<div class="panel section">
+  <h3><i class="fas fa-list-check"></i> 9.2 Summary</h3>
+  <ul>
+    <li>Frame first: who acts, when, on what label, with what capacity and costs.</li>
+    <li>Split like you will deploy: grouped by patient and forward in time. A correct split does not fix target leakage; point-in-time features do.</li>
+    <li>Keep every preprocessing step in a pipeline; use cross-validation to choose and tune; touch the test set once.</li>
+    <li>For rare outcomes, report PR-AUC next to ROC-AUC and never judge by accuracy.</li>
+    <li>Check calibration; avoid class weights when the probabilities will be used, or recalibrate.</li>
+    <li>Choose the threshold from costs and capacity; report results with confidence intervals; prefer the simpler model when scores tie.</li>
+  </ul>
+  <p><strong>Next:</strong> <a href="Module12.html">Module 8</a> builds and selects better features, and Module 9 explains this model's predictions and checks it for fairness.</p>
+</div>
+
+</div>
+
+  <footer><p>🎯 Module 7: Model Evaluation, Validation &amp; Tuning · IAF 604 · UNC Greensboro</p></footer>
+</div>
+<script>
+  const body = document.body;
+  const themeBtn = document.getElementById('themeToggle');
+  function setTheme(theme) { body.setAttribute('data-theme', theme); try { localStorage.setItem('c604-theme', theme); } catch (e) {} themeBtn.querySelector('.label').textContent = theme === 'day' ? 'Day Mode' : 'Night Mode'; }
+  themeBtn.addEventListener('click', () => setTheme(body.getAttribute('data-theme') === 'day' ? 'night' : 'day'));
+  let savedTheme = 'night'; try { savedTheme = localStorage.getItem('c604-theme') || 'night'; } catch (e) {}
+  setTheme(savedTheme);
+  document.querySelectorAll('.nav-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.nav-btn').forEach(b => { b.classList.remove('active'); b.setAttribute('aria-selected', 'false'); });
+      document.querySelectorAll('.module-content').forEach(c => c.classList.remove('active'));
+      btn.classList.add('active'); btn.setAttribute('aria-selected', 'true');
+      document.getElementById(btn.dataset.module).classList.add('active');
+      window.scrollTo({ top: document.querySelector('.module-nav').offsetTop - 70, behavior: 'smooth' });
+    });
+  });
+  document.querySelectorAll('[data-goto]').forEach(a => a.addEventListener('click', e => {
+    e.preventDefault(); document.querySelector('.nav-btn[data-module="' + a.dataset.goto + '"]').click();
+  }));
+  if (typeof ClipboardJS !== 'undefined') {
+    const clip = new ClipboardJS('.copy-btn');
+    clip.on('success', e => { const t = e.trigger.textContent; e.trigger.textContent = 'Copied!'; setTimeout(() => e.trigger.textContent = t, 1200); e.clearSelection(); });
+  }
+  document.querySelectorAll('.quiz-q').forEach(q => {
+    q.querySelectorAll('input[type=radio]').forEach(r => r.addEventListener('change', () => {
+      const fb = q.querySelector('.quiz-feedback');
+      const ok = r.value === q.dataset.answer;
+      fb.innerHTML = (ok ? '✓ Correct. ' : '✗ Not quite. ') + q.dataset.explain;
+      fb.style.color = ok ? 'var(--success)' : 'var(--danger)';
+      fb.style.padding = '8px';
+    }));
+  });
+</script>
+<!-- c604-kc:start -->
+<div class="c604-quiz c604-static" id="knowledge-check" role="region" aria-labelledby="c604-kc-title">
+<details class="c604-kcwrap"><summary class="c604-kcsum"><h2 id="c604-kc-title">Check your knowledge: Module 7</h2><span class="c604-kcscore">10 questions</span><span class="c604-kchint" aria-hidden="true"></span></summary><div class="c604-kcbody">
+<p>10 questions on Model Evaluation, Validation &amp; Tuning. Work out your answer, then open Show answer to check it.</p>
+<ol class="c604-qlist">
+<li class="c604-q"><p class="c604-qtext">Q1. A readmission model reaches 84% accuracy on data where 16% of discharges are readmitted. What can you conclude?</p><ol class="c604-sopts"><li>A) The model is excellent</li><li>B) Nothing yet: predicting &#x27;no&#x27; for everyone already gives 84% accuracy</li><li>C) The model is calibrated</li><li>D) The model has no leakage</li></ol><details><summary>Show answer</summary><p><b>Answer: B) Nothing yet: predicting &#x27;no&#x27; for everyone already gives 84% accuracy.</b> With 16% prevalence, the do-nothing baseline is 84% accurate. Compare with the baseline and use PR-AUC, precision and recall instead.</p></details></li>
+<li class="c604-q"><p class="c604-qtext">Q2. Patients appear several times in a discharge dataset. Which split keeps the test score honest about new patients?</p><ol class="c604-sopts"><li>A) A random split of rows</li><li>B) A split grouped by patient, so each patient is only in train or only in test</li><li>C) Sorting by patient ID and taking the first 80%</li><li>D) Stratifying on the readmission label only</li></ol><details><summary>Show answer</summary><p><b>Answer: B) A split grouped by patient, so each patient is only in train or only in test.</b> A grouped split (GroupKFold, StratifiedGroupKFold, GroupShuffleSplit) stops the model from scoring well by recognizing patients it saw in training.</p></details></li>
+<li class="c604-q"><p class="c604-qtext">Q3. A feature is each patient&#x27;s readmission rate computed over all of their stays. Why does a correct grouped or time-based split not fix the problem?</p><ol class="c604-sopts"><li>A) Because the split is too small</li><li>B) Because the feature itself contains the label (target leakage); only building it from data before the prediction time fixes it</li><li>C) Because grouped splits are only for regression</li><li>D) It does fix it</li></ol><details><summary>Show answer</summary><p><b>Answer: B) Because the feature itself contains the label (target leakage); only building it from data before the prediction time fixes it.</b> Target leakage lives inside the feature. Rebuild features point-in-time: only information recorded before discharge.</p></details></li>
+<li class="c604-q"><p class="c604-qtext">Q4. Why should scaling and imputation be inside the Pipeline that you cross-validate?</p><ol class="c604-sopts"><li>A) It runs faster</li><li>B) So they are fitted on the training folds only, which keeps the CV score free of preprocessing leakage</li><li>C) Because StandardScaler cannot be used alone</li><li>D) So the model needs fewer features</li></ol><details><summary>Show answer</summary><p><b>Answer: B) So they are fitted on the training folds only, which keeps the CV score free of preprocessing leakage.</b> Any step that learns from data (means, medians, categories, selected features) must be learned without seeing the validation fold.</p></details></li>
+<li class="c604-q"><p class="c604-qtext">Q5. Of 1,000 discharges, 160 are readmitted. A model flags 200 patients and 80 of them are readmitted. What is its precision?</p><details><summary>Show answer</summary><p><b>Answer: 0.4.</b> Precision = TP / flagged = 80 / 200 = 0.40.</p></details></li>
+<li class="c604-q"><p class="c604-qtext">Q6. Same model: 160 readmissions, 80 of them flagged. What is the recall?</p><details><summary>Show answer</summary><p><b>Answer: 0.5.</b> Recall = TP / all positives = 80 / 160 = 0.50.</p></details></li>
+<li class="c604-q"><p class="c604-qtext">Q7. What does a random (no-skill) model score on PR-AUC (average precision)?</p><ol class="c604-sopts"><li>A) 0.5</li><li>B) 0</li><li>C) About the prevalence of the positive class</li><li>D) 1</li></ol><details><summary>Show answer</summary><p><b>Answer: C) About the prevalence of the positive class.</b> A random ranking has precision equal to the base rate at every recall level, so its PR-AUC is about the prevalence (0.16 here).</p></details></li>
+<li class="c604-q"><p class="c604-qtext">Q8. A model trained with class_weight=&#x27;balanced&#x27; has the same AUC as the plain model but predicts an average risk of 0.43 when the real rate is 0.16. What is wrong?</p><ol class="c604-sopts"><li>A) Nothing</li><li>B) Its ranking is worse</li><li>C) Its probabilities are miscalibrated (too high), so they cannot be read as risks or compared with a cost threshold</li><li>D) It is overfitting</li></ol><details><summary>Show answer</summary><p><b>Answer: C) Its probabilities are miscalibrated (too high), so they cannot be read as risks or compared with a cost threshold.</b> Class weights shift probabilities. AUC only measures ranking. Recalibrate (CalibratedClassifierCV) or train without weights and move the threshold.</p></details></li>
+<li class="c604-q"><p class="c604-qtext">Q9. A program costs $400 per patient and prevents 25% of readmissions that cost $12,000. Above what calibrated risk does enrolling a patient pay off?</p><details><summary>Show answer</summary><p><b>Answer: 0.133.</b> Benefit = p × 0.25 × 12,000 = 3,000p. Enroll when 3,000p &gt; 400, so p &gt; 400 / 3,000 ≈ 0.133.</p></details></li>
+<li class="c604-q"><p class="c604-qtext">Q10. The bootstrap 95% CI for the AUC difference between two models is −0.013 to 0.037. What should you do?</p><ol class="c604-sopts"><li>A) Pick the model with the higher AUC: it is better</li><li>B) Treat them as tied on this test set and prefer the simpler, easier-to-explain model</li><li>C) Retune on the test set until the interval excludes 0</li><li>D) Report only the higher AUC</li></ol><details><summary>Show answer</summary><p><b>Answer: B) Treat them as tied on this test set and prefer the simpler, easier-to-explain model.</b> The interval includes 0, so the data cannot tell them apart. Simpler models are cheaper to explain, run and monitor.</p></details></li>
+</ol>
+</div></details>
+</div>
+<!-- c604-kc:end -->
+<!-- c604-lab:start -->
+<section class="c604-lab" id="python-lab" data-lab="labs/m07.json" aria-labelledby="python-lab-title">
+  <h2 id="python-lab-title">Python Lab: run this module's code in your browser</h2>
+  <p>Pick a sample, edit it and press <b>Run</b> (or Ctrl+Enter). Python, NumPy, pandas, scikit-learn and matplotlib run right here in the page; nothing to install. The first run downloads Python, which takes 10 to 30 seconds. The last sample in the list is the starter code for this module's assignment.</p>
+  <noscript><p class="c604-note">The Python Lab needs JavaScript. You can run the same code in this module's Colab notebook.</p></noscript>
+</section>
+<section class="c604-asg" id="assignment" aria-labelledby="assignment-title">
+  <h2 id="assignment-title">Module 7 Assignment: Evaluate a Readmission Model the Way a Hospital Would</h2>
+  <div class="c604-meta"><span><b>Points:</b> 100</span><span><b>Due:</b> [Instructor: add the due date]</span><span><b>Estimated time:</b> 5 to 6 hours</span><span><b>Dataset:</b> <code>data/readmissions.csv</code></span></div>
+  <p>The care-management director asks for a model that picks which discharged patients get a pharmacist phone call. The call program costs <b>$120 per patient</b>, prevents about <b>15%</b> of readmissions among patients who would have been readmitted, and the pharmacists can call about <b>10% of discharges</b>. A readmission costs about <b>$12,000</b>. Build, evaluate and recommend a model, with an honest estimate of how well it will do on future patients.</p>
+  <div class="c604-links"><b>Starter notebook:</b> <a href="https://colab.research.google.com/github/ali2449/604_ML/blob/main/assignments/Module07_Assignment.ipynb" target="_blank" rel="noopener"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open the assignment in Colab"></a> <a href="assignments/Module07_Assignment.ipynb" download="Module07_Assignment.ipynb">Download .ipynb</a> <a href="https://github.com/ali2449/604_ML/blob/main/assignments/Module07_Assignment.ipynb" target="_blank" rel="noopener">View on GitHub</a> <a href="#python-lab">Try the starter code in the Python Lab</a></div>
+  <h3>Learning objectives</h3>
+  <ul>
+    <li>Frame a prediction problem around a decision, a prediction time and a capacity limit.</li>
+    <li>Find leakage and build a split that matches deployment (grouped by patient and forward in time).</li>
+    <li>Compare and tune full pipelines with patient-grouped cross-validation.</li>
+    <li>Evaluate with PR-AUC, ROC-AUC, Brier score and a reliability diagram.</li>
+    <li>Choose an operating threshold from costs and capacity and report it with a confidence interval.</li>
+  </ul>
+  <h3>Dataset</h3>
+  <ul>
+    <li><a href="data/readmissions.csv"><code>data/readmissions.csv</code></a>: Synthetic hospital discharges with features known at discharge and the 30-day readmission label. Use discharges from 2023 and 2024 only. The setup cell adds two extra columns for the leakage audit.</li>
+  </ul>
+  <h3>Tasks</h3>
+  <div class="c604-task">
+    <h4><span>Task 1: Frame the problem and the baseline</span><span class="c604-pts">10 pts</span></h4>
+    <p>Write the framing before you model.</p>
+    <ol><li>In a markdown cell, state: who acts on the score and how, the unit of prediction, the prediction time, the label, the capacity limit and the costs.</li><li>Compute the prevalence, the accuracy of predicting 'no readmission' for everyone, and the number of discharges per patient.</li></ol>
+    <p><b>Answer in writing:</b></p><ul><li>Why is accuracy a poor metric for this decision? Use your numbers.</li></ul>
+  </div>
+  <div class="c604-task">
+    <h4><span>Task 2: Leakage audit and a deployment-like split</span><span class="c604-pts">15 pts</span></h4>
+    <p>Decide which features could exist at discharge, then build the split you will use for the rest of the assignment.</p>
+    <ol><li>For <code>days_until_next_admission</code> and <code>n_stays_in_record</code>, explain in one sentence each why they leak. Fit a logistic regression pipeline with and without them on a random 75/25 row split and report both AUCs.</li><li>Build the final split: hold out 30% of patients (<code>GroupShuffleSplit</code>, <code>random_state=7</code>). Development = the other patients' discharges before 2024-07-01; test = the held-out patients' discharges from 2024-07-01. Report sizes and readmission rates.</li></ol>
+    <p><b>Answer in writing:</b></p><ul><li>Which kind of leakage does each feature represent, and would a grouped split have fixed it?</li></ul>
+  </div>
+  <div class="c604-task">
+    <h4><span>Task 3: Compare pipelines with grouped cross-validation</span><span class="c604-pts">20 pts</span></h4>
+    <p>Use one <code>ColumnTransformer</code> for preprocessing and <code>StratifiedGroupKFold(5, shuffle=True, random_state=0)</code> grouped by <code>patient_id</code>.</p>
+    <ol><li>Cross-validate logistic regression, a random forest and <code>HistGradientBoostingClassifier</code> on the development set.</li><li>Report mean ± standard deviation of ROC-AUC and PR-AUC, and the Brier score, in one table.</li></ol>
+    <p><b>Answer in writing:</b></p><ul><li>Is the best model clearly better than the others? Use the fold-to-fold spread in your answer.</li></ul>
+  </div>
+  <div class="c604-task">
+    <h4><span>Task 4: Tune one model honestly</span><span class="c604-pts">15 pts</span></h4>
+    <p>Tune the model family you think is most promising.</p>
+    <ol><li>Run <code>RandomizedSearchCV</code> (at least 12 settings) with the same grouped folds, scoring by average precision.</li><li>Report the best settings and CV score, and choose your final model (tuned or not). Justify the choice in two or three sentences.</li></ol>
+    <p><b>Answer in writing:</b></p><ul><li>Why must the test set stay untouched during tuning?</li></ul>
+  </div>
+  <div class="c604-task">
+    <h4><span>Task 5: Test-set metrics and calibration</span><span class="c604-pts">20 pts</span></h4>
+    <p>Now use the test set, once.</p>
+    <ol><li>Report ROC-AUC, PR-AUC (with the prevalence for comparison), Brier score, and precision and recall at thresholds 0.5, 0.3 and 0.2.</li><li>Plot a reliability diagram (10 quantile bins) for your final model and for the same model trained with <code>class_weight='balanced'</code> (or with oversampling).</li><li>If a model is miscalibrated, recalibrate it with <code>CalibratedClassifierCV</code> using grouped folds of the development set, and show the result.</li></ol>
+    <p><b>Answer in writing:</b></p><ul><li>Explain to a clinician, without jargon, what it means that the model is (or is not) calibrated.</li></ul>
+  </div>
+  <div class="c604-task">
+    <h4><span>Task 6: Threshold, value and recommendation</span><span class="c604-pts">20 pts</span></h4>
+    <p>Turn the model into a decision.</p>
+    <ol><li>Compute the cost-based threshold for the pharmacist call program by hand, and the net savings on the test set at that threshold.</li><li>Apply the capacity limit (top 10% of risk): report the threshold, precision, recall and net savings.</li><li>Bootstrap (at least 300 resamples) a 95% confidence interval for the test ROC-AUC and PR-AUC of your final model.</li><li>Write a recommendation for the director (150 to 200 words): which patients to call, what to expect, the uncertainty, and what you would check before launch.</li></ol>
+  </div>
+  <h3>How to submit: Canvas</h3>
+  <p>Submit online on <b>Canvas</b>: open the Module 7 assignment in the IAF 604 Canvas course and upload your files before the due date. In Colab, use <i>File &rarr; Download &rarr; Download .ipynb</i> to get the notebook file. Name it <code>LastName_FirstName_Module07.ipynb</code> (for example <code>Smith_Jordan_Module07.ipynb</code>) and keep any other file names given below.</p>
+  <p><b>Upload:</b></p>
+  <ul>
+    <li>Your completed notebook, renamed <code>LastName_FirstName_Module07.ipynb</code>, run from top to bottom with all outputs showing.</li>
+    <li>The CV comparison table, the reliability diagram(s) and the threshold table.</li>
+    <li>All written answers and the recommendation in the <b>Your answer</b> cells.</li>
+  </ul>
+  <h3>Grading rubric</h3>
+  <div class="c604-tblwrap"><table><thead><tr><th>Task</th><th>Points</th><th>Full credit looks like</th></tr></thead><tbody>
+    <tr><td>1. Framing and baseline</td><td>10</td><td>Complete framing; correct prevalence and baseline; clear reason accuracy misleads.</td></tr>
+    <tr><td>2. Leakage and split</td><td>15</td><td>Both leaks explained and demonstrated; split built exactly as specified.</td></tr>
+    <tr><td>3. Grouped CV</td><td>20</td><td>Correct pipelines and grouped folds; complete table; spread used in the comparison.</td></tr>
+    <tr><td>4. Tuning</td><td>15</td><td>Honest search on development data only; justified final choice.</td></tr>
+    <tr><td>5. Metrics and calibration</td><td>20</td><td>Correct metrics; readable reliability diagrams; correct recalibration and plain-language explanation.</td></tr>
+    <tr><td>6. Threshold and recommendation</td><td>20</td><td>Correct hand calculation and savings; capacity rule; bootstrap CIs; clear, honest recommendation.</td></tr>
+    <tr><th>Total</th><th>100</th><th></th></tr>
+  </tbody></table></div>
+  <p><i>Write your own code and explanations. If you use an AI assistant or any outside source, say where and how in a short note at the end of your notebook.</i></p>
+</section>
+<script src="js/pylab.js?v=3" defer></script>
+<!-- c604-lab:end -->
+</body>
+</html>

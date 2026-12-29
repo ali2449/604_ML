@@ -153,8 +153,8 @@ hol = pd.to_datetime(["2021-01-01", "2021-07-04", "2021-11-25", "2021-12-25", "2
                       "2025-01-01", "2025-07-04", "2025-11-27", "2025-12-25"])
 is_hol = days.isin(hol).astype(int)
 covid = 1 - 0.18 * np.exp(-tt / 0.35)      # lower visits early in 2021, recovering
-mu = 168 * (1 + 0.035 * tt) * dow_eff * season * (1 + flu) * (1 + heat) * (1 - 0.12 * is_hol) * covid
-visits = rng.negative_binomial(60, 60 / (60 + mu))
+mu = 168 * (1 + 0.035 * tt) * dow_eff * season * (1 + flu) * (1 + heat) * (1 - 0.15 * is_hol) * covid
+visits = rng.negative_binomial(300, 300 / (300 + mu))
 ed = pd.DataFrame({"date": days.date, "visits": visits, "temp_max_f": temp.round(0).astype(int), "is_holiday": is_hol})
 
 os.makedirs(OUT, exist_ok=True)

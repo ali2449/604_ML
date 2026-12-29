@@ -1,114 +1,126 @@
 SPEC = dict(
     num=7,
-    file="Module7.html",
+    file="Evaluation.html",
     nb_name="Module07_Assignment.ipynb",
-    title="Customer Segmentation with Clustering",
+    title="Evaluate a Readmission Model the Way a Hospital Would",
     points=100,
-    est_time="4 to 5 hours",
-    datasets=[("data/m07_customers.csv",
-               "420 synthetic retail customers: age, annual income ($k), spending score (1 to 100), visits per month and share of purchases made online. No labels.")],
-    overview="The marketing team wants customer segments it can target with different campaigns. There is no right answer to look up, "
-             "so you will compare clustering methods with internal metrics and judgment, then turn the clusters into personas the team can use.",
+    est_time="5 to 6 hours",
+    datasets=[("data/readmissions.csv",
+               "Synthetic hospital discharges with features known at discharge and the 30-day readmission label. Use discharges from 2023 and 2024 only. "
+               "The setup cell adds two extra columns for the leakage audit.")],
+    overview="The care-management director asks for a model that picks which discharged patients get a pharmacist phone call. "
+             "The call program costs <b>$120 per patient</b>, prevents about <b>15%</b> of readmissions among patients who would have been readmitted, "
+             "and the pharmacists can call about <b>10% of discharges</b>. A readmission costs about <b>$12,000</b>. "
+             "Build, evaluate and recommend a model, with an honest estimate of how well it will do on future patients.",
     objectives=[
-        "Prepare data for distance-based clustering and explain why scaling matters.",
-        "Choose the number of clusters with the elbow method and silhouette analysis.",
-        "Apply k-means, hierarchical clustering and DBSCAN, and compare them with internal metrics.",
-        "Translate clusters into actionable business personas and check their stability.",
+        "Frame a prediction problem around a decision, a prediction time and a capacity limit.",
+        "Find leakage and build a split that matches deployment (grouped by patient and forward in time).",
+        "Compare and tune full pipelines with patient-grouped cross-validation.",
+        "Evaluate with PR-AUC, ROC-AUC, Brier score and a reliability diagram.",
+        "Choose an operating threshold from costs and capacity and report it with a confidence interval.",
     ],
     setup_code='''import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
-from sklearn.preprocessing import StandardScaler
-from sklearn.cluster import KMeans, AgglomerativeClustering, DBSCAN
-from sklearn.neighbors import NearestNeighbors
-from sklearn.metrics import silhouette_score, silhouette_samples, davies_bouldin_score, calinski_harabasz_score, adjusted_rand_score
-from scipy.cluster.hierarchy import linkage, dendrogram, fcluster
+from sklearn.compose import ColumnTransformer
+from sklearn.pipeline import Pipeline, make_pipeline
+from sklearn.preprocessing import OneHotEncoder, StandardScaler
+from sklearn.impute import SimpleImputer
+from sklearn.linear_model import LogisticRegression
+from sklearn.ensemble import RandomForestClassifier, HistGradientBoostingClassifier
+from sklearn.model_selection import GroupShuffleSplit, StratifiedGroupKFold, cross_validate, RandomizedSearchCV
+from sklearn.calibration import calibration_curve, CalibratedClassifierCV
+from sklearn import metrics
 
 BASE_URL = "https://raw.githubusercontent.com/ali2449/604_ML/main/"
-df = pd.read_csv(BASE_URL + "data/m07_customers.csv")
-features = ["age", "annual_income_k", "spending_score", "visits_per_month", "online_share"]
-print(df.shape)
-df.head()''',
+df = pd.read_csv(BASE_URL + "data/readmissions.csv", parse_dates=["admit_date", "discharge_date"])
+df = df[df["discharge_date"] < "2025-01-01"].sort_values("discharge_date").reset_index(drop=True)
+
+# Two candidate features for the leakage audit (Task 2). Do NOT use them in your final model.
+nxt = df.groupby("patient_id")["admit_date"].shift(-1)
+df["days_until_next_admission"] = (nxt - df["discharge_date"]).dt.days          # NaN if no later stay
+df["n_stays_in_record"] = df.groupby("patient_id")["encounter_id"].transform("count")
+
+NUM = ["age", "adi_decile", "length_of_stay", "charlson_index", "n_medications", "prior_admits_12m",
+       "days_since_last_discharge", "hemoglobin", "sodium", "creatinine", "bun", "hba1c"]
+CAT = ["sex", "insurance", "admission_type", "dx_group", "discharge_disposition"]
+TARGET = "readmit_30d"
+print(df.shape, "| readmission rate", round(df[TARGET].mean(), 3))''',
     tasks=[
-        dict(title="Explore and scale", points=15,
-             text="Look before you cluster.",
-             items=["Show summary statistics and a scatter-plot matrix (or pairwise scatter plots) of the five features.",
-                    "Standardize the features into <code>X</code>.",
-                    "Run k-means (k = 4) on raw and on standardized features and report how many customers change cluster (use the adjusted Rand index)."],
-             code='''# 1.1 Summary and pairwise plots
-# TODO: pd.plotting.scatter_matrix(df[features], figsize=(9, 9))
-
-# 1.2 Standardize
-X = None  # TODO
-
-# 1.3 Raw vs scaled k-means
+        dict(title="Frame the problem and the baseline", points=10,
+             text="Write the framing before you model.",
+             items=["In a markdown cell, state: who acts on the score and how, the unit of prediction, the prediction time, the label, the capacity limit and the costs.",
+                    "Compute the prevalence, the accuracy of predicting 'no readmission' for everyone, and the number of discharges per patient."],
+             code='''# 1.2 Prevalence, do-nothing accuracy, discharges per patient
 # TODO''',
-             questions=["Which feature dominates the raw distances, and why does that make unscaled clustering misleading?"]),
-        dict(title="Choose k for k-means", points=20,
-             text="Use evidence, not a guess.",
-             items=["For k = 2 to 10, record inertia and silhouette score and plot both.",
-                    "For your two best candidate values of k, draw a silhouette plot (silhouette value of each customer, grouped by cluster).",
-                    "Choose k and fit the final k-means model."],
-             code='''# 2.1 Elbow and silhouette for k = 2..10
+             questions=["Why is accuracy a poor metric for this decision? Use your numbers."]),
+        dict(title="Leakage audit and a deployment-like split", points=15,
+             text="Decide which features could exist at discharge, then build the split you will use for the rest of the assignment.",
+             items=["For <code>days_until_next_admission</code> and <code>n_stays_in_record</code>, explain in one sentence each why they leak. Fit a logistic regression pipeline with and without them on a random 75/25 row split and report both AUCs.",
+                    "Build the final split: hold out 30% of patients (<code>GroupShuffleSplit</code>, <code>random_state=7</code>). Development = the other patients' discharges before 2024-07-01; test = the held-out patients' discharges from 2024-07-01. Report sizes and readmission rates."],
+             code='''# 2.1 Leaky vs honest features
 # TODO
 
-# 2.2 Silhouette plots for two candidate k values
-# TODO: silhouette_samples(X, labels)
-
-# 2.3 Final k-means
-best_k = None  # TODO
-kmeans_labels = None  # TODO''',
-             questions=["Explain your choice of k using both plots. Did the elbow and the silhouette agree?"]),
-        dict(title="Hierarchical clustering and DBSCAN", points=25,
-             text="Try two other families of algorithms.",
-             items=["Build a Ward-linkage dendrogram and cut it into the same number of clusters as your k-means.",
-                    "Compare the hierarchical and k-means labels with the adjusted Rand index.",
-                    "For DBSCAN, use a k-distance plot (5th nearest neighbor) to pick <code>eps</code>, then fit DBSCAN and report clusters and noise points.",
-                    "Make one table of silhouette, Davies-Bouldin and Calinski-Harabasz scores for the three methods."],
-             code='''# 3.1 Dendrogram and cut
-# TODO
-
-# 3.2 Agreement with k-means
-# TODO
-
-# 3.3 k-distance plot, then DBSCAN
-# TODO: NearestNeighbors(n_neighbors=5).fit(X).kneighbors(X)
-
-# 3.4 Comparison table
+# 2.2 The split used from here on
+dev, test = None, None  # TODO''',
+             questions=["Which kind of leakage does each feature represent, and would a grouped split have fixed it?"]),
+        dict(title="Compare pipelines with grouped cross-validation", points=20,
+             text="Use one <code>ColumnTransformer</code> for preprocessing and <code>StratifiedGroupKFold(5, shuffle=True, random_state=0)</code> grouped by <code>patient_id</code>.",
+             items=["Cross-validate logistic regression, a random forest and <code>HistGradientBoostingClassifier</code> on the development set.",
+                    "Report mean ± standard deviation of ROC-AUC and PR-AUC, and the Brier score, in one table."],
+             code='''cv = StratifiedGroupKFold(n_splits=5, shuffle=True, random_state=0)
 # TODO''',
-             questions=["Which method would you trust for this data, and what does DBSCAN's noise group tell you about these customers?"]),
-        dict(title="Build personas", points=25,
-             text="Turn your chosen clustering into something marketing can use.",
-             items=["Show the mean of each original (unscaled) feature per cluster, plus cluster size.",
-                    "Make a chart that shows how each cluster differs from the average customer.",
-                    "Give each cluster a short name and a one-sentence description, and propose one marketing action per cluster."],
-             code='''# 4.1 Cluster profiles in original units
+             questions=["Is the best model clearly better than the others? Use the fold-to-fold spread in your answer."]),
+        dict(title="Tune one model honestly", points=15,
+             text="Tune the model family you think is most promising.",
+             items=["Run <code>RandomizedSearchCV</code> (at least 12 settings) with the same grouped folds, scoring by average precision.",
+                    "Report the best settings and CV score, and choose your final model (tuned or not). Justify the choice in two or three sentences."],
+             code='''# 4.1 Random search with grouped CV
 # TODO
 
-# 4.2 Profile chart (standardized means per cluster)
-# TODO''',
-             questions=["Write the persona table: name, size, description, recommended action."]),
-        dict(title="Check stability", points=15,
-             text="Segments are only useful if they do not change every time you rerun the analysis.",
-             items=["Refit your final model with 10 different random seeds and report the adjusted Rand index between each run and the first.",
-                    "Refit on 10 random 80% subsamples and check whether the cluster centers (in original units) stay similar."],
-             code='''# 5.1 Different seeds
+final_model = None  # TODO: refit on the whole development set''',
+             questions=["Why must the test set stay untouched during tuning?"]),
+        dict(title="Test-set metrics and calibration", points=20,
+             text="Now use the test set, once.",
+             items=["Report ROC-AUC, PR-AUC (with the prevalence for comparison), Brier score, and precision and recall at thresholds 0.5, 0.3 and 0.2.",
+                    "Plot a reliability diagram (10 quantile bins) for your final model and for the same model trained with <code>class_weight='balanced'</code> (or with oversampling).",
+                    "If a model is miscalibrated, recalibrate it with <code>CalibratedClassifierCV</code> using grouped folds of the development set, and show the result."],
+             code='''# 5.1 Metrics
 # TODO
 
-# 5.2 Subsamples
+# 5.2 Reliability diagrams
+# TODO
+
+# 5.3 Recalibration (if needed)
 # TODO''',
-             questions=["Are your segments stable enough to build a campaign on? What would you tell the marketing team about their limitations?"]),
+             questions=["Explain to a clinician, without jargon, what it means that the model is (or is not) calibrated."]),
+        dict(title="Threshold, value and recommendation", points=20,
+             text="Turn the model into a decision.",
+             items=["Compute the cost-based threshold for the pharmacist call program by hand, and the net savings on the test set at that threshold.",
+                    "Apply the capacity limit (top 10% of risk): report the threshold, precision, recall and net savings.",
+                    "Bootstrap (at least 300 resamples) a 95% confidence interval for the test ROC-AUC and PR-AUC of your final model.",
+                    "Write a recommendation for the director (150 to 200 words): which patients to call, what to expect, the uncertainty, and what you would check before launch."],
+             code='''COST, EFFECT, READMIT_COST, CAPACITY = 120, 0.15, 12_000, 0.10
+# 6.1 Cost-based threshold and savings
+# TODO
+
+# 6.2 Capacity rule
+# TODO
+
+# 6.3 Bootstrap confidence intervals
+# TODO'''),
     ],
     deliverables=[
         "Your completed <code>Module07_Assignment.ipynb</code>, run from top to bottom with all outputs showing.",
-        "The persona table and all written answers.",
-        "Labeled plots: elbow and silhouette, silhouette plots, dendrogram, k-distance plot, profile chart.",
+        "The CV comparison table, the reliability diagram(s) and the threshold table.",
+        "All written answers and the recommendation in the <b>Your answer</b> cells.",
     ],
     rubric=[
-        ("1. Explore and scale", 15, "Clear exploration, correct scaling, raw vs scaled comparison explained."),
-        ("2. Choose k", 20, "Both criteria computed and plotted, silhouette plots, a justified k."),
-        ("3. Other methods", 25, "Correct dendrogram cut, k-distance-based eps, complete comparison table, thoughtful interpretation."),
-        ("4. Personas", 25, "Accurate profiles, informative chart, clear names, descriptions and actions."),
-        ("5. Stability", 15, "Seed and subsample checks done correctly with an honest conclusion."),
+        ("1. Framing and baseline", 10, "Complete framing; correct prevalence and baseline; clear reason accuracy misleads."),
+        ("2. Leakage and split", 15, "Both leaks explained and demonstrated; split built exactly as specified."),
+        ("3. Grouped CV", 20, "Correct pipelines and grouped folds; complete table; spread used in the comparison."),
+        ("4. Tuning", 15, "Honest search on development data only; justified final choice."),
+        ("5. Metrics and calibration", 20, "Correct metrics; readable reliability diagrams; correct recalibration and plain-language explanation."),
+        ("6. Threshold and recommendation", 20, "Correct hand calculation and savings; capacity rule; bootstrap CIs; clear, honest recommendation."),
     ],
 )

@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Module 9: Interpretability, Fairness &amp; Responsible AI | IAF 604</title>
+  <meta name="description" content="IAF 604 Module 9: odds ratios, permutation importance, partial dependence and ICE, SHAP values, group fairness metrics, proxies and label bias, HIPAA, model cards and AI governance." />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/clipboard@2.0.11/dist/clipboard.min.js"></script>
+  <style>
+    :root {
+      --bg0: #070A12; --bg1: #0B1020; --panel: #0F172A; --panel2: #0B1226;
+      --text: #EAF0FF; --muted: rgba(234,240,255,0.75); --border: rgba(148,163,184,0.14);
+      --primary: #60A5FA; --secondary: #A78BFA; --success: #34D399; --danger: #FB7185;
+      --warning: #FBBF24; --radius: 16px; --mono: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', monospace;
+    }
+    [data-theme="day"] {
+      --bg0: #F8FAFC; --bg1: #F1F5F9; --panel: #FFFFFF; --panel2: #F8FAFC;
+      --text: #0F172A; --muted: rgba(15,23,42,0.75); --border: rgba(148,163,184,0.25);
+      --primary: #2563EB; --secondary: #7C3AED;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg0); color: var(--text); line-height: 1.7;
+      transition: background 0.3s, color 0.3s;
+    }
+    .container { max-width: 1500px; margin: 0 auto; padding: 22px; }
+    .theme-toggle-container { position: fixed; top: 20px; right: 20px; z-index: 1000; }
+    .theme-toggle {
+      display: inline-flex; align-items: center; gap: 10px; padding: 12px 18px;
+      border-radius: 50px; background: var(--panel); border: 1px solid var(--border);
+      cursor: pointer; backdrop-filter: blur(10px);
+    }
+    header {
+      background: linear-gradient(135deg, color-mix(in srgb, var(--panel) 94%, var(--primary) 6%), color-mix(in srgb, var(--panel2) 92%, var(--secondary) 8%));
+      padding: 28px; border-radius: 22px; margin-bottom: 24px; border: 1px solid var(--border);
+    }
+    .badge { display: inline-flex; gap: 10px; padding: 8px 16px; background: color-mix(in srgb, var(--panel2) 84%, transparent); border-radius: 50px; margin-top: 12px; }
+    .module-nav { display: flex; gap: 10px; margin: 20px 0; flex-wrap: wrap; }
+    .nav-btn {
+      padding: 12px 20px; border-radius: 50px; background: var(--panel);
+      border: 1px solid var(--border); color: var(--text); font-weight: 600; cursor: pointer;
+      transition: all 0.2s;
+    }
+    .nav-btn.active { background: linear-gradient(135deg, var(--primary), var(--secondary)); color: white; border: none; }
+    .module-content { display: none; animation: fadeIn 0.4s ease; }
+    .module-content.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    .panel { background: var(--panel); border-radius: var(--radius); border: 1px solid var(--border); margin-bottom: 24px; overflow: hidden; }
+    .section { padding: 24px; }
+    .section h3 { font-size: 1.5rem; margin-bottom: 20px; display: flex; gap: 12px; border-bottom: 1px solid var(--border); padding-bottom: 12px; }
+    .section h4 { font-size: 1.2rem; margin: 20px 0 12px 0; color: var(--primary); }
+    .info-box, .pro-tip, .common-pitfall, .explanation-box, .performance-box {
+      padding: 20px; margin: 20px 0; border-radius: 0 var(--radius) var(--radius) 0; position: relative;
+    }
+    .info-box { border-left: 4px solid var(--primary); background: rgba(96,165,250,0.05); }
+    .info-box::before { content: '📖 Key Concept'; position: absolute; top: -10px; left: 20px; background: var(--panel); padding: 0 10px; font-size: 12px; }
+    .pro-tip { border-left: 4px solid var(--success); background: rgba(52,211,153,0.05); }
+    .pro-tip::before { content: '💡 Pro Tip'; position: absolute; top: -10px; left: 20px; background: var(--panel); padding: 0 10px; }
+    .common-pitfall { border-left: 4px solid var(--danger); background: rgba(251,113,133,0.05); }
+    .common-pitfall::before { content: '⚠️ Watch Out!'; position: absolute; top: -10px; left: 20px; background: var(--panel); padding: 0 10px; }
+    .performance-box { border-left: 4px solid var(--warning); background: rgba(251,191,36,0.05); }
+    .performance-box::before { content: '📊 Performance Impact'; position: absolute; top: -10px; left: 20px; background: var(--panel); padding: 0 10px; }
+    .concept-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; margin: 20px 0; }
+    .concept-card { background: var(--panel2); padding: 20px; border-radius: var(--radius); border: 1px solid var(--border); }
+    .detailed-table { width: 100%; border-collapse: separate; border-spacing: 0; border-radius: 12px; border: 1px solid var(--border); background: var(--panel2); margin: 16px 0; }
+    .detailed-table th, .detailed-table td { padding: 12px 16px; border-bottom: 1px solid var(--border); text-align: left; }
+    .detailed-table tr:last-child td { border-bottom: none; }
+    .dataframe-table { width: 100%; border-collapse: collapse; font-size: 13px; font-family: var(--mono); background: var(--panel2); border-radius: 12px; overflow: hidden; }
+    .dataframe-table th, .dataframe-table td { padding: 8px 12px; border: 1px solid var(--border); text-align: center; }
+    .dataframe-table th { background: var(--primary); color: white; font-weight: 600; }
+    .code-container { position: relative; margin: 20px 0; }
+    .code-block {
+      background: #1E1E2E; padding: 20px; border-radius: var(--radius); font-family: var(--mono);
+      font-size: 13px; overflow-x: auto; border: 1px solid var(--border);
+      color: #e0e0e0; line-height: 1.5;
+    }
+    [data-theme="day"] .code-block { background: #282C34; color: #ABB2BF; }
+    .copy-btn {
+      position: absolute; top: 10px; right: 10px; background: var(--primary);
+      color: white; border: none; padding: 6px 12px; border-radius: 6px;
+      cursor: pointer; font-size: 12px; z-index: 10;
+    }
+    .keyword { color: #C678DD; } .string { color: #98C379; } .comment { color: #5C6370; font-style: italic; }
+    .function { color: #61AFEF; } .number { color: #D19A66; }
+    .btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 20px; border-radius: 12px; font-weight: 600; cursor: pointer; background: var(--panel); border: 1px solid var(--border); }
+    .btn-primary { background: linear-gradient(135deg, var(--primary), var(--secondary)); color: white; border: none; }
+    .metric-card { background: linear-gradient(135deg, var(--panel2), var(--panel)); padding: 20px; border-radius: var(--radius); text-align: center; border: 1px solid var(--border); }
+    .metric-value { font-size: 32px; font-weight: bold; color: var(--primary); }
+    .math-equation { text-align: center; margin: 15px 0; font-size: 1.1rem; }
+    .badge-success { background: var(--success); color: #000; padding: 4px 8px; border-radius: 20px; font-size: 12px; }
+    footer { text-align: center; margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--border); color: var(--muted); }
+  
+    .output-label { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: -8px 0 6px 4px; }
+    .output-block { background: var(--panel2); border: 1px dashed var(--border); border-radius: 12px; padding: 14px 16px; font-family: var(--mono); font-size: 12.5px; line-height: 1.45; overflow-x: auto; white-space: pre; margin-bottom: 20px; }
+    .section p { margin: 10px 0; }
+    .section ul, .section ol { margin: 10px 0 10px 24px; }
+    .pipeline { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 18px 0; }
+    .pipeline .step { background: var(--panel2); border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px; font-weight: 600; }
+    .pipeline .arrow { color: var(--muted); }
+    .playground textarea, .playground input[type=text] { width: 100%; background: var(--panel2); color: var(--text); border: 1px solid var(--border); border-radius: 12px; padding: 12px; font: 14px/1.5 var(--mono); }
+    .playground label { margin-right: 16px; white-space: nowrap; }
+    .playground select { background: var(--panel2); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 4px 8px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+    .chip { font-family: var(--mono); font-size: 13px; padding: 3px 10px; border-radius: 20px; background: color-mix(in srgb, var(--primary) 18%, transparent); border: 1px solid color-mix(in srgb, var(--primary) 40%, transparent); }
+    .chip.pos { background: rgba(52,211,153,.18); border-color: rgba(52,211,153,.5); }
+    .chip.neg { background: rgba(251,113,133,.18); border-color: rgba(251,113,133,.5); }
+    .chip.neutral { opacity: .55; }
+    .stat-row { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 8px; color: var(--muted); font-size: 14px; }
+    .meter { height: 14px; border-radius: 10px; background: linear-gradient(90deg, var(--danger), var(--warning), var(--success)); position: relative; margin: 14px 0 6px; }
+    .meter .needle { position: absolute; top: -5px; width: 4px; height: 24px; background: var(--text); border-radius: 2px; transform: translateX(-2px); transition: left .3s; }
+    .exercise { border: 1px solid var(--secondary); border-radius: var(--radius); padding: 20px; background: color-mix(in srgb, var(--secondary) 6%, transparent); }
+    details.solution { margin-top: 16px; }
+    details.solution summary { cursor: pointer; font-weight: 600; color: var(--primary); }
+    .quiz-q { background: var(--panel2); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 18px; margin: 14px 0; }
+    .quiz-q label { display: block; margin: 6px 0; cursor: pointer; }
+    .quiz-feedback { margin-top: 8px; border-radius: 8px; }
+    .nav-btn:focus-visible, .btn:focus-visible, .copy-btn:focus-visible, .theme-toggle:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+    .section a, .exercise a { color: var(--primary); }
+    .theme-toggle { color: var(--text); }
+    img.figure { max-width: 100%; border-radius: 12px; border: 1px solid var(--border); background: #fff; display: block; margin: 8px auto 20px; }
+  
+    .figure-caption { text-align: center; color: var(--muted); font-size: 14px; margin: -12px 0 20px; }
+    .worked { background: var(--panel2); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 20px; margin: 16px 0; }
+    .worked h5 { font-size: 1rem; margin-bottom: 6px; color: var(--secondary); }
+    .checklist li { margin: 4px 0; }
+    .twocol { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; }
+    .detailed-table td code, .section code { font-family: var(--mono); font-size: .92em; }
+    .tblwrap { overflow-x: auto; }
+  </style>
+  <script src="js/course-nav.js?v=9" defer></script>
+  <link rel="stylesheet" href="css/course.css?v=9">
+</head>
+<body data-theme="night">
+<!-- c604-nav:start -->
+<div class="c604-top c604-static" aria-label="Course navigation">
+<details class="c604-smenu"><summary class="c604-menubtn"><span class="c604-burger" aria-hidden="true"></span><span>Menu</span></summary>
+<nav aria-label="All course pages"><ul><li><a href="index.html">Course home</a></li><li><a href="Module1.html"><b>Module 1</b> Foundations: AI, ML, Tools, Python &amp; Cloud</a></li><li><a href="Module3.html"><b>Module 2</b> Statistics &amp; Sampling for ML</a><ul><li><a href="Module3_section1.html">1. Statistics as ML Foundation</a></li><li><a href="Module3_section2.html">2. Descriptive Statistics</a></li><li><a href="Module3_section3.html">3. A/B Testing</a></li><li><a href="Module3_section4.html">4. Outlier Detection</a></li><li><a href="Module3_section5.html">5. Sampling Techniques</a></li><li><a href="Module3_section6.html">6. Interactive Python Notebook</a></li><li><a href="Module3_section7.html">7. Sampling &amp; A/B Testing in Python</a></li><li><a href="Module3_section8.html">8. Case Study: E-commerce</a></li></ul></li><li><a href="LR.html"><b>Module 3</b> Linear Algebra &amp; Linear Regression</a></li><li><a href="Module4.html"><b>Module 4</b> Data Wrangling: SQL, Cleaning &amp; Preprocessing</a></li><li><a href="Module5.html"><b>Module 5</b> Supervised Learning: Regression</a></li><li><a href="Module6.html"><b>Module 6</b> Supervised Learning: Classification</a></li><li><a href="Evaluation.html"><b>Module 7</b> Model Evaluation, Validation &amp; Tuning</a></li><li><a href="Module12.html"><b>Module 8</b> Feature Engineering &amp; Selection</a><ul><li><a href="Module12.html">Part A: Feature Engineering</a></li><li><a href="Module8.html">Part B: Feature Selection</a></li></ul></li><li><a href="ResponsibleAI.html" aria-current="page"><b>Module 9</b> Interpretability, Fairness &amp; Responsible AI</a></li><li><a href="Module7.html"><b>Module 10</b> Unsupervised Learning: Clustering &amp; Dimensionality Reduction</a><ul><li><a href="Module7.html">Part A: Clustering</a></li><li><a href="Module9.html">Part B: Dimensionality Reduction</a></li></ul></li><li><a href="TimeSeries.html"><b>Module 11</b> Time Series &amp; Forecasting</a></li><li><a href="Module10.html"><b>Module 12</b> Neural Networks &amp; PyTorch</a><ul><li><a href="Module10.html">Part A: A Simple Neural Network</a></li><li><a href="PyTorch.html">Part B: PyTorch: Regression to Neural Networks</a></li></ul></li><li><a href="NLP1.html"><b>Module 13</b> Text Analytics with Classic NLP</a><ul><li><a href="NLP1.html">Part A: Text Preprocessing &amp; Representation</a></li><li><a href="NLP2.html">Part B: Text Classification, Topics &amp; Embeddings</a></li></ul></li><li><a href="MLOps.html"><b>Module 14</b> Deployment, MLOps &amp; Communicating Results</a></li><li><a href="Project01.html"><b>Final Project</b> End-to-End Clinical Prediction: Random Forest &amp; XGBoost</a></li></ul></nav></details>
+<a class="c604-brand" href="index.html">IAF 604</a><span class="c604-where"><b>Module 9</b><i>: Interpretability, Fairness &amp; Responsible AI</i></span>
+</div>
+<div class="c604-spacer c604-static" aria-hidden="true"></div>
+<!-- c604-nav:end -->
+
+<aside class="c604-nb" aria-label="Notebook for this module"><span class="c604-nbtxt">Module 9 notebook:</span> <a href="https://colab.research.google.com/github/ali2449/604_ML/blob/main/notebooks/Module09_Interpretability_Fairness.ipynb" target="_blank" rel="noopener"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open in Colab"></a> <a href="notebooks/Module09_Interpretability_Fairness.ipynb" download="Module09_Interpretability_Fairness.ipynb">Download .ipynb</a> <a href="https://github.com/ali2449/604_ML/blob/main/notebooks/Module09_Interpretability_Fairness.ipynb" target="_blank" rel="noopener">View on GitHub</a> <a href="#python-lab">Python Lab &darr;</a> <a href="#assignment">Assignment &darr;</a></aside>
+<div class="theme-toggle-container"><button class="theme-toggle" id="themeToggle" aria-label="Switch between night and day mode"><span class="label">Night Mode</span></button></div>
+<div class="container">
+  <header>
+    <h1>🔍 Module 9: Interpretability, Fairness &amp; Responsible AI</h1>
+    <h2>Explaining, auditing and documenting a clinical risk model</h2>
+    <div class="badge"><i class="fas fa-magnifying-glass-chart"></i> Odds Ratios | Permutation Importance | PDP &amp; ICE | SHAP | Fairness Metrics | Proxies &amp; Label Bias | HIPAA | Model Cards</div>
+    <p><strong>🎯 Learning objectives:</strong> explain a model globally and for one patient, read odds ratios, compute permutation importance, partial dependence and SHAP values, measure fairness across patient groups and explain why fairness criteria conflict, and document a model with a model card.</p>
+  </header>
+
+  <div class="module-nav" role="tablist">
+    <button class="nav-btn active" data-module="why" role="tab" aria-selected="true">1. Why Explain</button>
+    <button class="nav-btn" data-module="odds" role="tab" aria-selected="false">2. Odds Ratios</button>
+    <button class="nav-btn" data-module="perm" role="tab" aria-selected="false">3. Permutation Importance</button>
+    <button class="nav-btn" data-module="pdp" role="tab" aria-selected="false">4. PDP &amp; ICE</button>
+    <button class="nav-btn" data-module="shap" role="tab" aria-selected="false">5. SHAP</button>
+    <button class="nav-btn" data-module="fair" role="tab" aria-selected="false">6. Fairness</button>
+    <button class="nav-btn" data-module="rai" role="tab" aria-selected="false">7. Privacy &amp; Governance</button>
+    <button class="nav-btn" data-module="ex" role="tab" aria-selected="false">8. Exercises &amp; Summary</button>
+  </div>
+
+<!-- ================= 1. WHY EXPLAIN ================= -->
+<div id="why" class="module-content active">
+
+<div class="panel section">
+  <h3><i class="fas fa-circle-question"></i> 1.1 Why explain a model?</h3>
+  <p>Module 7 ended with a readmission model that is accurate and calibrated. Before a hospital uses it, people will ask questions that accuracy does not answer:</p>
+  <div class="concept-grid">
+    <div class="concept-card"><h5>🩺 Clinician</h5><p>"Why is <em>this</em> patient high risk? Is the reason something I can act on?"</p></div>
+    <div class="concept-card"><h5>📋 Quality committee</h5><p>"What drives risk overall? Does it make clinical sense, or did the model learn a shortcut?"</p></div>
+    <div class="concept-card"><h5>⚖️ Compliance and ethics</h5><p>"Does it work equally well for all patients? Is it documented, and who owns it?"</p></div>
+    <div class="concept-card"><h5>🧑‍🤝‍🧑 Patient</h5><p>"What data about me is used, and can a person review the decision?"</p></div>
+  </div>
+  <table class="detailed-table">
+    <thead><tr><th></th><th>Global: the whole model</th><th>Local: one prediction</th></tr></thead>
+    <tbody>
+      <tr><td><b>Intrinsic</b> (the model is readable)</td><td>coefficients, odds ratios, a small tree's rules</td><td>the terms of one patient's score</td></tr>
+      <tr><td><b>Post-hoc</b> (works for any model)</td><td>permutation importance, partial dependence</td><td>SHAP values, ICE curves</td></tr>
+    </tbody>
+  </table>
+  <div class="common-pitfall">Explanations describe the <strong>model</strong>, not the world. A feature can be important to the model without <em>causing</em> readmissions, and an explanation of a biased model faithfully explains the bias.</div>
+</div>
+<div class="panel section">
+  <h3><i class="fas fa-database"></i> 1.2 The models we will explain</h3>
+  <p>We reuse Module 7's data (<a href="data/readmissions.csv" download>data/readmissions.csv</a>, synthetic), its split (new patients in a later period as the test set), the logistic regression pipeline and the tuned gradient boosting pipeline.</p>
+  <div class="code-container"><button class="copy-btn" data-clipboard-target="#c_setup">Copy</button><pre class="code-block" id="c_setup"><code>import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+from sklearn.compose import ColumnTransformer
+from sklearn.pipeline import Pipeline, make_pipeline
+from sklearn.preprocessing import OneHotEncoder, StandardScaler
+from sklearn.impute import SimpleImputer
+from sklearn.linear_model import LogisticRegression
+from sklearn.ensemble import HistGradientBoostingClassifier
+from sklearn.model_selection import GroupShuffleSplit
+from sklearn.inspection import permutation_importance, PartialDependenceDisplay
+from sklearn import metrics
+
+BASE_URL = &quot;https://raw.githubusercontent.com/ali2449/604_ML/main/&quot;
+df = pd.read_csv(BASE_URL + &quot;data/readmissions.csv&quot;, parse_dates=[&quot;admit_date&quot;, &quot;discharge_date&quot;])
+df = df[df[&quot;discharge_date&quot;] &lt; &quot;2025-01-01&quot;].reset_index(drop=True)
+NUM = [&quot;age&quot;, &quot;adi_decile&quot;, &quot;length_of_stay&quot;, &quot;charlson_index&quot;, &quot;n_medications&quot;, &quot;prior_admits_12m&quot;,
+       &quot;days_since_last_discharge&quot;, &quot;hemoglobin&quot;, &quot;sodium&quot;, &quot;creatinine&quot;, &quot;bun&quot;, &quot;hba1c&quot;]
+CAT = [&quot;sex&quot;, &quot;insurance&quot;, &quot;admission_type&quot;, &quot;dx_group&quot;, &quot;discharge_disposition&quot;]
+TARGET = &quot;readmit_30d&quot;
+df[NUM] = df[NUM].astype(float)          # partial dependence needs float columns
+
+# The Module 7 split: new patients, later period
+_, test_idx = next(GroupShuffleSplit(test_size=0.30, random_state=42).split(df, groups=df.patient_id))
+test_pat = set(df.patient_id.iloc[test_idx])
+dev = df[~df.patient_id.isin(test_pat) &amp; (df.discharge_date &lt; &quot;2024-07-01&quot;)].reset_index(drop=True)
+test = df[df.patient_id.isin(test_pat) &amp; (df.discharge_date &gt;= &quot;2024-07-01&quot;)].reset_index(drop=True)
+X_dev, y_dev, X_test, y_test = dev[NUM + CAT], dev[TARGET], test[NUM + CAT], test[TARGET]
+
+def prep():
+    return ColumnTransformer([
+        (&quot;num&quot;, make_pipeline(SimpleImputer(strategy=&quot;median&quot;, add_indicator=True), StandardScaler()), NUM),
+        (&quot;cat&quot;, OneHotEncoder(handle_unknown=&quot;ignore&quot;, drop=&quot;if_binary&quot;), CAT)])
+
+lr = Pipeline([(&quot;prep&quot;, prep()), (&quot;model&quot;, LogisticRegression(max_iter=2000))]).fit(X_dev, y_dev)
+gb = Pipeline([(&quot;prep&quot;, prep()), (&quot;model&quot;, HistGradientBoostingClassifier(learning_rate=0.02, max_leaf_nodes=15,
+              min_samples_leaf=50, l2_regularization=5.0, max_iter=400, random_state=0))]).fit(X_dev, y_dev)
+for name, m in [(&quot;logistic regression&quot;, lr), (&quot;gradient boosting&quot;, gb)]:
+    print(f&quot;{name:20s} test ROC-AUC {metrics.roc_auc_score(y_test, m.predict_proba(X_test)[:, 1]):.3f}&quot;)
+print(f&quot;\ntest set: {len(test):,} discharges, readmission rate {y_test.mean():.3f}&quot;)</code></pre></div><div class="output-label">Output</div><div class="output-block">logistic regression  test ROC-AUC 0.763
+gradient boosting    test ROC-AUC 0.751
+
+test set: 706 discharges, readmission rate 0.164</div>
+</div>
+
+</div>
+<!-- ================= 2. ODDS RATIOS ================= -->
+<div id="odds" class="module-content">
+
+<div class="panel section">
+  <h3><i class="fas fa-percent"></i> 2.1 Odds ratios: reading a logistic regression correctly</h3>
+  <p>Logistic regression is linear in the log-odds: \( \log\frac{p}{1-p} = \beta_0 + \sum_j \beta_j x_j \). With standardized numeric features, \(\beta_j\) is the change in log-odds for one standard deviation, and the <strong>odds ratio</strong> \(e^{\beta_j}\) multiplies the odds.</p>
+  <div class="worked"><h5>Worked by hand</h5>
+  <p>Suppose \(\beta_{charlson} = 0.30\) per standard deviation. The odds ratio is \(e^{0.30} = 1.35\). A patient with risk 0.20 has odds 0.20 / 0.80 = 0.25. One SD more comorbidity gives odds 0.25 × 1.35 = 0.3375, so risk 0.3375 / 1.3375 = <b>0.252</b>. Odds ratios multiply odds, not probabilities: the same odds ratio moves a 2% risk much less than a 40% risk.</p></div>
+  <div class="code-container"><button class="copy-btn" data-clipboard-target="#c_odds">Copy</button><pre class="code-block" id="c_odds"><code>names = lr.named_steps[&quot;prep&quot;].get_feature_names_out()
+coef = pd.Series(lr.named_steps[&quot;model&quot;].coef_[0], index=[n.split(&quot;__&quot;, 1)[1] for n in names])
+odds = pd.DataFrame({&quot;coef (log-odds)&quot;: coef, &quot;odds ratio&quot;: np.exp(coef)}).sort_values(&quot;coef (log-odds)&quot;)
+print(&quot;Lowest and highest odds ratios:&quot;)
+print(pd.concat([odds.head(5), odds.tail(8)]).round(3).to_string())
+sd = dev[&quot;charlson_index&quot;].std()
+print(f&quot;\nOne SD of charlson_index = {sd:.2f} points&quot;)</code></pre></div><div class="output-label">Output</div><div class="output-block">Lowest and highest odds ratios:
+                                   coef (log-odds)  odds ratio
+dx_group_Orthopedic                         -1.135       0.321
+discharge_disposition_Home                  -0.613       0.542
+discharge_disposition_Home health           -0.567       0.567
+insurance_Self-pay                          -0.401       0.670
+dx_group_Other                              -0.357       0.700
+n_medications                                0.146       1.157
+age                                          0.156       1.169
+adi_decile                                   0.161       1.175
+dx_group_COPD                                0.240       1.271
+dx_group_Sepsis                              0.276       1.318
+dx_group_Heart failure                       0.391       1.478
+discharge_disposition_Left AMA               0.478       1.613
+charlson_index                               0.638       1.893
+
+One SD of charlson_index = 2.51 points</div>
+  <p>The comorbidity index has the largest effect (odds ratio about 1.9 per standard deviation, about 2.5 points). Leaving against medical advice, heart failure, sepsis and COPD raise the odds; orthopedic admissions and discharge home lower them. The <code>missingindicator_</code> terms flag a missing lab: <em>whether</em> a test was done can carry information.</p>
+  <div class="pro-tip">Two cautions: coefficients of correlated features (creatinine and BUN) share credit unpredictably, so do not over-read one of them; and a linear model cannot express thresholds such as "risk jumps when hemoglobin falls below 10". Partial dependence (Section 4) can.</div>
+</div>
+
+</div>
+<!-- ================= 3. PERMUTATION IMPORTANCE ================= -->
+<div id="perm" class="module-content">
+
+<div class="panel section">
+  <h3><i class="fas fa-shuffle"></i> 3.1 Permutation importance</h3>
+  <p>Shuffle one column of the <strong>test</strong> set, which breaks its link with the outcome, and measure how much the score drops. Repeat a few times and average. It works for any model and measures what generalizes, because it uses held-out data.</p>
+  <div class="worked"><h5>Worked by hand</h5><p>The test ROC-AUC is 0.763. With the comorbidity column shuffled it falls to about 0.675, so its importance is about 0.088. With the sodium column shuffled it stays at 0.763: importance about 0.</p></div>
+  <div class="code-container"><button class="copy-btn" data-clipboard-target="#c_perm">Copy</button><pre class="code-block" id="c_perm"><code>res = {}
+for name, m in [(&quot;logistic regression&quot;, lr), (&quot;gradient boosting&quot;, gb)]:
+    r = permutation_importance(m, X_test, y_test, scoring=&quot;roc_auc&quot;, n_repeats=10, random_state=0, n_jobs=-1)
+    res[name] = pd.Series(r.importances_mean, index=X_test.columns)
+imp = pd.DataFrame(res).sort_values(&quot;gradient boosting&quot;, ascending=False)
+print(&quot;Drop in test ROC-AUC when each column is shuffled:&quot;)
+print(imp.round(4).to_string())
+imp.sort_values(&quot;gradient boosting&quot;).plot.barh(figsize=(7, 6))
+plt.xlabel(&quot;mean drop in ROC-AUC&quot;); plt.title(&quot;Permutation importance (test set)&quot;); plt.tight_layout(); plt.show()</code></pre></div><div class="output-label">Output</div><div class="output-block">Drop in test ROC-AUC when each column is shuffled:
+                           logistic regression  gradient boosting
+charlson_index                          0.0879             0.0783
+dx_group                                0.0477             0.0489
+creatinine                              0.0038             0.0137
+n_medications                           0.0059             0.0123
+adi_decile                              0.0040             0.0105
+discharge_disposition                   0.0125             0.0099
+hemoglobin                              0.0014             0.0092
+age                                     0.0063             0.0034
+insurance                               0.0031             0.0030
+admission_type                          0.0012             0.0026
+prior_admits_12m                       -0.0000             0.0011
+sex                                     0.0023             0.0009
+length_of_stay                          0.0018             0.0003
+hba1c                                  -0.0003             0.0001
+days_since_last_discharge               0.0007            -0.0001
+sodium                                 -0.0003            -0.0002
+bun                                    -0.0004            -0.0006</div>
+  <img class="figure" src="img/m09_permutation.png" alt="Bar chart of permutation importance for both models; comorbidity index and diagnosis group are largest" loading="lazy"><p class="figure-caption">Both models agree on the main drivers; gradient boosting uses the labs more.</p>
+  <div class="common-pitfall"><b>Correlated features:</b> prior admissions look unimportant here, although they relate to risk, because their information overlaps with the comorbidity index; shuffling one of two overlapping features costs little. <b>Tree impurity importance</b> (<code>feature_importances_</code>) is computed on training data and favors continuous and many-valued features; prefer permutation importance on held-out data.</div>
+</div>
+
+</div>
+<!-- ================= 4. PDP &AMP; ICE ================= -->
+<div id="pdp" class="module-content">
+
+<div class="panel section">
+  <h3><i class="fas fa-chart-line"></i> 4.1 Partial dependence and ICE</h3>
+  <p>A <strong>partial dependence plot</strong> shows the average predicted risk as one feature is set to each value for every patient, with the rest of their record unchanged: \( PD(v) = \frac{1}{n}\sum_i \hat f(x_i \text{ with the feature} = v) \). <strong>ICE</strong> curves draw that line for each patient; their average is the PDP. Crossing or fanning ICE curves reveal interactions.</p>
+  <div class="worked"><h5>Worked by hand</h5><p>Three patients have predicted risks 0.10, 0.20 and 0.30. Setting everyone's hemoglobin to 9 g/dL gives 0.16, 0.29 and 0.41. The PDP value at 9 is (0.16 + 0.29 + 0.41) / 3 = <b>0.287</b>, compared with 0.20 at their real values.</p></div>
+  <div class="code-container"><button class="copy-btn" data-clipboard-target="#c_pdp">Copy</button><pre class="code-block" id="c_pdp"><code>fig, ax = plt.subplots(1, 4, figsize=(15, 3.6))
+PartialDependenceDisplay.from_estimator(gb, X_test.sample(400, random_state=0), [&quot;hemoglobin&quot;, &quot;n_medications&quot;, &quot;creatinine&quot;, &quot;age&quot;],
+                                        kind=&quot;both&quot;, subsample=60, random_state=0, ax=ax,
+                                        ice_lines_kw={&quot;alpha&quot;: 0.15}, pd_line_kw={&quot;color&quot;: &quot;red&quot;, &quot;lw&quot;: 2.5})
+for a in ax: a.set_ylabel(&quot;predicted risk&quot; if a is ax[0] else &quot;&quot;)
+plt.suptitle(&quot;Gradient boosting: partial dependence (red) and ICE curves (gray)&quot;, y=1.04); plt.show()</code></pre></div>
+  <img class="figure" src="img/m09_pdp_ice.png" alt="Partial dependence and ICE curves for hemoglobin, number of medications, creatinine and age" loading="lazy"><p class="figure-caption">The model has learned clinical thresholds: anemia below about 10 g/dL, 15 or more medications, and creatinine above about 2 mg/dL.</p>
+  <p>These shapes match clinical intuition, which is exactly what a clinical reviewer checks. If the curve had shown risk <em>falling</em> with worse kidney function, that would be a red flag for a data problem or a shortcut.</p>
+  <div class="common-pitfall">When features are correlated, a PDP averages over unrealistic records (very high creatinine with normal BUN). Accumulated local effects (ALE) plots are a more robust alternative.</div>
+</div>
+
+</div>
+<!-- ================= 5. SHAP ================= -->
+<div id="shap" class="module-content">
+
+<div class="panel section">
+  <h3><i class="fas fa-puzzle-piece"></i> 5.1 Shapley values by hand</h3>
+  <p><strong>SHAP</strong> (SHapley Additive exPlanations) gives each feature a share of one prediction, using Shapley values from cooperative game theory: a feature's value is its <strong>average marginal contribution</strong> over all orders in which features could be added. The values always add up: <b>baseline + sum of SHAP values = the prediction</b>.</p>
+  <div class="worked"><h5>Worked by hand: two features with an interaction</h5>
+  <table class="detailed-table" style="max-width:420px"><thead><tr><th>features known</th><th>score v(S)</th></tr></thead>
+  <tbody><tr><td>none</td><td>0.10</td></tr><tr><td>anemia</td><td>0.18</td></tr><tr><td>heart failure</td><td>0.20</td></tr><tr><td>both</td><td>0.34</td></tr></tbody></table>
+  <p>Anemia first: anemia adds 0.08, then heart failure adds 0.16. Heart failure first: it adds 0.10, then anemia adds 0.14.</p>
+  <p>φ<sub>anemia</sub> = (0.08 + 0.14) / 2 = <b>0.11</b>; φ<sub>HF</sub> = (0.16 + 0.10) / 2 = <b>0.13</b>; check: 0.10 + 0.11 + 0.13 = 0.34 ✓. The interaction bonus is split fairly.</p></div>
+  <div class="code-container"><button class="copy-btn" data-clipboard-target="#c_shap_hand">Copy</button><pre class="code-block" id="c_shap_hand"><code>from itertools import permutations
+v = {frozenset(): 0.10, frozenset({&quot;anemia&quot;}): 0.18, frozenset({&quot;HF&quot;}): 0.20, frozenset({&quot;anemia&quot;, &quot;HF&quot;}): 0.34}
+phi = {&quot;anemia&quot;: 0.0, &quot;HF&quot;: 0.0}
+orders = list(permutations([&quot;anemia&quot;, &quot;HF&quot;]))
+for order in orders:
+    known = frozenset()
+    for f in order:
+        phi[f] += (v[known | {f}] - v[known]) / len(orders)
+        known = known | {f}
+print({k: round(x, 3) for k, x in phi.items()}, &quot;| baseline + sum =&quot;, round(0.10 + sum(phi.values()), 3))</code></pre></div><div class="output-label">Output</div><div class="output-block">{&#x27;anemia&#x27;: 0.11, &#x27;HF&#x27;: 0.13} | baseline + sum = 0.34</div>
+  <p>For a linear model with independent features SHAP has a closed form, φ<sub>j</sub> = β<sub>j</sub>(x<sub>j</sub> − mean of x<sub>j</sub>), in log-odds. For tree ensembles, the <code>shap</code> library's <code>TreeExplainer</code> computes exact values quickly. (It runs in Colab; the Python Lab on this page uses the linear version instead.)</p>
+</div>
+<div class="panel section">
+  <h3><i class="fas fa-users-viewfinder"></i> 5.2 SHAP for every patient, then for one</h3>
+  <div class="code-container"><button class="copy-btn" data-clipboard-target="#c_shap_global">Copy</button><pre class="code-block" id="c_shap_global"><code>import warnings
+warnings.filterwarnings(&quot;ignore&quot;, message=&quot;IProgress not found&quot;)   # harmless notice from a progress-bar library
+try:
+    import shap
+except ImportError:
+    import subprocess, sys
+    subprocess.run([sys.executable, &quot;-m&quot;, &quot;pip&quot;, &quot;install&quot;, &quot;-q&quot;, &quot;shap&quot;], check=True)
+    import shap
+
+Xt = gb.named_steps[&quot;prep&quot;].transform(X_test)
+feat = [n.split(&quot;__&quot;, 1)[1] for n in gb.named_steps[&quot;prep&quot;].get_feature_names_out()]
+explainer = shap.TreeExplainer(gb.named_steps[&quot;model&quot;])
+sv = explainer(pd.DataFrame(Xt, columns=feat))
+shap.plots.beeswarm(sv, max_display=12, show=False)
+plt.title(&quot;SHAP values (log-odds), test set&quot;); plt.tight_layout(); plt.show()</code></pre></div>
+  <img class="figure" src="img/m09_shap_beeswarm.png" alt="SHAP beeswarm plot: each dot is a patient; high comorbidity pushes risk up most" loading="lazy"><p class="figure-caption">Each dot is one patient. Red = high feature value, blue = low. Right of zero raises predicted risk.</p>
+  <div class="code-container"><button class="copy-btn" data-clipboard-target="#c_shap_local">Copy</button><pre class="code-block" id="c_shap_local"><code>p_gb = gb.predict_proba(X_test)[:, 1]
+i = int(np.argsort(p_gb)[-25])          # a high-risk patient
+row = test.iloc[i]
+print(f&quot;patient {row.patient_id}: predicted risk {p_gb[i]:.3f}, readmitted = {row[TARGET]}&quot;)
+print(row[[&quot;age&quot;, &quot;dx_group&quot;, &quot;discharge_disposition&quot;, &quot;prior_admits_12m&quot;, &quot;charlson_index&quot;, &quot;n_medications&quot;,
+           &quot;hemoglobin&quot;, &quot;creatinine&quot;]].to_string())
+contrib = pd.Series(sv.values[i], index=feat).sort_values(key=abs, ascending=False)
+base = float(np.ravel(sv.base_values)[i])
+print(f&quot;\nbaseline log-odds {base:.3f} + sum of SHAP {contrib.sum():.3f} = {base + contrib.sum():.3f}&quot;
+      f&quot; -&gt; risk {1 / (1 + np.exp(-(base + contrib.sum()))):.3f}&quot;)
+print(&quot;\nTop contributions (log-odds):&quot;)
+print(contrib.head(8).round(3).to_string())
+shap.plots.waterfall(sv[i], max_display=10, show=False); plt.tight_layout(); plt.show()</code></pre></div><div class="output-label">Output</div><div class="output-block">patient 100653: predicted risk 0.608, readmitted = 1
+age                       59.0
+dx_group                 Other
+discharge_disposition     Home
+prior_admits_12m           4.0
+charlson_index            11.0
+n_medications             23.0
+hemoglobin                10.8
+creatinine                2.72
+
+baseline log-odds -1.964 + sum of SHAP 2.402 = 0.438 -&gt; risk 0.608
+
+Top contributions (log-odds):
+charlson_index         2.068
+n_medications          0.432
+creatinine             0.348
+age                   -0.175
+hemoglobin            -0.167
+dx_group_Orthopedic    0.137
+dx_group_Other        -0.120
+length_of_stay        -0.110</div>
+  <img class="figure" src="img/m09_shap_waterfall.png" alt="SHAP waterfall for one high-risk patient" loading="lazy"><p class="figure-caption">One patient's prediction, from the baseline to the final log-odds, feature by feature.</p>
+  <p>The waterfall turns one prediction into a short, checkable story: <em>flagged mainly because of very high comorbidity, 23 medications and poor kidney function</em>. In a clinical tool you would show the top three or four reasons in plain words next to the score. One-hot columns can contribute even when they are 0: "not an orthopedic admission" pushes this patient's risk up a little.</p>
+</div>
+
+</div>
+<!-- ================= 6. FAIRNESS ================= -->
+<div id="fair" class="module-content">
+
+<div class="panel section">
+  <h3><i class="fas fa-scale-unbalanced"></i> 6.1 Fairness metrics</h3>
+  <p>Leaving race out of a model does not make it fair. Predictions can still differ across groups through <strong>proxies</strong>, different <strong>base rates</strong>, different <strong>data quality</strong> and <strong>label bias</strong>. Measure at the operating threshold, per group:</p>
+  <table class="detailed-table">
+    <thead><tr><th>Metric</th><th>Question</th><th>Equal across groups is called</th></tr></thead>
+    <tbody>
+      <tr><td>selection rate</td><td>what share of the group is flagged?</td><td>demographic parity</td></tr>
+      <tr><td>TPR (recall)</td><td>of the group's readmissions, how many are flagged?</td><td>equal opportunity</td></tr>
+      <tr><td>TPR and FPR</td><td>equal recall and equal false-alarm rate</td><td>equalized odds</td></tr>
+      <tr><td>PPV (precision)</td><td>of those flagged, how many are readmitted?</td><td>predictive parity</td></tr>
+      <tr><td>observed / predicted</td><td>is the score calibrated within the group?</td><td>calibration within groups</td></tr>
+    </tbody>
+  </table>
+  <div class="worked"><h5>Worked by hand</h5><p>Group A: 100 patients, 20 readmitted; the model flags 25, of whom 15 are readmitted. Selection rate 25/100 = 0.25; TPR 15/20 = 0.75; FPR 10/80 = 0.125; PPV 15/25 = 0.60.</p></div>
+  <div class="info-box">When base rates differ, no imperfect model can be calibrated within every group <em>and</em> have equal TPR and FPR at the same time. Which criterion matters most is a value judgment for the organization, made with clinicians, patients, ethics and legal experts, not a default in a library.</div>
+  <div class="code-container"><button class="copy-btn" data-clipboard-target="#c_fair">Copy</button><pre class="code-block" id="c_fair"><code>p_lr = lr.predict_proba(X_test)[:, 1]
+thr = np.quantile(p_lr, 0.85)                    # top 15% capacity rule from Module 7
+t = test.assign(p=p_lr, flag=(p_lr &gt;= thr).astype(int))
+
+def group_table(t, col):
+    rows = []
+    for g, d in t.groupby(col):
+        y, f = d[TARGET], d[&quot;flag&quot;]
+        tp = ((f == 1) &amp; (y == 1)).sum(); fp = ((f == 1) &amp; (y == 0)).sum()
+        rows.append({col: g, &quot;n&quot;: len(d), &quot;base rate&quot;: y.mean(), &quot;mean predicted&quot;: d.p.mean(),
+                     &quot;obs/pred&quot;: y.mean() / d.p.mean(), &quot;selection rate&quot;: f.mean(),
+                     &quot;TPR&quot;: tp / max(y.sum(), 1), &quot;FPR&quot;: fp / max((y == 0).sum(), 1), &quot;PPV&quot;: tp / max(f.sum(), 1),
+                     &quot;AUC&quot;: metrics.roc_auc_score(y, d.p) if y.nunique() == 2 and len(d) &gt;= 30 else np.nan})
+    return pd.DataFrame(rows).round(3)
+
+print(f&quot;operating threshold (top 15%): {thr:.3f}\n&quot;)
+print(group_table(t, &quot;race_ethnicity&quot;).to_string(index=False))
+print()
+print(group_table(t, &quot;insurance&quot;).to_string(index=False))</code></pre></div><div class="output-label">Output</div><div class="output-block">operating threshold (top 15%): 0.328
+
+race_ethnicity   n  base rate  mean predicted  obs/pred  selection rate   TPR   FPR   PPV   AUC
+         Asian  25      0.160           0.193     0.828           0.240 0.750 0.143 0.500   NaN
+         Black 199      0.171           0.193     0.886           0.176 0.471 0.115 0.457 0.803
+      Hispanic  85      0.200           0.220     0.908           0.247 0.471 0.191 0.381 0.760
+         Other  24      0.125           0.128     0.979           0.000 0.000 0.000 0.000   NaN
+         White 373      0.155           0.156     0.998           0.118 0.328 0.079 0.432 0.727
+
+ insurance   n  base rate  mean predicted  obs/pred  selection rate   TPR   FPR   PPV   AUC
+Commercial 247      0.154           0.131     1.173           0.077 0.289 0.038 0.579 0.795
+  Medicaid 124      0.202           0.220     0.918           0.234 0.520 0.162 0.448 0.767
+  Medicare 312      0.163           0.195     0.838           0.186 0.431 0.138 0.379 0.746
+  Self-pay  23      0.087           0.114     0.762           0.000 0.000 0.000 0.000   NaN</div>
+  <ul>
+    <li>About 18% of Black and 25% of Hispanic patients are flagged, against 12% of White patients; most of the gap follows higher predicted risk.</li>
+    <li>Among the large groups, White patients have the lowest TPR (about 0.33): outreach reaches a smaller share of their readmissions.</li>
+    <li>Commercially insured patients have observed/predicted about 1.17: they are readmitted more than the model predicts, so the score under-serves them.</li>
+    <li>Groups of about 25 patients (Asian, Other, Self-pay) are too small to judge: one patient changes everything. Report sizes and intervals; collect more data before acting.</li>
+  </ul>
+</div>
+<div class="panel section">
+  <h3><i class="fas fa-link"></i> 6.2 Proxies, data quality and label bias</h3>
+  <div class="code-container"><button class="copy-btn" data-clipboard-target="#c_proxies">Copy</button><pre class="code-block" id="c_proxies"><code>print(&quot;Proxies: area deprivation and insurance differ by race even though race is not a feature&quot;)
+print(df.groupby(&quot;race_ethnicity&quot;).agg(mean_adi=(&quot;adi_decile&quot;, &quot;mean&quot;),
+      medicaid_or_selfpay=(&quot;insurance&quot;, lambda s: s.isin([&quot;Medicaid&quot;, &quot;Self-pay&quot;]).mean())).round(2).to_string())
+print(&quot;\nData quality: share of discharges with an HbA1c result, by insurance&quot;)
+print(df.assign(has_a1c=df.hba1c.notna()).groupby(&quot;insurance&quot;).has_a1c.mean().round(2).to_string())</code></pre></div><div class="output-label">Output</div><div class="output-block">Proxies: area deprivation and insurance differ by race even though race is not a feature
+                mean_adi  medicaid_or_selfpay
+race_ethnicity                               
+Asian               4.96                 0.10
+Black               6.61                 0.25
+Hispanic            6.67                 0.27
+Other               5.03                 0.22
+White               4.85                 0.14
+
+Data quality: share of discharges with an HbA1c result, by insurance
+insurance
+Commercial    0.59
+Medicaid      0.58
+Medicare      0.59
+Self-pay      0.36</div>
+  <p>Area deprivation and insurance carry information about race even though race is not a feature, and HbA1c is measured far less often for self-pay patients, so the model knows less about them.</p>
+  <div class="info-box"><b>A real case.</b> Obermeyer and colleagues (<em>Science</em>, 2019) studied a widely used commercial algorithm that predicted health-care <b>costs</b> as a stand-in for health <b>needs</b>. Because less had historically been spent on Black patients with the same level of illness, the algorithm under-estimated their needs: at the same score, Black patients were considerably sicker. Predicting a direct measure of health instead greatly reduced the bias. The most important fairness decision is often <b>what you predict</b>.</div>
+  <h4>What you can do</h4>
+  <ol>
+    <li><b>Measure first:</b> report the group table, with sizes and intervals, for every model you ship, and again after launch (Module 14).</li>
+    <li><b>Fix the data and the label</b> before the model: collect missing measurements; ask whether the label measures need or only use of care.</li>
+    <li><b>Change the decision, not only the model:</b> a second review for groups with low TPR, or minimum outreach for under-served groups. Group-specific thresholds can help but raise legal questions; involve compliance.</li>
+    <li><b>Document</b> the choice and the trade-offs in the model card.</li>
+  </ol>
+</div>
+
+</div>
+<!-- ================= 7. PRIVACY &AMP; GOVERNANCE ================= -->
+<div id="rai" class="module-content">
+
+<div class="panel section">
+  <h3><i class="fas fa-user-shield"></i> 7.1 Privacy</h3>
+  <ul>
+    <li>In the US, health data is protected by <b>HIPAA</b>. Use the <b>minimum necessary</b> data, keep it on approved systems, and never paste patient data into tools that are not approved for it, including public AI chatbots.</li>
+    <li><b>De-identification</b> under HIPAA's Safe Harbor method removes 18 kinds of identifiers: names, geographic detail below the state (with a narrow exception for 3-digit ZIP codes), all date elements except the year, phone numbers, record numbers and more. De-identified data can sometimes still be re-identified by linking, so access controls still matter.</li>
+    <li>Research uses need IRB approval or a waiver; operational models need your organization's data-governance approval.</li>
+  </ul>
+</div>
+<div class="panel section">
+  <h3><i class="fas fa-id-card"></i> 7.2 The model card</h3>
+  <p>A <b>model card</b> (Mitchell et al., 2019) is a one- or two-page summary that travels with a model; <b>datasheets for datasets</b> (Gebru et al.) do the same for data. A filled example for our model:</p>
+  <table class="detailed-table">
+    <tbody>
+      <tr><td><b>Intended use</b></td><td>Rank adult inpatients at discharge for transitional-care outreach; supports, does not replace, clinical judgment.</td></tr>
+      <tr><td><b>Not for</b></td><td>Denying care or coverage, payment decisions, patients under 18, other hospitals without re-validation.</td></tr>
+      <tr><td><b>Data</b></td><td>Development: discharges Jan 2023 to Jun 2024. Test: new patients, Jul to Dec 2024. (Synthetic, for teaching.)</td></tr>
+      <tr><td><b>Features</b></td><td>Known at discharge only: age, sex, insurance, area deprivation, diagnosis group, utilization, labs, disposition. Race is not used as a feature but is used to audit fairness.</td></tr>
+      <tr><td><b>Performance</b></td><td>Test ROC-AUC and PR-AUC with 95% CIs, calibration plot, precision and recall at the top-15% operating point.</td></tr>
+      <tr><td><b>Fairness</b></td><td>Group table by race and ethnicity, sex and insurance; known gaps (lower TPR for White patients, under-prediction for commercial insurance) and the mitigation chosen.</td></tr>
+      <tr><td><b>Limitations</b></td><td>Lab testing differs by insurance; the label reflects use of care, not need; performance can drift (Module 14).</td></tr>
+      <tr><td><b>Owner and review</b></td><td>Analytics team with a clinical sponsor; re-validated every 6 months or after a change in practice.</td></tr>
+    </tbody>
+  </table>
+</div>
+<div class="panel section">
+  <h3><i class="fas fa-landmark"></i> 7.3 Governance</h3>
+  <ul>
+    <li>The <b>NIST AI Risk Management Framework</b> organizes the work into four functions: <em>govern, map, measure, manage</em>.</li>
+    <li>For clinical tools, regulators also have a say: some decision-support software is regulated by the <b>FDA</b>, and certified EHR vendors must give users information about predictive decision-support tools under the ONC's <b>HTI-1</b> rule. Your compliance team decides what applies.</li>
+    <li>Keep a <b>human in the loop</b> for decisions that affect care, and give users an easy way to report wrong or surprising predictions.</li>
+  </ul>
+  <div class="pipeline"><span class="step">Frame &amp; data review</span><span class="arrow">→</span><span class="step">Validate (Module 7)</span><span class="arrow">→</span><span class="step">Explain &amp; audit fairness (Module 9)</span><span class="arrow">→</span><span class="step">Model card &amp; approval</span><span class="arrow">→</span><span class="step">Deploy &amp; monitor (Module 14)</span></div>
+</div>
+
+</div>
+<!-- ================= 8. EXERCISES &AMP; SUMMARY ================= -->
+<div id="ex" class="module-content">
+
+<div class="panel section">
+  <h3><i class="fas fa-dumbbell"></i> 8.1 Exercises</h3>
+  <div class="exercise">
+    <p><strong>Exercise 1.</strong> Three features: v(∅) = 0.10; v({a}) = 0.15, v({b}) = 0.20, v({c}) = 0.10; v({a,b}) = 0.30, v({a,c}) = 0.15, v({b,c}) = 0.20; v({a,b,c}) = 0.30. Compute the Shapley values (average over the 6 orders) and check that they add up.</p>
+    <details class="solution"><summary>Show solution</summary><div class="code-container"><button class="copy-btn" data-clipboard-target="#c_ex1">Copy</button><pre class="code-block" id="c_ex1"><code># Solution to Exercise 1: brute force over all orders
+from itertools import permutations
+V = {frozenset(): 0.10, frozenset(&quot;a&quot;): 0.15, frozenset(&quot;b&quot;): 0.20, frozenset(&quot;c&quot;): 0.10,
+     frozenset(&quot;ab&quot;): 0.30, frozenset(&quot;ac&quot;): 0.15, frozenset(&quot;bc&quot;): 0.20, frozenset(&quot;abc&quot;): 0.30}
+phi = dict.fromkeys(&quot;abc&quot;, 0.0)
+orders = list(permutations(&quot;abc&quot;))
+for order in orders:
+    known = frozenset()
+    for f in order:
+        phi[f] += (V[known | {f}] - V[known]) / len(orders); known = known | {f}
+print({k: round(x, 4) for k, x in phi.items()}, &quot;| sum + baseline =&quot;, round(0.10 + sum(phi.values()), 4))</code></pre></div><div class="output-label">Output</div><div class="output-block">{&#x27;a&#x27;: 0.075, &#x27;b&#x27;: 0.125, &#x27;c&#x27;: 0.0} | sum + baseline = 0.3</div><p>Feature c never changes the score, so its value is 0 (the "dummy" property); a and b split the interaction bonus.</p></details>
+  </div>
+  <div class="exercise" style="margin-top:16px">
+    <p><strong>Exercise 2.</strong> Run <code>group_table</code> on <code>sex</code> and on <code>dx_group</code>. Which group has the lowest TPR at the top-15% threshold, and what would you tell the care team?</p>
+  </div>
+  <div class="exercise" style="margin-top:16px">
+    <p><strong>Exercise 3.</strong> Write the "Limitations" and "Fairness" rows of a model card for the model you built in the Module 7 assignment, in plain language for a clinical audience.</p>
+  </div>
+</div>
+<div class="panel section">
+  <h3><i class="fas fa-list-check"></i> 8.2 Summary</h3>
+  <ul>
+    <li>Decide which explanation you need: global or local, intrinsic or post-hoc, and for whom.</li>
+    <li>Read logistic regression through odds ratios on standardized features; mind correlated features.</li>
+    <li>Use permutation importance on held-out data; prefer it to tree impurity importance.</li>
+    <li>PDP and ICE curves show the shape of an effect, including thresholds and interactions; check that they make clinical sense.</li>
+    <li>SHAP gives additive per-patient explanations that sum to the prediction; it explains the model, not causation.</li>
+    <li>Fairness needs group metrics with sizes; criteria conflict when base rates differ; proxies and the choice of label matter most.</li>
+    <li>Protect privacy, write a model card, keep a human in the loop, and plan for monitoring.</li>
+  </ul>
+  <p><strong>Next:</strong> <a href="Module7.html">Module 10</a> turns to unsupervised learning: clustering (Part A) and dimensionality reduction (Part B).</p>
+</div>
+
+</div>
+
+  <footer><p>🔍 Module 9: Interpretability, Fairness &amp; Responsible AI · IAF 604 · UNC Greensboro</p></footer>
+</div>
+<script>
+  const body = document.body;
+  const themeBtn = document.getElementById('themeToggle');
+  function setTheme(theme) { body.setAttribute('data-theme', theme); try { localStorage.setItem('c604-theme', theme); } catch (e) {} themeBtn.querySelector('.label').textContent = theme === 'day' ? 'Day Mode' : 'Night Mode'; }
+  themeBtn.addEventListener('click', () => setTheme(body.getAttribute('data-theme') === 'day' ? 'night' : 'day'));
+  let savedTheme = 'night'; try { savedTheme = localStorage.getItem('c604-theme') || 'night'; } catch (e) {}
+  setTheme(savedTheme);
+  document.querySelectorAll('.nav-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.nav-btn').forEach(b => { b.classList.remove('active'); b.setAttribute('aria-selected', 'false'); });
+      document.querySelectorAll('.module-content').forEach(c => c.classList.remove('active'));
+      btn.classList.add('active'); btn.setAttribute('aria-selected', 'true');
+      document.getElementById(btn.dataset.module).classList.add('active');
+      window.scrollTo({ top: document.querySelector('.module-nav').offsetTop - 70, behavior: 'smooth' });
+    });
+  });
+  document.querySelectorAll('[data-goto]').forEach(a => a.addEventListener('click', e => {
+    e.preventDefault(); document.querySelector('.nav-btn[data-module="' + a.dataset.goto + '"]').click();
+  }));
+  if (typeof ClipboardJS !== 'undefined') {
+    const clip = new ClipboardJS('.copy-btn');
+    clip.on('success', e => { const t = e.trigger.textContent; e.trigger.textContent = 'Copied!'; setTimeout(() => e.trigger.textContent = t, 1200); e.clearSelection(); });
+  }
+  document.querySelectorAll('.quiz-q').forEach(q => {
+    q.querySelectorAll('input[type=radio]').forEach(r => r.addEventListener('change', () => {
+      const fb = q.querySelector('.quiz-feedback');
+      const ok = r.value === q.dataset.answer;
+      fb.innerHTML = (ok ? '✓ Correct. ' : '✗ Not quite. ') + q.dataset.explain;
+      fb.style.color = ok ? 'var(--success)' : 'var(--danger)';
+      fb.style.padding = '8px';
+    }));
+  });
+</script>
+<!-- c604-kc:start -->
+<div class="c604-quiz c604-static" id="knowledge-check" role="region" aria-labelledby="c604-kc-title">
+<details class="c604-kcwrap"><summary class="c604-kcsum"><h2 id="c604-kc-title">Check your knowledge: Module 9</h2><span class="c604-kcscore">10 questions</span><span class="c604-kchint" aria-hidden="true"></span></summary><div class="c604-kcbody">
+<p>10 questions on Interpretability, Fairness &amp; Responsible AI. Work out your answer, then open Show answer to check it.</p>
+<ol class="c604-qlist">
+<li class="c604-q"><p class="c604-qtext">Q1. A logistic regression coefficient on a standardized feature is 0.30. What is the odds ratio for a one-standard-deviation increase?</p><details><summary>Show answer</summary><p><b>Answer: 1.35.</b> Odds ratio = e^0.30 ≈ 1.35: the odds are multiplied by 1.35.</p></details></li>
+<li class="c604-q"><p class="c604-qtext">Q2. A patient&#x27;s risk is 0.20 (odds 0.25). An odds ratio of 1.35 applies. What is the new risk? (Three decimals.)</p><details><summary>Show answer</summary><p><b>Answer: 0.252.</b> New odds = 0.25 × 1.35 = 0.3375; risk = 0.3375 / 1.3375 ≈ 0.252.</p></details></li>
+<li class="c604-q"><p class="c604-qtext">Q3. How is permutation importance computed?</p><ol class="c604-sopts"><li>A) From the number of times a tree splits on the feature</li><li>B) By shuffling one feature in held-out data and measuring how much the score drops</li><li>C) By removing the feature and retraining</li><li>D) From the size of the coefficient</li></ol><details><summary>Show answer</summary><p><b>Answer: B) By shuffling one feature in held-out data and measuring how much the score drops.</b> Shuffling breaks the feature&#x27;s link to the outcome. A big drop on held-out data means the model relies on that feature.</p></details></li>
+<li class="c604-q"><p class="c604-qtext">Q4. Two features are strongly correlated. What can permutation importance show for each of them?</p><ol class="c604-sopts"><li>A) Both look very important</li><li>B) Both can look unimportant, because when one is shuffled the other still carries the signal</li><li>C) It always splits the importance exactly in half</li><li>D) It cannot be computed</li></ol><details><summary>Show answer</summary><p><b>Answer: B) Both can look unimportant, because when one is shuffled the other still carries the signal.</b> Correlated features substitute for each other, so shuffling one at a time costs little. Group them or interpret with care.</p></details></li>
+<li class="c604-q"><p class="c604-qtext">Q5. Three patients have risks 0.10, 0.20 and 0.30. Setting everyone&#x27;s hemoglobin to 9 gives 0.16, 0.29 and 0.41. What is the partial dependence value at 9? (Three decimals.)</p><details><summary>Show answer</summary><p><b>Answer: 0.287.</b> Average of the three predictions: (0.16 + 0.29 + 0.41) / 3 ≈ 0.287.</p></details></li>
+<li class="c604-q"><p class="c604-qtext">Q6. Scores: no features 0.10; anemia only 0.18; heart failure only 0.20; both 0.34. What is the Shapley value of anemia?</p><details><summary>Show answer</summary><p><b>Answer: 0.11.</b> Anemia first adds 0.08; anemia second adds 0.34 − 0.20 = 0.14. Average = 0.11.</p></details></li>
+<li class="c604-q"><p class="c604-qtext">Q7. Which statement about SHAP values is true?</p><ol class="c604-sopts"><li>A) They show causal effects of each feature</li><li>B) Baseline plus the sum of a patient&#x27;s SHAP values equals the model&#x27;s output for that patient</li><li>C) They are the same as permutation importance</li><li>D) They only work for linear models</li></ol><details><summary>Show answer</summary><p><b>Answer: B) Baseline plus the sum of a patient&#x27;s SHAP values equals the model&#x27;s output for that patient.</b> SHAP values are additive explanations of the model&#x27;s output. They explain the model, not causes in the world.</p></details></li>
+<li class="c604-q"><p class="c604-qtext">Q8. Group A: 100 patients, 20 readmitted. The model flags 25, of whom 15 are readmitted. What is group A&#x27;s true positive rate?</p><details><summary>Show answer</summary><p><b>Answer: 0.75.</b> TPR = flagged and readmitted / readmitted = 15 / 20 = 0.75.</p></details></li>
+<li class="c604-q"><p class="c604-qtext">Q9. Race is not a feature in a model. Why can its predictions still differ by race?</p><ol class="c604-sopts"><li>A) They cannot</li><li>B) Other features such as area deprivation or insurance act as proxies, base rates differ, and data quality or the label may differ by group</li><li>C) Because scikit-learn adds race automatically</li><li>D) Only because of random noise</li></ol><details><summary>Show answer</summary><p><b>Answer: B) Other features such as area deprivation or insurance act as proxies, base rates differ, and data quality or the label may differ by group.</b> Proxies, different base rates, missing data and label bias all pass group differences into predictions. Audit with group metrics.</p></details></li>
+<li class="c604-q"><p class="c604-qtext">Q10. What did Obermeyer et al. (2019) find about a widely used health algorithm?</p><ol class="c604-sopts"><li>A) It used race directly</li><li>B) It predicted health-care costs as a stand-in for health needs, which under-estimated the needs of Black patients</li><li>C) It was perfectly fair</li><li>D) It used too few features</li></ol><details><summary>Show answer</summary><p><b>Answer: B) It predicted health-care costs as a stand-in for health needs, which under-estimated the needs of Black patients.</b> Less had historically been spent on Black patients with the same illness, so cost was a biased label. Choosing what you predict is a fairness decision.</p></details></li>
+</ol>
+</div></details>
+</div>
+<!-- c604-kc:end -->
+<!-- c604-lab:start -->
+<section class="c604-lab" id="python-lab" data-lab="labs/m09.json" aria-labelledby="python-lab-title">
+  <h2 id="python-lab-title">Python Lab: run this module's code in your browser</h2>
+  <p>Pick a sample, edit it and press <b>Run</b> (or Ctrl+Enter). Python, NumPy, pandas, scikit-learn and matplotlib run right here in the page; nothing to install. The first run downloads Python, which takes 10 to 30 seconds. The last sample in the list is the starter code for this module's assignment.</p>
+  <noscript><p class="c604-note">The Python Lab needs JavaScript. You can run the same code in this module's Colab notebook.</p></noscript>
+</section>
+<section class="c604-asg" id="assignment" aria-labelledby="assignment-title">
+  <h2 id="assignment-title">Module 9 Assignment: Explain, Audit and Document a Readmission Model</h2>
+  <div class="c604-meta"><span><b>Points:</b> 100</span><span><b>Due:</b> [Instructor: add the due date]</span><span><b>Estimated time:</b> 5 to 6 hours</span><span><b>Dataset:</b> <code>data/readmissions.csv</code></span></div>
+  <p>The hospital's AI governance committee will approve the readmission model only with three things: explanations a clinician can check, a fairness audit across patient groups, and a model card. You prepare all three. SHAP runs in Colab (the notebook installs it if needed); the rest also runs in the Python Lab.</p>
+  <div class="c604-links"><b>Starter notebook:</b> <a href="https://colab.research.google.com/github/ali2449/604_ML/blob/main/assignments/Module09_Assignment.ipynb" target="_blank" rel="noopener"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open the assignment in Colab"></a> <a href="assignments/Module09_Assignment.ipynb" download="Module09_Assignment.ipynb">Download .ipynb</a> <a href="https://github.com/ali2449/604_ML/blob/main/assignments/Module09_Assignment.ipynb" target="_blank" rel="noopener">View on GitHub</a> <a href="#python-lab">Try the starter code in the Python Lab</a></div>
+  <h3>Learning objectives</h3>
+  <ul>
+    <li>Interpret a logistic regression with odds ratios.</li>
+    <li>Compare models with permutation importance and partial dependence, and judge whether the patterns are clinically plausible.</li>
+    <li>Explain single predictions with SHAP values and check that they add up.</li>
+    <li>Audit a model for fairness with group metrics, sizes and confidence intervals.</li>
+    <li>Document a model with a model card for a non-technical committee.</li>
+  </ul>
+  <h3>Dataset</h3>
+  <ul>
+    <li><a href="data/readmissions.csv"><code>data/readmissions.csv</code></a>: Synthetic hospital discharges, 2023 and 2024. The setup cell rebuilds the Module 7 split and fits a logistic regression and a gradient boosting pipeline for you.</li>
+  </ul>
+  <h3>Tasks</h3>
+  <div class="c604-task">
+    <h4><span>Task 1: Odds ratios</span><span class="c604-pts">15 pts</span></h4>
+    <p>Read the logistic regression.</p>
+    <ol><li>Make a table of coefficients and odds ratios for all processed features, sorted by odds ratio.</li><li>For the comorbidity index, convert the odds ratio into a change in risk for a patient whose risk is 0.10, and for one whose risk is 0.40 (show the arithmetic).</li></ol>
+    <p><b>Answer in writing:</b></p><ul><li>Why does the same odds ratio change a 0.10 risk and a 0.40 risk by different amounts?</li></ul>
+  </div>
+  <div class="c604-task">
+    <h4><span>Task 2: Global importance and partial dependence</span><span class="c604-pts">15 pts</span></h4>
+    <p>Compare what the two models rely on.</p>
+    <ol><li>Compute permutation importance (ROC-AUC, 10 repeats) on the test set for both models and plot them side by side.</li><li>Draw PDP plus ICE curves for the gradient boosting model for four numeric features of your choice.</li></ol>
+    <p><b>Answer in writing:</b></p><ul><li>Which effect looks clinically plausible, and which (if any) would you ask a clinician about? Why might two correlated features both look unimportant?</li></ul>
+  </div>
+  <div class="c604-task">
+    <h4><span>Task 3: Local explanations with SHAP</span><span class="c604-pts">20 pts</span></h4>
+    <p>Explain individual predictions.</p>
+    <ol><li>Compute SHAP values for the gradient boosting model on the test set (<code>shap.TreeExplainer</code> on the processed features) and draw a beeswarm plot.</li><li>Pick one high-risk and one low-risk patient. For each, show a waterfall plot and check that baseline + sum of SHAP values equals the model's log-odds.</li><li>Write each explanation as one sentence a nurse could read.</li></ol>
+  </div>
+  <div class="c604-task">
+    <h4><span>Task 4: Fairness audit</span><span class="c604-pts">25 pts</span></h4>
+    <p>Use the logistic regression at the top-15% capacity threshold.</p>
+    <ol><li>For race and ethnicity, insurance and sex, report per group: n, base rate, mean predicted risk, observed/predicted, selection rate, TPR, FPR and PPV.</li><li>Bootstrap (at least 300 resamples of test rows) a 95% confidence interval for the TPR of the two largest race and ethnicity groups and for their difference.</li><li>Show at least one proxy or data-quality issue with numbers (for example area deprivation or HbA1c testing by group).</li></ol>
+    <p><b>Answer in writing:</b></p><ul><li>Which fairness criterion would you prioritize for this outreach program, and why? What would you recommend to the care team?</li></ul>
+  </div>
+  <div class="c604-task">
+    <h4><span>Task 5: Model card</span><span class="c604-pts">25 pts</span></h4>
+    <p>Write a one-page model card in a markdown cell, for a committee of clinicians and administrators.</p>
+    <ol><li>Sections: intended use; out-of-scope uses; data; features; performance (with CIs); calibration; fairness findings; limitations; monitoring plan; owner.</li><li>Use your numbers from this assignment and Module 7. Avoid jargon or explain it in a few words.</li></ol>
+    <p><b>Answer in writing:</b></p><ul><li>Your model card (one page, in this cell):</li></ul>
+  </div>
+  <h3>How to submit: Canvas</h3>
+  <p>Submit online on <b>Canvas</b>: open the Module 9 assignment in the IAF 604 Canvas course and upload your files before the due date. In Colab, use <i>File &rarr; Download &rarr; Download .ipynb</i> to get the notebook file. Name it <code>LastName_FirstName_Module09.ipynb</code> (for example <code>Smith_Jordan_Module09.ipynb</code>) and keep any other file names given below.</p>
+  <p><b>Upload:</b></p>
+  <ul>
+    <li>Your completed notebook, renamed <code>LastName_FirstName_Module09.ipynb</code>, run from top to bottom with all outputs showing.</li>
+    <li>The importance plots, PDP/ICE plots, SHAP plots, the group table and the model card.</li>
+    <li>All written answers in the <b>Your answer</b> cells.</li>
+  </ul>
+  <h3>Grading rubric</h3>
+  <div class="c604-tblwrap"><table><thead><tr><th>Task</th><th>Points</th><th>Full credit looks like</th></tr></thead><tbody>
+    <tr><td>1. Odds ratios</td><td>15</td><td>Correct table; correct conversions for both baseline risks; clear explanation.</td></tr>
+    <tr><td>2. Importance and PDP</td><td>15</td><td>Both importances correct and compared; PDP/ICE plots read correctly; plausibility discussed.</td></tr>
+    <tr><td>3. SHAP</td><td>20</td><td>Correct SHAP values and plots; additivity checked; two clear plain-language explanations.</td></tr>
+    <tr><td>4. Fairness audit</td><td>25</td><td>Complete group tables; bootstrap CIs; evidence of a proxy or data issue; reasoned recommendation.</td></tr>
+    <tr><td>5. Model card</td><td>25</td><td>All sections, accurate numbers, honest limitations, readable by non-specialists.</td></tr>
+    <tr><th>Total</th><th>100</th><th></th></tr>
+  </tbody></table></div>
+  <p><i>Write your own code and explanations. If you use an AI assistant or any outside source, say where and how in a short note at the end of your notebook.</i></p>
+</section>
+<script src="js/pylab.js?v=3" defer></script>
+<!-- c604-lab:end -->
+</body>
+</html>
