@@ -117,7 +117,7 @@
   <script src="js/course-nav.js" defer></script>
 </head>
 <body data-theme="night">
-<aside class="c604-nb" aria-label="Notebook for this module"><span class="c604-nbtxt">Module 12 notebook:</span> <a href="https://colab.research.google.com/github/ali2449/604_ML/blob/main/notebooks/Module12_PyTorch.ipynb" target="_blank" rel="noopener"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open in Colab"></a> <a href="notebooks/Module12_PyTorch.ipynb" download="Module12_PyTorch.ipynb">Download .ipynb</a> <a href="https://github.com/ali2449/604_ML/blob/main/notebooks/Module12_PyTorch.ipynb" target="_blank" rel="noopener">View on GitHub</a></aside>
+<aside class="c604-nb" aria-label="Notebook for this module"><span class="c604-nbtxt">Module 12 notebook:</span> <a href="https://colab.research.google.com/github/ali2449/604_ML/blob/main/notebooks/Module12_PyTorch.ipynb" target="_blank" rel="noopener"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open in Colab"></a> <a href="notebooks/Module12_PyTorch.ipynb" download="Module12_PyTorch.ipynb">Download .ipynb</a> <a href="https://github.com/ali2449/604_ML/blob/main/notebooks/Module12_PyTorch.ipynb" target="_blank" rel="noopener">View on GitHub</a> <a href="#python-lab">Python Lab &darr;</a> <a href="#assignment">Assignment &darr;</a></aside>
 <div class="theme-toggle-container"><button class="theme-toggle" id="themeToggle"><span class="label">Night Mode</span></button></div>
 <div class="container">
   <header>
@@ -1405,5 +1405,76 @@ study.optimize(objective, n_trials=50)
     });
   });
 </script>
+<!-- c604-lab:start -->
+<section class="c604-lab" id="python-lab" data-lab="labs/m12.json" aria-labelledby="python-lab-title">
+  <h2 id="python-lab-title">Python Lab: run this module's code in your browser</h2>
+  <p>Pick a sample, edit it and press <b>Run</b> (or Ctrl+Enter). Python, NumPy, pandas, scikit-learn and matplotlib run right here in the page; nothing to install. The first run downloads Python, which takes 10 to 30 seconds. The last sample in the list is the starter code for this module's assignment.</p>
+  <p class="c604-note">PyTorch does not run in the browser, so the PyTorch samples and the assignment starter show a message when you press Run. Samples 1 to 4 teach the same ideas (tensors, the training loop, autograd, mini-batches) in NumPy and do run here. Use the Colab buttons for anything that imports <code>torch</code>.</p>
+  <noscript><p class="c604-note">The Python Lab needs JavaScript. You can run the same code in this module's Colab notebook.</p></noscript>
+</section>
+<section class="c604-asg" id="assignment" aria-labelledby="assignment-title">
+  <h2 id="assignment-title">Module 12 Assignment: From Linear Regression to a Neural Network in PyTorch</h2>
+  <div class="c604-meta"><span><b>Points:</b> 100</span><span><b>Due:</b> [Instructor: add the due date]</span><span><b>Estimated time:</b> 5 to 6 hours (use Colab: PyTorch does not run in the browser)</span><span><b>Dataset:</b> <code>housing_sample_dataset.csv</code>, <code>breast_cancer_wisconsin.csv</code></span></div>
+  <p>You will build the same models three ways in PyTorch: by hand with tensors and autograd, with <code>nn.Module</code>, and as a deeper network with regularization. Do this assignment in Google Colab; the Python Lab on this page cannot run PyTorch.</p>
+  <div class="c604-links"><b>Starter notebook:</b> <a href="https://colab.research.google.com/github/ali2449/604_ML/blob/main/assignments/Module12_Assignment.ipynb" target="_blank" rel="noopener"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open the assignment in Colab"></a> <a href="assignments/Module12_Assignment.ipynb" download="Module12_Assignment.ipynb">Download .ipynb</a> <a href="https://github.com/ali2449/604_ML/blob/main/assignments/Module12_Assignment.ipynb" target="_blank" rel="noopener">View on GitHub</a> <a href="#python-lab">Try the starter code in the Python Lab</a></div>
+  <h3>Learning objectives</h3>
+  <ul>
+    <li>Work with tensors, shapes, devices and automatic differentiation.</li>
+    <li>Write a complete training loop: forward, loss, backward, step, zero_grad.</li>
+    <li>Use Dataset/DataLoader, nn.Module, optimizers and loss functions correctly.</li>
+    <li>Train a deeper network with dropout, weight decay and early stopping, and compare it with scikit-learn.</li>
+  </ul>
+  <h3>Dataset</h3>
+  <ul>
+    <li><a href="housing_sample_dataset.csv"><code>housing_sample_dataset.csv</code></a>: 1,000 home sales (Tasks 2 and 5: regression on <code>price_usd</code>).</li>
+    <li><a href="breast_cancer_wisconsin.csv"><code>breast_cancer_wisconsin.csv</code></a>: 569 tumors, 30 features (Tasks 3 and 4: classification, 1 = malignant).</li>
+  </ul>
+  <h3>Tasks</h3>
+  <div class="c604-task">
+    <h4><span>Task 1: Tensors and autograd</span><span class="c604-pts">15 pts</span></h4>
+    <p>Warm up with the core objects.</p>
+    <ol><li>Create tensors for X (5 &times; 3) and w (3 &times; 1); compute X @ w and explain the shapes. Move a tensor to <code>device</code>.</li><li>For f(a, b) = (3a&sup2; + ab) &middot; tanh(b), compute df/da and df/db at a = 1.5, b = &minus;0.5 with autograd, and check them by hand or with finite differences.</li><li>Show what happens to <code>.grad</code> if you call <code>backward()</code> twice without zeroing, and explain why the training loop calls <code>zero_grad()</code>.</li></ol>
+  </div>
+  <div class="c604-task">
+    <h4><span>Task 2: Linear regression by hand, then with nn.Linear</span><span class="c604-pts">20 pts</span></h4>
+    <p>Predict <code>price_usd</code> from <code>size_sqft</code>, <code>bedrooms</code>, <code>bathrooms</code>, <code>age_years</code> and <code>distance_to_downtown_mi</code>.</p>
+    <ol><li>Split 80/20 (<code>random_state=42</code>), standardize X with training statistics, and express y in $1000s.</li><li>Train with raw tensors: w and b with <code>requires_grad=True</code>, MSE loss, manual update inside <code>torch.no_grad()</code>.</li><li>Train the same model with <code>nn.Linear</code>, <code>nn.MSELoss</code> and <code>torch.optim.SGD</code>.</li><li>Check both against scikit-learn's <code>LinearRegression</code> (coefficients and test RMSE).</li></ol>
+  </div>
+  <div class="c604-task">
+    <h4><span>Task 3: Logistic regression with DataLoader</span><span class="c604-pts">20 pts</span></h4>
+    <p>Classify tumors (1 = malignant).</p>
+    <ol><li>Split 75/25 stratified, scale, and wrap the training data in a <code>TensorDataset</code> and <code>DataLoader</code> (batch size 32, shuffled).</li><li>Write an <code>nn.Module</code> subclass for logistic regression and train it with <code>nn.BCEWithLogitsLoss</code> and Adam.</li><li>Report test accuracy, precision, recall and the confusion matrix.</li><li>Explain why we use <code>BCEWithLogitsLoss</code> on raw outputs instead of applying sigmoid first.</li></ol>
+  </div>
+  <div class="c604-task">
+    <h4><span>Task 4: A deeper network with regularization</span><span class="c604-pts">30 pts</span></h4>
+    <p>Same data as Task 3, with a validation set.</p>
+    <ol><li>Split the training data again into train/validation (80/20).</li><li>Build an MLP with two hidden layers (for example 64 and 32 units), ReLU and dropout.</li><li>Train for up to 200 epochs with Adam and weight decay; record train and validation loss every epoch and keep the weights from the best validation epoch (early stopping with patience 15).</li><li>Plot train and validation loss curves, then evaluate the best model once on the test set.</li><li>Run a small experiment: no dropout vs dropout 0.3, and weight decay 0 vs 1e-3. Report validation loss for each.</li></ol>
+    <p><b>Answer in writing:</b></p><ul><li>What do your loss curves show about overfitting, and how did dropout and weight decay change them?</li></ul>
+  </div>
+  <div class="c604-task">
+    <h4><span>Task 5: Compare and reflect</span><span class="c604-pts">15 pts</span></h4>
+    <p>Put the deep model in context.</p>
+    <ol><li>Compare the MLP with scikit-learn's <code>LogisticRegression</code> and <code>RandomForestClassifier</code> on the same split (accuracy, recall, training time).</li><li>Optional: train an MLP regressor for house prices and compare with Task 2.</li></ol>
+    <p><b>Answer in writing:</b></p><ul><li>When is PyTorch worth using instead of scikit-learn? Answer with reference to your results and to the kinds of data (images, text, very large datasets) where deep learning shines.</li></ul>
+  </div>
+  <h3>What to submit</h3>
+  <ul>
+    <li>Your completed <code>Module12_Assignment.ipynb</code> run in Colab from top to bottom, with all outputs showing.</li>
+    <li>Loss curves for Tasks 2 to 4 and the comparison table.</li>
+    <li>All written answers in the <b>Your answer</b> cells.</li>
+  </ul>
+  <h3>Grading rubric</h3>
+  <div class="c604-tblwrap"><table><thead><tr><th>Task</th><th>Points</th><th>Full credit looks like</th></tr></thead><tbody>
+    <tr><td>1. Tensors and autograd</td><td>15</td><td>Correct shapes, gradients verified, accumulation explained.</td></tr>
+    <tr><td>2. Linear regression</td><td>20</td><td>Manual and nn.Linear versions both match scikit-learn.</td></tr>
+    <tr><td>3. Logistic regression</td><td>20</td><td>Correct Dataset/DataLoader, nn.Module, loss and metrics; correct explanation of logits.</td></tr>
+    <tr><td>4. Deeper network</td><td>30</td><td>Working early stopping, clear curves, one honest test evaluation, regularization experiment interpreted.</td></tr>
+    <tr><td>5. Compare and reflect</td><td>15</td><td>Fair comparison and a thoughtful answer about when deep learning pays off.</td></tr>
+    <tr><th>Total</th><th>100</th><th></th></tr>
+  </tbody></table></div>
+  <p><i>Write your own code and explanations. If you use an AI assistant or any outside source, say where and how in a short note at the end of your notebook.</i></p>
+</section>
+<script src="js/pylab.js?v=3" defer></script>
+<!-- c604-lab:end -->
 </body>
 </html>

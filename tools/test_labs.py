@@ -14,6 +14,10 @@ for n in nums:
     data = json.load(open(os.path.join(ROOT, "labs", "m%02d.json" % n)))
     for s in data["samples"]:
         code = s["code"].replace(URL, ROOT + "/")
+        if "import torch" in code:      # PyTorch cannot run in the browser lab: syntax check only
+            compile(code, "<lab>", "exec")
+            print("SYN m%02d %-45s (PyTorch: syntax checked only)" % (n, s["title"][:45]))
+            continue
         buf = io.StringIO(); t = time.time(); ok = True
         try:
             with contextlib.redirect_stdout(buf), contextlib.redirect_stderr(buf):
