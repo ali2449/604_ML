@@ -1,0 +1,53 @@
+{
+ "module": 4,
+ "samples": [
+  {
+   "id": "audit",
+   "title": "1. Audit a messy dataset: types, missing values, duplicates",
+   "file": "01_audit.py",
+   "code": "import pandas as pd\n\nBASE_URL = \"https://raw.githubusercontent.com/ali2449/604_ML/main/\"\ndf = pd.read_csv(BASE_URL + \"data/m04_messy_customers.csv\")\n\nprint(\"Shape:\", df.shape)\nprint(\"\\nData types:\\n\", df.dtypes)\nmissing = df.isna().sum()\nprint(\"\\nMissing values (count and %):\")\nprint(pd.DataFrame({\"count\": missing, \"pct\": (missing / len(df) * 100).round(1)})[missing > 0])\nprint(\"\\nExact duplicate rows:\", df.duplicated().sum())\nprint(\"Repeated customer_id:\", df[\"customer_id\"].duplicated().sum())\nprint(\"\\nSuspicious values:\")\nprint(df[[\"age\", \"income\", \"monthly_spend\"]].describe().round(1).loc[[\"min\", \"50%\", \"max\"]])\n"
+  },
+  {
+   "id": "fix_text",
+   "title": "2. Fix inconsistent text categories and mixed date formats",
+   "file": "02_fix_text.py",
+   "code": "import pandas as pd\n\nBASE_URL = \"https://raw.githubusercontent.com/ali2449/604_ML/main/\"\ndf = pd.read_csv(BASE_URL + \"data/m04_messy_customers.csv\")\n\nprint(\"Before:\", df[\"city\"].nunique(), \"spellings of city\")\ndf[\"city\"] = (df[\"city\"].str.strip().str.title()\n              .str.replace(\"Winston Salem\", \"Winston-Salem\", regex=False))\ndf[\"plan\"] = df[\"plan\"].str.strip().str.title()\nprint(\"After: \", df[\"city\"].nunique(), \"cities ->\", sorted(df[\"city\"].dropna().unique()))\nprint(\"Plans: \", df[\"plan\"].value_counts(dropna=False).to_dict())\n\n# Dates arrive in three formats; format=\"mixed\" parses each one\ndf[\"signup_date\"] = pd.to_datetime(df[\"signup_date\"], format=\"mixed\")\ndf[\"tenure_days\"] = (pd.Timestamp(\"2026-01-01\") - df[\"signup_date\"]).dt.days\nprint(df[[\"signup_date\", \"tenure_days\"]].head())\n"
+  },
+  {
+   "id": "missing_values",
+   "title": "3. Missing values: drop, mean, median or KNN imputation",
+   "file": "03_missing_values.py",
+   "code": "import numpy as np\nimport pandas as pd\nfrom sklearn.impute import SimpleImputer, KNNImputer\n\nBASE_URL = \"https://raw.githubusercontent.com/ali2449/604_ML/main/\"\ndf = pd.read_csv(BASE_URL + \"data/m04_messy_customers.csv\").drop_duplicates()\ndf.loc[df[\"age\"] > 100, \"age\"] = np.nan          # 999 is a data-entry code, not an age\nnum = [\"age\", \"income\", \"monthly_spend\"]\n\nprint(\"Rows if we drop every incomplete row:\", len(df.dropna(subset=num)), \"of\", len(df))\n\nmean_imp = SimpleImputer(strategy=\"mean\").fit_transform(df[num])\nmedian_imp = SimpleImputer(strategy=\"median\").fit_transform(df[num])\nknn_imp = KNNImputer(n_neighbors=5).fit_transform(df[num])\n\nprint(\"\\nIncome after imputation (mean / median):\")\nfor name, arr in [(\"mean\", mean_imp), (\"median\", median_imp), (\"KNN\", knn_imp)]:\n    s = pd.Series(arr[:, 1])\n    print(f\"  {name:<7} mean {s.mean():>9,.0f}   median {s.median():>9,.0f}\")\nprint(\"\\nThe income column is skewed by a few huge values, so the mean fills in an inflated number.\")\n"
+  },
+  {
+   "id": "outliers_scaling",
+   "title": "4. Feature scaling: standard, min-max and robust",
+   "file": "04_outliers_scaling.py",
+   "code": "import numpy as np\nimport pandas as pd\nimport matplotlib.pyplot as plt\nfrom sklearn.preprocessing import StandardScaler, MinMaxScaler, RobustScaler\n\nBASE_URL = \"https://raw.githubusercontent.com/ali2449/604_ML/main/\"\ndf = pd.read_csv(BASE_URL + \"data/m04_messy_customers.csv\")\nx = df[[\"income\"]].dropna()\n\nscaled = {\n    \"StandardScaler\": StandardScaler().fit_transform(x).ravel(),\n    \"MinMaxScaler\": MinMaxScaler().fit_transform(x).ravel(),\n    \"RobustScaler\": RobustScaler().fit_transform(x).ravel(),\n}\nfig, axes = plt.subplots(1, 3, figsize=(12, 3.2))\nfor ax, (name, v) in zip(axes, scaled.items()):\n    ax.hist(v, bins=40)\n    ax.set_title(name)\n    print(f\"{name:<15} median {np.median(v):6.2f}  IQR {np.subtract(*np.percentile(v, [75, 25])):6.2f}  max {v.max():7.2f}\")\nplt.tight_layout(); plt.show()\nprint(\"A few extreme incomes squash MinMax values toward 0; RobustScaler uses the median and IQR instead.\")\n"
+  },
+  {
+   "id": "encoding",
+   "title": "5. Encoding categories: one-hot and ordinal",
+   "file": "05_encoding.py",
+   "code": "import pandas as pd\nfrom sklearn.preprocessing import OneHotEncoder, OrdinalEncoder\n\ndf = pd.DataFrame({\n    \"city\": [\"Raleigh\", \"Durham\", \"Greensboro\", \"Raleigh\", \"Charlotte\"],\n    \"plan\": [\"Basic\", \"Premium\", \"Standard\", \"Basic\", \"Standard\"],\n})\n\nonehot = OneHotEncoder(handle_unknown=\"ignore\", sparse_output=False)\ncity_encoded = onehot.fit_transform(df[[\"city\"]])\nprint(\"One-hot columns:\", list(onehot.get_feature_names_out()))\nprint(city_encoded)\n\n# Plan has a natural order, so an ordinal code keeps that information\nordinal = OrdinalEncoder(categories=[[\"Basic\", \"Standard\", \"Premium\"]])\ndf[\"plan_code\"] = ordinal.fit_transform(df[[\"plan\"]]).ravel()\nprint(df)\n\n# A city never seen in training becomes all zeros instead of an error\nprint(\"\\nUnseen city 'Asheville' ->\", onehot.transform(pd.DataFrame({\"city\": [\"Asheville\"]})))\n"
+  },
+  {
+   "id": "pipeline",
+   "title": "6. A leak-free preprocessing pipeline with ColumnTransformer",
+   "file": "06_pipeline.py",
+   "code": "import numpy as np\nimport pandas as pd\nfrom sklearn.compose import ColumnTransformer\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.impute import SimpleImputer\nfrom sklearn.preprocessing import StandardScaler, OneHotEncoder\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.model_selection import train_test_split, cross_val_score\n\nBASE_URL = \"https://raw.githubusercontent.com/ali2449/604_ML/main/\"\ndf = pd.read_csv(BASE_URL + \"data/m04_messy_customers.csv\").drop_duplicates()\ndf[\"city\"] = df[\"city\"].str.strip().str.title().str.replace(\"Winston Salem\", \"Winston-Salem\")\ndf[\"plan\"] = df[\"plan\"].str.strip().str.title()\ndf.loc[df[\"age\"] > 100, \"age\"] = np.nan\n\nnum = [\"age\", \"income\", \"monthly_spend\", \"support_calls\"]\ncat = [\"city\", \"plan\"]\nX, y = df[num + cat], df[\"churned\"]\n\nprep = ColumnTransformer([\n    (\"num\", Pipeline([(\"impute\", SimpleImputer(strategy=\"median\")), (\"scale\", StandardScaler())]), num),\n    (\"cat\", Pipeline([(\"impute\", SimpleImputer(strategy=\"most_frequent\")),\n                      (\"onehot\", OneHotEncoder(handle_unknown=\"ignore\"))]), cat),\n])\nmodel = Pipeline([(\"prep\", prep), (\"clf\", LogisticRegression(max_iter=1000))])\n\nX_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.25, random_state=42, stratify=y)\nmodel.fit(X_tr, y_tr)   # imputers and scalers learn from the training rows only\nprint(f\"Test accuracy: {model.score(X_te, y_te):.3f}\")\nprint(f\"5-fold CV accuracy: {cross_val_score(model, X, y, cv=5).mean():.3f}\")\nprint(f\"Baseline (always 'stays'): {1 - y.mean():.3f}\")\n"
+  },
+  {
+   "id": "scratch",
+   "title": "Blank scratch pad: write your own code",
+   "file": "scratch.py",
+   "code": "# Write any Python here and press Run.\n# Course data files you can load with pd.read_csv(BASE_URL + \"<file name>\"):\n#   housing_sample_dataset.csv, breast_cancer_wisconsin.csv, movie_reviews.csv,\n#   data/m02_ab_test_ecommerce.csv, data/m04_messy_customers.csv,\n#   data/m07_customers.csv, data/m09_trips.csv\nBASE_URL = \"https://raw.githubusercontent.com/ali2449/604_ML/main/\"\n\nprint(\"Hello from Python in the browser!\")\n"
+  },
+  {
+   "id": "assignment",
+   "title": "Assignment 4 starter code",
+   "file": "assignment04_starter.py",
+   "code": "# Starter code for the Module 4 assignment.\n# Fill in every TODO, run it, then copy your work into the assignment notebook.\n# (Edits are saved in this browser only. Your submission is the notebook.)\n\nimport numpy as np\nimport pandas as pd\nimport matplotlib.pyplot as plt\nfrom sklearn.impute import SimpleImputer, KNNImputer\nfrom sklearn.preprocessing import StandardScaler, MinMaxScaler, RobustScaler, OneHotEncoder, OrdinalEncoder\nfrom sklearn.compose import ColumnTransformer\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.model_selection import train_test_split, cross_val_score\n\nBASE_URL = \"https://raw.githubusercontent.com/ali2449/604_ML/main/\"\nraw = pd.read_csv(BASE_URL + \"data/m04_messy_customers.csv\")\nprint(raw.shape)\nraw.head()\n\n\n# ============================================================\n# Task 1: Data quality audit (15 pts)\n# ============================================================\n# 1.1 Data types\n# TODO\n\n# 1.2 Missing values: count and percent\n# TODO\n\n# 1.3 Duplicates\n# TODO\n\n# 1.4 Distinct spellings of city and plan\n# TODO\n\n# 1.5 Impossible / suspicious numeric values\n# TODO\n\n\n# ============================================================\n# Task 2: Clean the data (20 pts)\n# ============================================================\ndf = raw.copy()\n\n# 2.1 Duplicates\n# TODO\n\n# 2.2 Standardize city and plan\n# TODO\n\n# 2.3 Dates and tenure_days\n# TODO: pd.to_datetime(..., format=\"mixed\")\n\n# 2.4 Impossible values -> NaN\n# TODO\n\n# 2.5 Before vs after summary\n# TODO\n\n\n# ============================================================\n# Task 3: Compare missing-value strategies (20 pts)\n# ============================================================\nnum_cols = [\"age\", \"income\", \"monthly_spend\"]\n\n# 3.1 Rows lost by listwise deletion\n# TODO\n\n# 3.2 Mean, median and KNN imputation; compare income summaries\n# TODO\n\n# 3.3 Plot income distributions\n# TODO\n\n\n# ============================================================\n# Task 4: Scaling and encoding (20 pts)\n# ============================================================\n# 4.1 Three scalers on income\n# TODO\n\n# 4.2 One-hot city, ordinal plan\n# TODO\n\n\n# ============================================================\n# Task 5: Leak-free pipeline and churn model (25 pts)\n# ============================================================\nnumeric = [\"age\", \"income\", \"monthly_spend\", \"support_calls\", \"tenure_days\"]\nnumeric = [c for c in numeric if c in df.columns]   # tenure_days appears once Task 2.3 is done\ncategorical = [\"city\", \"plan\"]\nX = df[numeric + categorical]\ny = df[\"churned\"]\n\n# 5.1 ColumnTransformer\nprep = None  # TODO\n\n# 5.2 Pipeline + split\nmodel = None  # TODO\n\n# 5.3 Accuracy, CV accuracy, baseline\n# TODO\n\n# 5.4 Leakage demonstration\n# TODO\n"
+  }
+ ]
+}

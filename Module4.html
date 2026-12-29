@@ -977,7 +977,7 @@
 </head>
 
 <body data-theme="night">
-<aside class="c604-nb" aria-label="Notebook for this module"><span class="c604-nbtxt">Module 4 notebook:</span> <a href="https://colab.research.google.com/github/ali2449/604_ML/blob/main/notebooks/Module04_Data_Cleaning_Preprocessing.ipynb" target="_blank" rel="noopener"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open in Colab"></a> <a href="notebooks/Module04_Data_Cleaning_Preprocessing.ipynb" download="Module04_Data_Cleaning_Preprocessing.ipynb">Download .ipynb</a> <a href="https://github.com/ali2449/604_ML/blob/main/notebooks/Module04_Data_Cleaning_Preprocessing.ipynb" target="_blank" rel="noopener">View on GitHub</a></aside>
+<aside class="c604-nb" aria-label="Notebook for this module"><span class="c604-nbtxt">Module 4 notebook:</span> <a href="https://colab.research.google.com/github/ali2449/604_ML/blob/main/notebooks/Module04_Data_Cleaning_Preprocessing.ipynb" target="_blank" rel="noopener"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open in Colab"></a> <a href="notebooks/Module04_Data_Cleaning_Preprocessing.ipynb" download="Module04_Data_Cleaning_Preprocessing.ipynb">Download .ipynb</a> <a href="https://github.com/ali2449/604_ML/blob/main/notebooks/Module04_Data_Cleaning_Preprocessing.ipynb" target="_blank" rel="noopener">View on GitHub</a> <a href="#python-lab">Python Lab &darr;</a> <a href="#assignment">Assignment &darr;</a></aside>
   <!-- Theme Toggle -->
   <div class="theme-toggle-container">
     <button class="theme-toggle" id="themeToggle" type="button" aria-label="Theme: Night Mode (click to toggle)">
@@ -3334,5 +3334,77 @@ print("Data cleaning complete! Ready for ML modeling.")`);
     window.trainModel = trainModel;
     window.resetModel = resetModel;
   </script>
+<!-- c604-lab:start -->
+<section class="c604-lab" id="python-lab" data-lab="labs/m04.json" aria-labelledby="python-lab-title">
+  <h2 id="python-lab-title">Python Lab: run this module's code in your browser</h2>
+  <p>Pick a sample, edit it and press <b>Run</b> (or Ctrl+Enter). Python, NumPy, pandas, scikit-learn and matplotlib run right here in the page; nothing to install. The first run downloads Python, which takes 10 to 30 seconds. The last sample in the list is the starter code for this module's assignment.</p>
+  <noscript><p class="c604-note">The Python Lab needs JavaScript. You can run the same code in this module's Colab notebook.</p></noscript>
+</section>
+<section class="c604-asg" id="assignment" aria-labelledby="assignment-title">
+  <h2 id="assignment-title">Module 4 Assignment: Clean and Prepare Customer Churn Data</h2>
+  <div class="c604-meta"><span><b>Points:</b> 100</span><span><b>Due:</b> [Instructor: add the due date]</span><span><b>Estimated time:</b> 4 to 5 hours</span><span><b>Dataset:</b> <code>data/m04_messy_customers.csv</code></span></div>
+  <p>Real data arrives messy. You will audit this customer file, fix every problem you find, compare ways to fill missing values, and build a preprocessing pipeline that feeds a churn model without leaking test data into training.</p>
+  <div class="c604-links"><b>Starter notebook:</b> <a href="https://colab.research.google.com/github/ali2449/604_ML/blob/main/assignments/Module04_Assignment.ipynb" target="_blank" rel="noopener"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open the assignment in Colab"></a> <a href="assignments/Module04_Assignment.ipynb" download="Module04_Assignment.ipynb">Download .ipynb</a> <a href="https://github.com/ali2449/604_ML/blob/main/assignments/Module04_Assignment.ipynb" target="_blank" rel="noopener">View on GitHub</a> <a href="#python-lab">Try the starter code in the Python Lab</a></div>
+  <h3>Learning objectives</h3>
+  <ul>
+    <li>Audit a dataset systematically for types, missing values, duplicates, inconsistent labels and impossible values.</li>
+    <li>Clean text categories and parse mixed date formats.</li>
+    <li>Choose between deletion and imputation strategies and measure their effect.</li>
+    <li>Apply the right scaler and encoder to each column inside a leak-free scikit-learn pipeline.</li>
+  </ul>
+  <h3>Dataset</h3>
+  <ul>
+    <li><a href="data/m04_messy_customers.csv"><code>data/m04_messy_customers.csv</code></a>: 615 synthetic customer records with typos, inconsistent categories, three date formats, missing values, duplicates and impossible values. Target: <code>churned</code>.</li>
+  </ul>
+  <h3>Tasks</h3>
+  <div class="c604-task">
+    <h4><span>Task 1: Data quality audit</span><span class="c604-pts">15 pts</span></h4>
+    <p>Write a short audit before changing anything.</p>
+    <ol><li>Report the data type of every column and whether it is the type it should be.</li><li>Count and percent missing per column.</li><li>Count exact duplicate rows and repeated <code>customer_id</code> values.</li><li>List every distinct spelling of <code>city</code> and <code>plan</code>.</li><li>Find impossible or suspicious values in the numeric columns (state the rule you used).</li></ol>
+    <p><b>Answer in writing:</b></p><ul><li>Summarize the audit as a table of problems: column, problem, number of rows affected, planned fix.</li></ul>
+  </div>
+  <div class="c604-task">
+    <h4><span>Task 2: Clean the data</span><span class="c604-pts">20 pts</span></h4>
+    <p>Create a cleaned DataFrame <code>df</code> from <code>raw</code>. Do not modify <code>raw</code>.</p>
+    <ol><li>Remove duplicate rows.</li><li>Standardize <code>city</code> (5 cities) and <code>plan</code> (3 plans).</li><li>Parse <code>signup_date</code> into a datetime and create <code>tenure_days</code> as of 2026-01-01.</li><li>Replace impossible values (for example an age of 999) with missing values.</li><li>Print a before-and-after comparison: rows, distinct cities, distinct plans, missing values per column.</li></ol>
+    <p><b>Answer in writing:</b></p><ul><li>Which cleaning decision required the most judgment, and what would you ask the data owner to confirm?</li></ul>
+  </div>
+  <div class="c604-task">
+    <h4><span>Task 3: Compare missing-value strategies</span><span class="c604-pts">20 pts</span></h4>
+    <p>Work with <code>age</code>, <code>income</code> and <code>monthly_spend</code>.</p>
+    <ol><li>Report how many rows you would lose with listwise deletion.</li><li>Impute with the mean, the median and KNN (k = 5). For <code>income</code>, compare the mean, median and standard deviation of the result to the observed (non-missing) values.</li><li>Plot the distribution of <code>income</code> under each strategy on one figure.</li></ol>
+    <p><b>Answer in writing:</b></p><ul><li>Which strategy would you use for each of the three columns, and why?</li></ul>
+  </div>
+  <div class="c604-task">
+    <h4><span>Task 4: Scaling and encoding</span><span class="c604-pts">20 pts</span></h4>
+    <p>Prepare features for modeling.</p>
+    <ol><li>Apply <code>StandardScaler</code>, <code>MinMaxScaler</code> and <code>RobustScaler</code> to <code>income</code> and show how each handles the extreme values.</li><li>One-hot encode <code>city</code> and ordinal-encode <code>plan</code> (Basic &lt; Standard &lt; Premium). Show the resulting columns.</li><li>Explain which scaler you would use for each numeric column.</li></ol>
+    <p><b>Answer in writing:</b></p><ul><li>Why is one-hot encoding the right choice for city but not necessarily for plan?</li></ul>
+  </div>
+  <div class="c604-task">
+    <h4><span>Task 5: Leak-free pipeline and churn model</span><span class="c604-pts">25 pts</span></h4>
+    <p>Put everything together.</p>
+    <ol><li>Build a <code>ColumnTransformer</code> that imputes and scales the numeric columns (including <code>tenure_days</code> and <code>support_calls</code>) and imputes and encodes the categorical columns.</li><li>Combine it with <code>LogisticRegression</code> in a <code>Pipeline</code>. Split 75/25 with <code>stratify=y</code> and <code>random_state=42</code>.</li><li>Report test accuracy, 5-fold cross-validated accuracy, and the majority-class baseline.</li><li>Demonstrate leakage: fit a scaler on the full dataset before splitting and compare. Explain why the pipeline version is the honest one.</li></ol>
+    <p><b>Answer in writing:</b></p><ul><li>In your own words, what is data leakage, and how does a Pipeline prevent it during cross-validation?</li></ul>
+  </div>
+  <h3>What to submit</h3>
+  <ul>
+    <li>Your completed <code>Module04_Assignment.ipynb</code>, run from top to bottom with all outputs showing.</li>
+    <li>The audit table (Task 1) and all written answers in the <b>Your answer</b> cells.</li>
+    <li>Your cleaned DataFrame saved as <code>customers_clean.csv</code> (add one line at the end of Task 2 to save it) and submitted with the notebook.</li>
+  </ul>
+  <h3>Grading rubric</h3>
+  <div class="c604-tblwrap"><table><thead><tr><th>Task</th><th>Points</th><th>Full credit looks like</th></tr></thead><tbody>
+    <tr><td>1. Audit</td><td>15</td><td>Every problem type found with correct counts; clear audit table.</td></tr>
+    <tr><td>2. Cleaning</td><td>20</td><td>All fixes applied correctly without changing <code>raw</code>; correct before/after summary; thoughtful answer.</td></tr>
+    <tr><td>3. Missing values</td><td>20</td><td>Correct deletion count and three imputations compared numerically and visually; justified choices.</td></tr>
+    <tr><td>4. Scaling and encoding</td><td>20</td><td>Scalers compared on the outliers; correct encoders and explanation.</td></tr>
+    <tr><td>5. Pipeline</td><td>25</td><td>Working leak-free pipeline, correct metrics against a baseline, clear leakage demonstration and explanation.</td></tr>
+    <tr><th>Total</th><th>100</th><th></th></tr>
+  </tbody></table></div>
+  <p><i>Write your own code and explanations. If you use an AI assistant or any outside source, say where and how in a short note at the end of your notebook.</i></p>
+</section>
+<script src="js/pylab.js?v=3" defer></script>
+<!-- c604-lab:end -->
 </body>
 </html>
