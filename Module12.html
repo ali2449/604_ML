@@ -96,7 +96,7 @@
   <script src="js/course-nav.js" defer></script>
 </head>
 <body data-theme="night">
-<aside class="c604-nb" aria-label="Notebook for this module"><span class="c604-nbtxt">Module 9 notebook:</span> <a href="https://colab.research.google.com/github/ali2449/604_ML/blob/main/notebooks/Module09_Feature_Engineering.ipynb" target="_blank" rel="noopener"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open in Colab"></a> <a href="notebooks/Module09_Feature_Engineering.ipynb" download="Module09_Feature_Engineering.ipynb">Download .ipynb</a> <a href="https://github.com/ali2449/604_ML/blob/main/notebooks/Module09_Feature_Engineering.ipynb" target="_blank" rel="noopener">View on GitHub</a></aside>
+<aside class="c604-nb" aria-label="Notebook for this module"><span class="c604-nbtxt">Module 9 notebook:</span> <a href="https://colab.research.google.com/github/ali2449/604_ML/blob/main/notebooks/Module09_Feature_Engineering.ipynb" target="_blank" rel="noopener"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open in Colab"></a> <a href="notebooks/Module09_Feature_Engineering.ipynb" download="Module09_Feature_Engineering.ipynb">Download .ipynb</a> <a href="https://github.com/ali2449/604_ML/blob/main/notebooks/Module09_Feature_Engineering.ipynb" target="_blank" rel="noopener">View on GitHub</a> <a href="#python-lab">Python Lab &darr;</a> <a href="#assignment">Assignment &darr;</a></aside>
 <div class="theme-toggle-container"><button class="theme-toggle" id="themeToggle"><span class="label">Night Mode</span></button></div>
 <div class="container">
   <header>
@@ -5400,5 +5400,76 @@ if (typeof ClipboardJS !== 'undefined') {
 
 </script>
 
+<!-- c604-lab:start -->
+<section class="c604-lab" id="python-lab" data-lab="labs/m09.json" aria-labelledby="python-lab-title">
+  <h2 id="python-lab-title">Python Lab: run this module's code in your browser</h2>
+  <p>Pick a sample, edit it and press <b>Run</b> (or Ctrl+Enter). Python, NumPy, pandas, scikit-learn and matplotlib run right here in the page; nothing to install. The first run downloads Python, which takes 10 to 30 seconds. The last sample in the list is the starter code for this module's assignment.</p>
+  <noscript><p class="c604-note">The Python Lab needs JavaScript. You can run the same code in this module's Colab notebook.</p></noscript>
+</section>
+<section class="c604-asg" id="assignment" aria-labelledby="assignment-title">
+  <h2 id="assignment-title">Module 9 Assignment: Engineer Features to Predict Ride Fares</h2>
+  <div class="c604-meta"><span><b>Points:</b> 100</span><span><b>Due:</b> [Instructor: add the due date]</span><span><b>Estimated time:</b> 4 to 5 hours</span><span><b>Dataset:</b> <code>data/m09_trips.csv</code></span></div>
+  <p>The raw columns (latitudes, longitudes, a timestamp) say little to a model on their own. You will engineer distance, time, interaction and encoded features, measure what each adds, and avoid the common traps.</p>
+  <div class="c604-links"><b>Starter notebook:</b> <a href="https://colab.research.google.com/github/ali2449/604_ML/blob/main/assignments/Module09_Assignment.ipynb" target="_blank" rel="noopener"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open the assignment in Colab"></a> <a href="assignments/Module09_Assignment.ipynb" download="Module09_Assignment.ipynb">Download .ipynb</a> <a href="https://github.com/ali2449/604_ML/blob/main/assignments/Module09_Assignment.ipynb" target="_blank" rel="noopener">View on GitHub</a> <a href="#python-lab">Try the starter code in the Python Lab</a></div>
+  <h3>Learning objectives</h3>
+  <ul>
+    <li>Create date and time features, including cyclical encodings.</li>
+    <li>Use domain knowledge to build a distance feature from coordinates.</li>
+    <li>Apply transformations, binning, interactions and categorical encodings.</li>
+    <li>Measure each feature group's contribution with a fair ablation study, without leakage.</li>
+  </ul>
+  <h3>Dataset</h3>
+  <ul>
+    <li><a href="data/m09_trips.csv"><code>data/m09_trips.csv</code></a>: 1,500 synthetic ride-hail trips in the Raleigh area (January to June 2025): pickup time, pickup and drop-off coordinates, passengers, payment type and fare.</li>
+  </ul>
+  <h3>Tasks</h3>
+  <div class="c604-task">
+    <h4><span>Task 1: Baseline on raw columns</span><span class="c604-pts">10 pts</span></h4>
+    <p>Measure what you can do without feature engineering.</p>
+    <ol><li>Split 80/20 with <code>random_state=42</code>.</li><li>Report 5-fold CV MAE of linear regression and of <code>HistGradientBoostingRegressor</code> on the raw numeric columns only (coordinates and passenger count), plus a mean-only baseline.</li></ol>
+  </div>
+  <div class="c604-task">
+    <h4><span>Task 2: Distance and direction features</span><span class="c604-pts">25 pts</span></h4>
+    <p>Use what you know about geography.</p>
+    <ol><li>Write <code>haversine_miles(lat1, lon1, lat2, lon2)</code> and add <code>distance_mi</code>.</li><li>Add the Manhattan-style distance (north-south miles + east-west miles) and the travel bearing in degrees.</li><li>Add each trip's distance from downtown Raleigh (35.7796, &minus;78.6382) for pickup and drop-off.</li><li>Plot fare against distance and report the correlation of each new feature with fare.</li></ol>
+    <p><b>Answer in writing:</b></p><ul><li>Which geographic feature helps most, and why do raw latitude and longitude help so little on their own?</li></ul>
+  </div>
+  <div class="c604-task">
+    <h4><span>Task 3: Time features</span><span class="c604-pts">20 pts</span></h4>
+    <p>When a trip happens matters.</p>
+    <ol><li>Add hour, day of week, weekend flag, month and a rush-hour flag (define rush hours from the data: plot average fare per mile by hour).</li><li>Add sine and cosine encodings of the hour and of the day of week.</li><li>Show average fare per mile by hour and by weekday in two labeled charts.</li></ol>
+    <p><b>Answer in writing:</b></p><ul><li>Why is the cyclical encoding better than the raw hour number for a linear model?</li></ul>
+  </div>
+  <div class="c604-task">
+    <h4><span>Task 4: Transformations, bins, interactions and encodings</span><span class="c604-pts">20 pts</span></h4>
+    <p>Go one step further.</p>
+    <ol><li>Compare models trained on <code>fare_usd</code> and on <code>log1p(fare_usd)</code> (convert predictions back before computing MAE).</li><li>Bin distance into 5 quantile bins and add an interaction between distance and rush hour.</li><li>Encode <code>payment_type</code> with one-hot and with <code>TargetEncoder</code> inside a pipeline, and compare.</li></ol>
+    <p><b>Answer in writing:</b></p><ul><li>Which of these steps helped the linear model, and which helped the gradient boosting model? Explain the difference.</li></ul>
+  </div>
+  <div class="c604-task">
+    <h4><span>Task 5: Ablation study and final test</span><span class="c604-pts">25 pts</span></h4>
+    <p>Prove which features earn their place.</p>
+    <ol><li>Build a single function that creates all your features from the raw columns, so the same code runs on train and test.</li><li>Run an ablation: CV MAE for raw only, + geo, + time, + transforms/encodings, for both models. Show it as a table.</li><li>Evaluate your final model once on the test set.</li><li>Name one feature that would cause leakage if you built it (for example using the fare), and explain why.</li></ol>
+    <p><b>Answer in writing:</b></p><ul><li>Summarize what you learned: which feature group mattered most, and how much did feature engineering improve MAE in dollars?</li></ul>
+  </div>
+  <h3>What to submit</h3>
+  <ul>
+    <li>Your completed <code>Module09_Assignment.ipynb</code>, run from top to bottom with all outputs showing.</li>
+    <li>The ablation table and all written answers.</li>
+    <li>Labeled charts: fare vs distance, fare per mile by hour and weekday.</li>
+  </ul>
+  <h3>Grading rubric</h3>
+  <div class="c604-tblwrap"><table><thead><tr><th>Task</th><th>Points</th><th>Full credit looks like</th></tr></thead><tbody>
+    <tr><td>1. Baseline</td><td>10</td><td>Correct split and three baseline scores.</td></tr>
+    <tr><td>2. Geo features</td><td>25</td><td>Correct haversine, Manhattan distance, bearing and downtown distances; plot and correlations; sound explanation.</td></tr>
+    <tr><td>3. Time features</td><td>20</td><td>All time features incl. cyclical encodings; data-driven rush-hour definition; clear charts.</td></tr>
+    <tr><td>4. Transforms and encodings</td><td>20</td><td>Log target handled correctly, bins and interaction, encoders compared inside pipelines.</td></tr>
+    <tr><td>5. Ablation and test</td><td>25</td><td>Reusable feature function, complete ablation table, one honest test result, correct leakage example.</td></tr>
+    <tr><th>Total</th><th>100</th><th></th></tr>
+  </tbody></table></div>
+  <p><i>Write your own code and explanations. If you use an AI assistant or any outside source, say where and how in a short note at the end of your notebook.</i></p>
+</section>
+<script src="js/pylab.js?v=3" defer></script>
+<!-- c604-lab:end -->
 </body>
 </html>
