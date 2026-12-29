@@ -1,14 +1,14 @@
 /* IAF 604 slide lessons: navigation, narration, code cells. Used by every s_module*.html page. */
 {
 const NARR=JSON.parse(document.getElementById('narration').textContent);
-const $=id=>document.getElementById(id), slides=[...document.querySelectorAll('.slide')], KEY='iaf604_slides_'+document.body.dataset.module;
-let st={i:0,seen:[],theme:'',cc:false,spd:'1'};
+const $=id=>document.getElementById(id), slides=[...document.querySelectorAll('.slide')], KEY='iaf604_slides2_'+document.body.dataset.module;
+let st={i:0,seen:[],stars:[],theme:'',cc:false,spd:'1'};
 try{Object.assign(st,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch{}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch{}};
 let cur=0;
 
 /* ---------- navigation and progress ---------- */
-slides.forEach((s,i)=>$('sel').add(new Option((i+1)+'. '+s.dataset.title,i)));
+{let g=null;slides.forEach((s,i)=>{if(s.dataset.sec){g=document.createElement('optgroup');g.label=s.dataset.sec;$('sel').append(g)}(g||$('sel')).append(new Option((i+1)+'. '+s.dataset.title,i))})}
 function show(i,talk=true){
   cur=Math.max(0,Math.min(i,slides.length-1));
   slides.forEach((s,k)=>s.classList.toggle('on',k===cur)); slides[cur].scrollTop=0;
@@ -20,14 +20,15 @@ function show(i,talk=true){
   slides[cur].querySelectorAll('.ed').forEach(size);
   const was=on; stop(); $('cap').textContent=''; if(was&&talk)speak();
 }
-function prog(){const p=Math.round(st.seen.length/slides.length*100);$('pct').textContent=p+'%';$('ptx').textContent=st.seen.length+' of '+slides.length+' slides visited. Saved only in this browser.'}
+window.iafStar=id=>{if(!st.stars.includes(id)){st.stars.push(id);save();prog()}};
+function prog(){const p=Math.round(st.seen.length/slides.length*100);$('pct').textContent=p+'%'+(st.stars.length?' ★'+st.stars.length:'');$('ptx').textContent=st.seen.length+' of '+slides.length+' slides visited. '+st.stars.length+' stars earned from quizzes and games. Saved only in this browser.'}
 $('prev').onclick=()=>show(cur-1); $('next').onclick=()=>show(cur+1); $('sel').onchange=e=>show(+e.target.value);
 $('modb').onclick=()=>$('dmod').showModal();
 $('progb').onclick=()=>{$('plist').replaceChildren(...slides.map((s,i)=>{const b=document.createElement('button');b.type='button';b.textContent=(i+1)+'. '+s.dataset.title;b.className=st.seen.includes(i)?'seen':'';b.onclick=()=>{$('dprog').close();show(i)};return b}));$('dprog').showModal()};
-$('preset').onclick=()=>{st.seen=[cur];save();prog();$('dprog').close()};
+$('preset').onclick=()=>{st.seen=[cur];st.stars=[];save();prog();$('dprog').close()};
 document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d||e.target.matches('[data-x]'))d.close()}));
 document.addEventListener('keydown',e=>{
-  if(e.ctrlKey||e.metaKey||e.altKey||e.target.closest('textarea,select,input,dialog'))return;
+  if(e.ctrlKey||e.metaKey||e.altKey||e.target.closest('textarea,select,input,dialog,.w svg'))return;
   if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();show(cur+1)}
   if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();show(cur-1)}
 });
