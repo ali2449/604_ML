@@ -76,9 +76,9 @@ for i in range(N):
         discharge = admit + pd.Timedelta(days=los)
         # Hazard of the next admission after this discharge.
         lin = (-3.42 + 1.3 * DX_RISK[dx] + 0.16 * charlson + 0.025 * (los - 4) + 1.1 * (disp == "Left AMA")
-               + 0.35 * (disp == "Skilled nursing") - 0.10 * (hb - 12.5) + 0.28 * (cr - 1.1) + 0.012 * (a - 64)
+               + 0.35 * (disp == "Skilled nursing") + 0.55 * (hb < 10) + 0.40 * (n_meds >= 15) + 0.45 * (cr > 2.0) + 0.012 * (a - 64)
                + 0.04 * (adi[i] - 5) + 0.25 * (ins[i] == "Medicaid") + 0.45 * np.log(frailty[i] + 0.2)
-               + 0.12 * (abs(na - 139) > 5))
+               + 0.35 * (abs(na - 139) > 5) + 0.35 * (los >= 10) * (a >= 75))
         # A heart failure transition clinic opens on 2025-04-01 and lowers HF readmissions (concept drift).
         if dx == "Heart failure" and discharge >= pd.Timestamp("2025-04-01"):
             lin -= 0.45
