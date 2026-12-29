@@ -54,7 +54,8 @@ Options in the address: <code>?m=1,2,3</code> picks modules, <code>&amp;slow=1</
   function checkPage(file) {
     return new Promise(function (res) {
       var f = document.createElement("iframe");
-      f.style.cssText = "width:1000px;height:700px;position:absolute;left:-3000px;top:0";
+      // Visible on screen: the lab builds only when it scrolls into view.
+      f.style.cssText = "width:900px;height:600px;border:1px solid #ccc;display:block;margin-top:10px";
       f.src = base + file + "#python-lab";
       var t0 = Date.now();
       var timer = setInterval(function () {
