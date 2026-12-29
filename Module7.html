@@ -335,7 +335,7 @@
   <script src="js/course-nav.js" defer></script>
 </head>
 <body data-theme="night">
-<aside class="c604-nb" aria-label="Notebook for this module"><span class="c604-nbtxt">Module 7 notebook:</span> <a href="https://colab.research.google.com/github/ali2449/604_ML/blob/main/notebooks/Module07_Clustering.ipynb" target="_blank" rel="noopener"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open in Colab"></a> <a href="notebooks/Module07_Clustering.ipynb" download="Module07_Clustering.ipynb">Download .ipynb</a> <a href="https://github.com/ali2449/604_ML/blob/main/notebooks/Module07_Clustering.ipynb" target="_blank" rel="noopener">View on GitHub</a></aside>
+<aside class="c604-nb" aria-label="Notebook for this module"><span class="c604-nbtxt">Module 7 notebook:</span> <a href="https://colab.research.google.com/github/ali2449/604_ML/blob/main/notebooks/Module07_Clustering.ipynb" target="_blank" rel="noopener"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open in Colab"></a> <a href="notebooks/Module07_Clustering.ipynb" download="Module07_Clustering.ipynb">Download .ipynb</a> <a href="https://github.com/ali2449/604_ML/blob/main/notebooks/Module07_Clustering.ipynb" target="_blank" rel="noopener">View on GitHub</a> <a href="#python-lab">Python Lab &darr;</a> <a href="#assignment">Assignment &darr;</a></aside>
   <div class="theme-toggle-container">
     <button class="theme-toggle" id="themeToggle"><span class="label">Night Mode</span></button>
   </div>
@@ -4654,5 +4654,77 @@ print(<span class="string">"\n✅ Results saved to 'customer_segments.csv'"</spa
 <script src="js/metrics.js" defer></script>
 <script src="js/app.js" defer></script>
 
+<!-- c604-lab:start -->
+<section class="c604-lab" id="python-lab" data-lab="labs/m07.json" aria-labelledby="python-lab-title">
+  <h2 id="python-lab-title">Python Lab: run this module's code in your browser</h2>
+  <p>Pick a sample, edit it and press <b>Run</b> (or Ctrl+Enter). Python, NumPy, pandas, scikit-learn and matplotlib run right here in the page; nothing to install. The first run downloads Python, which takes 10 to 30 seconds. The last sample in the list is the starter code for this module's assignment.</p>
+  <noscript><p class="c604-note">The Python Lab needs JavaScript. You can run the same code in this module's Colab notebook.</p></noscript>
+</section>
+<section class="c604-asg" id="assignment" aria-labelledby="assignment-title">
+  <h2 id="assignment-title">Module 7 Assignment: Customer Segmentation with Clustering</h2>
+  <div class="c604-meta"><span><b>Points:</b> 100</span><span><b>Due:</b> [Instructor: add the due date]</span><span><b>Estimated time:</b> 4 to 5 hours</span><span><b>Dataset:</b> <code>data/m07_customers.csv</code></span></div>
+  <p>The marketing team wants customer segments it can target with different campaigns. There is no right answer to look up, so you will compare clustering methods with internal metrics and judgment, then turn the clusters into personas the team can use.</p>
+  <div class="c604-links"><b>Starter notebook:</b> <a href="https://colab.research.google.com/github/ali2449/604_ML/blob/main/assignments/Module07_Assignment.ipynb" target="_blank" rel="noopener"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open the assignment in Colab"></a> <a href="assignments/Module07_Assignment.ipynb" download="Module07_Assignment.ipynb">Download .ipynb</a> <a href="https://github.com/ali2449/604_ML/blob/main/assignments/Module07_Assignment.ipynb" target="_blank" rel="noopener">View on GitHub</a> <a href="#python-lab">Try the starter code in the Python Lab</a></div>
+  <h3>Learning objectives</h3>
+  <ul>
+    <li>Prepare data for distance-based clustering and explain why scaling matters.</li>
+    <li>Choose the number of clusters with the elbow method and silhouette analysis.</li>
+    <li>Apply k-means, hierarchical clustering and DBSCAN, and compare them with internal metrics.</li>
+    <li>Translate clusters into actionable business personas and check their stability.</li>
+  </ul>
+  <h3>Dataset</h3>
+  <ul>
+    <li><a href="data/m07_customers.csv"><code>data/m07_customers.csv</code></a>: 420 synthetic retail customers: age, annual income ($k), spending score (1 to 100), visits per month and share of purchases made online. No labels.</li>
+  </ul>
+  <h3>Tasks</h3>
+  <div class="c604-task">
+    <h4><span>Task 1: Explore and scale</span><span class="c604-pts">15 pts</span></h4>
+    <p>Look before you cluster.</p>
+    <ol><li>Show summary statistics and a scatter-plot matrix (or pairwise scatter plots) of the five features.</li><li>Standardize the features into <code>X</code>.</li><li>Run k-means (k = 4) on raw and on standardized features and report how many customers change cluster (use the adjusted Rand index).</li></ol>
+    <p><b>Answer in writing:</b></p><ul><li>Which feature dominates the raw distances, and why does that make unscaled clustering misleading?</li></ul>
+  </div>
+  <div class="c604-task">
+    <h4><span>Task 2: Choose k for k-means</span><span class="c604-pts">20 pts</span></h4>
+    <p>Use evidence, not a guess.</p>
+    <ol><li>For k = 2 to 10, record inertia and silhouette score and plot both.</li><li>For your two best candidate values of k, draw a silhouette plot (silhouette value of each customer, grouped by cluster).</li><li>Choose k and fit the final k-means model.</li></ol>
+    <p><b>Answer in writing:</b></p><ul><li>Explain your choice of k using both plots. Did the elbow and the silhouette agree?</li></ul>
+  </div>
+  <div class="c604-task">
+    <h4><span>Task 3: Hierarchical clustering and DBSCAN</span><span class="c604-pts">25 pts</span></h4>
+    <p>Try two other families of algorithms.</p>
+    <ol><li>Build a Ward-linkage dendrogram and cut it into the same number of clusters as your k-means.</li><li>Compare the hierarchical and k-means labels with the adjusted Rand index.</li><li>For DBSCAN, use a k-distance plot (5th nearest neighbor) to pick <code>eps</code>, then fit DBSCAN and report clusters and noise points.</li><li>Make one table of silhouette, Davies-Bouldin and Calinski-Harabasz scores for the three methods.</li></ol>
+    <p><b>Answer in writing:</b></p><ul><li>Which method would you trust for this data, and what does DBSCAN's noise group tell you about these customers?</li></ul>
+  </div>
+  <div class="c604-task">
+    <h4><span>Task 4: Build personas</span><span class="c604-pts">25 pts</span></h4>
+    <p>Turn your chosen clustering into something marketing can use.</p>
+    <ol><li>Show the mean of each original (unscaled) feature per cluster, plus cluster size.</li><li>Make a chart that shows how each cluster differs from the average customer.</li><li>Give each cluster a short name and a one-sentence description, and propose one marketing action per cluster.</li></ol>
+    <p><b>Answer in writing:</b></p><ul><li>Write the persona table: name, size, description, recommended action.</li></ul>
+  </div>
+  <div class="c604-task">
+    <h4><span>Task 5: Check stability</span><span class="c604-pts">15 pts</span></h4>
+    <p>Segments are only useful if they do not change every time you rerun the analysis.</p>
+    <ol><li>Refit your final model with 10 different random seeds and report the adjusted Rand index between each run and the first.</li><li>Refit on 10 random 80% subsamples and check whether the cluster centers (in original units) stay similar.</li></ol>
+    <p><b>Answer in writing:</b></p><ul><li>Are your segments stable enough to build a campaign on? What would you tell the marketing team about their limitations?</li></ul>
+  </div>
+  <h3>What to submit</h3>
+  <ul>
+    <li>Your completed <code>Module07_Assignment.ipynb</code>, run from top to bottom with all outputs showing.</li>
+    <li>The persona table and all written answers.</li>
+    <li>Labeled plots: elbow and silhouette, silhouette plots, dendrogram, k-distance plot, profile chart.</li>
+  </ul>
+  <h3>Grading rubric</h3>
+  <div class="c604-tblwrap"><table><thead><tr><th>Task</th><th>Points</th><th>Full credit looks like</th></tr></thead><tbody>
+    <tr><td>1. Explore and scale</td><td>15</td><td>Clear exploration, correct scaling, raw vs scaled comparison explained.</td></tr>
+    <tr><td>2. Choose k</td><td>20</td><td>Both criteria computed and plotted, silhouette plots, a justified k.</td></tr>
+    <tr><td>3. Other methods</td><td>25</td><td>Correct dendrogram cut, k-distance-based eps, complete comparison table, thoughtful interpretation.</td></tr>
+    <tr><td>4. Personas</td><td>25</td><td>Accurate profiles, informative chart, clear names, descriptions and actions.</td></tr>
+    <tr><td>5. Stability</td><td>15</td><td>Seed and subsample checks done correctly with an honest conclusion.</td></tr>
+    <tr><th>Total</th><th>100</th><th></th></tr>
+  </tbody></table></div>
+  <p><i>Write your own code and explanations. If you use an AI assistant or any outside source, say where and how in a short note at the end of your notebook.</i></p>
+</section>
+<script src="js/pylab.js?v=3" defer></script>
+<!-- c604-lab:end -->
 </body>
 </html>
