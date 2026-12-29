@@ -174,7 +174,8 @@ def page_block(spec, nl):
           '  <h3>Learning objectives</h3>', '  <ul>']
     L += ['    <li>%s</li>' % o for o in spec["objectives"]]
     L += ['  </ul>', '  <h3>Dataset</h3>', '  <ul>']
-    L += ['    <li><a href="%s"><code>%s</code></a>: %s</li>' % (esc(d[0]), esc(d[0]), d[1]) for d in spec["datasets"]]
+    L += [('    <li><a href="%s"><code>%s</code></a>: %s</li>' % (esc(d[0]), esc(d[0]), d[1])) if d[0].endswith(".csv")
+          else '    <li><b>%s</b>: %s</li>' % (esc(d[0]), d[1]) for d in spec["datasets"]]
     L += ['  </ul>', '  <h3>Tasks</h3>']
     for i, t in enumerate(spec["tasks"], 1):
         L.append('  <div class="c604-task">')

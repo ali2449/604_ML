@@ -88,7 +88,7 @@
   <script src="js/course-nav.js" defer></script>
 </head>
 <body data-theme="night">
-<aside class="c604-nb" aria-label="Notebook for this module"><span class="c604-nbtxt">Module 10 notebook:</span> <a href="https://colab.research.google.com/github/ali2449/604_ML/blob/main/notebooks/Module10_Dimensionality_Reduction.ipynb" target="_blank" rel="noopener"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open in Colab"></a> <a href="notebooks/Module10_Dimensionality_Reduction.ipynb" download="Module10_Dimensionality_Reduction.ipynb">Download .ipynb</a> <a href="https://github.com/ali2449/604_ML/blob/main/notebooks/Module10_Dimensionality_Reduction.ipynb" target="_blank" rel="noopener">View on GitHub</a></aside>
+<aside class="c604-nb" aria-label="Notebook for this module"><span class="c604-nbtxt">Module 10 notebook:</span> <a href="https://colab.research.google.com/github/ali2449/604_ML/blob/main/notebooks/Module10_Dimensionality_Reduction.ipynb" target="_blank" rel="noopener"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open in Colab"></a> <a href="notebooks/Module10_Dimensionality_Reduction.ipynb" download="Module10_Dimensionality_Reduction.ipynb">Download .ipynb</a> <a href="https://github.com/ali2449/604_ML/blob/main/notebooks/Module10_Dimensionality_Reduction.ipynb" target="_blank" rel="noopener">View on GitHub</a> <a href="#python-lab">Python Lab &darr;</a> <a href="#assignment">Assignment &darr;</a></aside>
 <div class="theme-toggle-container"><button class="theme-toggle" id="themeToggle"><span class="label">Night Mode</span></button></div>
 <div class="container">
   <header>
@@ -4219,5 +4219,76 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 
 </script>
+<!-- c604-lab:start -->
+<section class="c604-lab" id="python-lab" data-lab="labs/m10.json" aria-labelledby="python-lab-title">
+  <h2 id="python-lab-title">Python Lab: run this module's code in your browser</h2>
+  <p>Pick a sample, edit it and press <b>Run</b> (or Ctrl+Enter). Python, NumPy, pandas, scikit-learn and matplotlib run right here in the page; nothing to install. The first run downloads Python, which takes 10 to 30 seconds. The last sample in the list is the starter code for this module's assignment.</p>
+  <noscript><p class="c604-note">The Python Lab needs JavaScript. You can run the same code in this module's Colab notebook.</p></noscript>
+</section>
+<section class="c604-asg" id="assignment" aria-labelledby="assignment-title">
+  <h2 id="assignment-title">Module 10 Assignment: Compress, Visualize and Classify Handwritten Digits</h2>
+  <div class="c604-meta"><span><b>Points:</b> 100</span><span><b>Due:</b> [Instructor: add the due date]</span><span><b>Estimated time:</b> 4 to 5 hours</span><span><b>Dataset:</b> <code>scikit-learn&#x27;s built-in digits dataset</code></span></div>
+  <p>Each digit image is a point in 64-dimensional space. You will measure how much of that space is really needed, compress and rebuild images, make 2-D maps of the digits, and test whether reduced features keep classification accuracy.</p>
+  <div class="c604-links"><b>Starter notebook:</b> <a href="https://colab.research.google.com/github/ali2449/604_ML/blob/main/assignments/Module10_Assignment.ipynb" target="_blank" rel="noopener"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open the assignment in Colab"></a> <a href="assignments/Module10_Assignment.ipynb" download="Module10_Assignment.ipynb">Download .ipynb</a> <a href="https://github.com/ali2449/604_ML/blob/main/assignments/Module10_Assignment.ipynb" target="_blank" rel="noopener">View on GitHub</a> <a href="#python-lab">Try the starter code in the Python Lab</a></div>
+  <h3>Learning objectives</h3>
+  <ul>
+    <li>Explain the curse of dimensionality and compute PCA from the covariance matrix.</li>
+    <li>Choose the number of components with explained variance and with downstream accuracy.</li>
+    <li>Compare linear (PCA) and non-linear (t-SNE, kernel PCA) methods for visualization.</li>
+    <li>Distinguish feature selection from feature extraction and judge the trade-offs.</li>
+  </ul>
+  <h3>Dataset</h3>
+  <ul>
+    <li><b>scikit-learn&#x27;s built-in digits dataset</b>: 1,797 grayscale images of handwritten digits, 8 &times; 8 pixels each (64 features), loaded with <code>load_digits()</code>. No download needed.</li>
+  </ul>
+  <h3>Tasks</h3>
+  <div class="c604-task">
+    <h4><span>Task 1: PCA from scratch</span><span class="c604-pts">20 pts</span></h4>
+    <p>Implement PCA with NumPy only, then check it.</p>
+    <ol><li>Center the data, compute the 64 &times; 64 covariance matrix and its eigenvalues and eigenvectors.</li><li>Sort them, compute the explained-variance ratio, and project the data onto the first 2 components.</li><li>Verify that your explained-variance ratios match <code>PCA().explained_variance_ratio_</code> and that your projection matches up to sign.</li></ol>
+    <p><b>Answer in writing:</b></p><ul><li>What does the first eigenvector represent for these images? Reshape it to 8 &times; 8 and display it to help you answer.</li></ul>
+  </div>
+  <div class="c604-task">
+    <h4><span>Task 2: How many components?</span><span class="c604-pts">20 pts</span></h4>
+    <p>Two ways to decide.</p>
+    <ol><li>Plot cumulative explained variance and report how many components reach 80%, 90% and 95%.</li><li>Reconstruct images from 2, 5, 10, 20 and 40 components and show the same 5 digits at each level, with the reconstruction error.</li><li>Split 75/25 (<code>stratify=y</code>, <code>random_state=42</code>). Plot CV accuracy of <code>PCA + LogisticRegression</code> against the number of components.</li></ol>
+    <p><b>Answer in writing:</b></p><ul><li>Do the variance criterion and the accuracy criterion suggest the same number of components? Which would you use and why?</li></ul>
+  </div>
+  <div class="c604-task">
+    <h4><span>Task 3: Map the digits in 2-D</span><span class="c604-pts">25 pts</span></h4>
+    <p>Compare visualization methods.</p>
+    <ol><li>Make 2-D scatter plots (colored by digit) with PCA, kernel PCA (RBF) and t-SNE. Time each method.</li><li>For t-SNE, try perplexity 5, 30 and 50 and show all three maps.</li><li>Identify two digits that overlap in the PCA map but separate in t-SNE.</li></ol>
+    <p><b>Answer in writing:</b></p><ul><li>Why should you not use t-SNE's 2-D output as features for a classifier, or read meaning into the distance between t-SNE clusters?</li></ul>
+  </div>
+  <div class="c604-task">
+    <h4><span>Task 4: Selection versus extraction</span><span class="c604-pts">20 pts</span></h4>
+    <p>Keep pixels or build new features?</p>
+    <ol><li>Select the 20 best pixels with <code>SelectKBest(f_classif)</code> and show which pixels were chosen as an 8 &times; 8 mask.</li><li>Compare test accuracy of logistic regression and KNN on: all 64 pixels, the 20 selected pixels, and 20 PCA components (all inside pipelines).</li><li>Report training time for each.</li></ol>
+    <p><b>Answer in writing:</b></p><ul><li>Which approach would you pick if a client needed to understand which inputs the model uses? Which if they only cared about accuracy and speed?</li></ul>
+  </div>
+  <div class="c604-task">
+    <h4><span>Task 5: Reflection</span><span class="c604-pts">15 pts</span></h4>
+    <p>Answer in markdown (150 to 250 words in total).</p>
+    <p><b>Answer in writing:</b></p><ul><li>Explain the curse of dimensionality in your own words, using a result from this assignment as evidence.</li><li>Name one real dataset from your field or job where dimensionality reduction would help, and say which method you would try first.</li></ul>
+  </div>
+  <h3>What to submit</h3>
+  <ul>
+    <li>Your completed <code>Module10_Assignment.ipynb</code>, run from top to bottom with all outputs showing.</li>
+    <li>All written answers in the <b>Your answer</b> cells.</li>
+    <li>Labeled figures: eigenvector image, cumulative variance, reconstructions, 2-D maps, pixel mask.</li>
+  </ul>
+  <h3>Grading rubric</h3>
+  <div class="c604-tblwrap"><table><thead><tr><th>Task</th><th>Points</th><th>Full credit looks like</th></tr></thead><tbody>
+    <tr><td>1. PCA from scratch</td><td>20</td><td>Correct implementation that matches scikit-learn; eigenvector visualized and interpreted.</td></tr>
+    <tr><td>2. Number of components</td><td>20</td><td>Correct thresholds, clear reconstructions with errors, accuracy curve, reasoned choice.</td></tr>
+    <tr><td>3. 2-D maps</td><td>25</td><td>Three methods compared and timed; perplexity study; correct interpretation and caveats.</td></tr>
+    <tr><td>4. Selection vs extraction</td><td>20</td><td>Pixel mask, fair comparison inside pipelines, times, sensible recommendation.</td></tr>
+    <tr><td>5. Reflection</td><td>15</td><td>Accurate explanation backed by own results; realistic application.</td></tr>
+    <tr><th>Total</th><th>100</th><th></th></tr>
+  </tbody></table></div>
+  <p><i>Write your own code and explanations. If you use an AI assistant or any outside source, say where and how in a short note at the end of your notebook.</i></p>
+</section>
+<script src="js/pylab.js?v=3" defer></script>
+<!-- c604-lab:end -->
 </body>
 </html>
