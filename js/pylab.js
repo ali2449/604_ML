@@ -118,7 +118,7 @@
   var worker = null, workerReady = false, listeners = [];
   function startWorker() {
     if (worker) return worker;
-    worker = new Worker(SCRIPT_BASE + "js/pylab-worker.js");
+    worker = new Worker(SCRIPT_BASE + "js/pylab-worker.js?v=2", { type: "module" });
     worker.onmessage = function (ev) {
       if (ev.data.type === "ready") workerReady = true;
       listeners.forEach(function (fn) { fn(ev.data); });

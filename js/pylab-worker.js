@@ -1,4 +1,4 @@
-/* IAF 604 Python Lab: runs Python in the browser with Pyodide (inside a Web Worker,
+/* IAF 604 Python Lab: runs Python in the browser with Pyodide (inside a module Web Worker,
    so the page stays responsive and Stop can end a long run). */
 var PYODIDE_VERSION = "314.0.8";
 var INDEX_URL = "https://cdn.jsdelivr.net/pyodide/v" + PYODIDE_VERSION + "/full/";
@@ -134,8 +134,9 @@ function init() {
   if (ready) return ready;
   ready = (async function () {
     post("status", { text: "Loading Python (first time takes 10 to 30 seconds)…" });
-    importScripts(INDEX_URL + "pyodide.js");
-    pyodide = await loadPyodide({ indexURL: INDEX_URL });
+    // Pyodide 314+ only runs in module workers, so load its ES module build.
+    var mod = await import(INDEX_URL + "pyodide.mjs");
+    pyodide = await mod.loadPyodide({ indexURL: INDEX_URL });
     pyodide.setStdout({ batched: function (s) { post("out", { text: s + "\n" }); } });
     pyodide.setStderr({ batched: function (s) { post("err", { text: s + "\n" }); } });
     pyodide.runPython(SETUP);
