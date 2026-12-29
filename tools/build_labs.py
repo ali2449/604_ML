@@ -24,7 +24,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REPO = "ali2449/604_ML"
 BASE_URL = "https://raw.githubusercontent.com/%s/main/" % REPO
 START, END = "<!-- c604-lab:start -->", "<!-- c604-lab:end -->"
-SCRIPT_TAG = '<script src="js/pylab.js?v=2" defer></script>'
+SCRIPT_TAG = '<script src="js/pylab.js?v=3" defer></script>'
 
 
 def load_spec(num):

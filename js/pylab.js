@@ -42,10 +42,11 @@
     ".c604-outhead span{border-bottom:1px solid #e7e7e7;padding:2px 0;color:#e7e7e7}",
     ".c604-outhead button{margin-left:auto;background:none;border:0;color:#bbbbbb;cursor:pointer;font:inherit;text-transform:none;letter-spacing:0;font-size:12px;padding:2px 6px;border-radius:4px}",
     ".c604-outhead button:hover{background:#3a3d41;color:#fff}",
-    ".c604-out{margin:0;min-height:90px;max-height:420px;overflow:auto;padding:10px 12px;background:#181818;color:#d4d4d4;white-space:pre-wrap;word-break:break-word;",
+    ".c604-ide .c604-out{margin:0;border:0;border-radius:0;min-height:90px;max-height:420px;overflow:auto;padding:10px 12px;background:#181818;color:#d4d4d4;white-space:pre-wrap;word-break:break-word;",
     "font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace}",
-    ".c604-out .c604-err{color:#f48771}.c604-out .c604-info{color:#8a8a8a;font-style:italic}.c604-out .c604-ok{color:#89d185}",
-    ".c604-out img{display:block;max-width:100%;height:auto;margin:8px 0;background:#fff;border-radius:4px}",
+    ".c604-ide .c604-out span{color:#d4d4d4;opacity:1;background:none;font:inherit;animation:none}",
+    ".c604-ide .c604-out span.c604-err{color:#f48771}.c604-ide .c604-out span.c604-info{color:#8a8a8a;font-style:italic}.c604-ide .c604-out span.c604-ok{color:#89d185}",
+    ".c604-ide .c604-out img{display:block;max-width:100%;height:auto;margin:8px 0;background:#fff;border-radius:4px}",
     ".c604-sb{display:flex;flex-wrap:wrap;gap:4px 14px;padding:3px 10px;background:#007acc;color:#fff;font-size:12px}",
     ".c604-sb.c604-busy{background:#c27c0e}.c604-sb.c604-bad{background:#a1260d}",
     ".c604-sb .c604-pos{margin-left:auto}",
@@ -118,7 +119,7 @@
   var worker = null, workerReady = false, listeners = [];
   function startWorker() {
     if (worker) return worker;
-    worker = new Worker(SCRIPT_BASE + "js/pylab-worker.js?v=2", { type: "module" });
+    worker = new Worker(SCRIPT_BASE + "js/pylab-worker.js?v=3", { type: "module" });
     worker.onmessage = function (ev) {
       if (ev.data.type === "ready") workerReady = true;
       listeners.forEach(function (fn) { fn(ev.data); });
@@ -166,7 +167,7 @@
     outHead.appendChild(el("span", null, "Output"));
     var clearB = el("button", { type: "button" }, "Clear output");
     outHead.appendChild(clearB);
-    var out = el("pre", { class: "c604-out", "aria-live": "polite", tabindex: "0" });
+    var out = el("div", { class: "c604-out", role: "log", "aria-live": "polite", tabindex: "0" });
     var sb = el("div", { class: "c604-sb" });
     var sbState = el("span", null, "Python loads when you press Run");
     var sbPos = el("span", { class: "c604-pos" }, "Python 3 · Pyodide");
