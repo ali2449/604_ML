@@ -125,7 +125,7 @@
   <script src="js/course-nav.js" defer></script>
 </head>
 <body data-theme="night">
-<aside class="c604-nb" aria-label="Notebook for this module"><span class="c604-nbtxt">Module 13 notebook:</span> <a href="https://colab.research.google.com/github/ali2449/604_ML/blob/main/notebooks/Module13_NLP_Text_Preprocessing.ipynb" target="_blank" rel="noopener"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open in Colab"></a> <a href="notebooks/Module13_NLP_Text_Preprocessing.ipynb" download="Module13_NLP_Text_Preprocessing.ipynb">Download .ipynb</a> <a href="https://github.com/ali2449/604_ML/blob/main/notebooks/Module13_NLP_Text_Preprocessing.ipynb" target="_blank" rel="noopener">View on GitHub</a></aside>
+<aside class="c604-nb" aria-label="Notebook for this module"><span class="c604-nbtxt">Module 13 notebook:</span> <a href="https://colab.research.google.com/github/ali2449/604_ML/blob/main/notebooks/Module13_NLP_Text_Preprocessing.ipynb" target="_blank" rel="noopener"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open in Colab"></a> <a href="notebooks/Module13_NLP_Text_Preprocessing.ipynb" download="Module13_NLP_Text_Preprocessing.ipynb">Download .ipynb</a> <a href="https://github.com/ali2449/604_ML/blob/main/notebooks/Module13_NLP_Text_Preprocessing.ipynb" target="_blank" rel="noopener">View on GitHub</a> <a href="#python-lab">Python Lab &darr;</a> <a href="#assignment">Assignment &darr;</a></aside>
 <div class="theme-toggle-container"><button class="theme-toggle" id="themeToggle" aria-label="Switch between night and day mode"><span class="label">Night Mode</span></button></div>
 <div class="container">
   <header>
@@ -909,5 +909,75 @@ Vocabulary - mine: 16377 | default: 18597
   document.getElementById('srQuery').addEventListener('input', runSearch);
   runSearch();
 </script>
+<!-- c604-lab:start -->
+<section class="c604-lab" id="python-lab" data-lab="labs/m13.json" aria-labelledby="python-lab-title">
+  <h2 id="python-lab-title">Python Lab: run this module's code in your browser</h2>
+  <p>Pick a sample, edit it and press <b>Run</b> (or Ctrl+Enter). Python, NumPy, pandas, scikit-learn and matplotlib run right here in the page; nothing to install. The first run downloads Python, which takes 10 to 30 seconds. The last sample in the list is the starter code for this module's assignment.</p>
+  <noscript><p class="c604-note">The Python Lab needs JavaScript. You can run the same code in this module's Colab notebook.</p></noscript>
+</section>
+<section class="c604-asg" id="assignment" aria-labelledby="assignment-title">
+  <h2 id="assignment-title">Module 13 Assignment: Build a Text Preprocessing Pipeline and a Review Search Engine</h2>
+  <div class="c604-meta"><span><b>Points:</b> 100</span><span><b>Due:</b> [Instructor: add the due date]</span><span><b>Estimated time:</b> 4 to 5 hours</span><span><b>Dataset:</b> <code>movie_reviews.csv</code></span></div>
+  <p>Before a model can learn from text, the text must become numbers. You will write your own preprocessing function, measure what each step does to the vocabulary, implement TF-IDF by hand, and build a small search engine over the reviews.</p>
+  <div class="c604-links"><b>Starter notebook:</b> <a href="https://colab.research.google.com/github/ali2449/604_ML/blob/main/assignments/Module13_Assignment.ipynb" target="_blank" rel="noopener"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open the assignment in Colab"></a> <a href="assignments/Module13_Assignment.ipynb" download="Module13_Assignment.ipynb">Download .ipynb</a> <a href="https://github.com/ali2449/604_ML/blob/main/assignments/Module13_Assignment.ipynb" target="_blank" rel="noopener">View on GitHub</a> <a href="#python-lab">Try the starter code in the Python Lab</a></div>
+  <h3>Learning objectives</h3>
+  <ul>
+    <li>Tokenize and normalize text, and handle stopwords and negation deliberately.</li>
+    <li>Compare stemming with no stemming and judge the trade-off.</li>
+    <li>Represent documents with bag of words, n-grams and TF-IDF, and compute TF-IDF by hand.</li>
+    <li>Use cosine similarity to retrieve and compare documents.</li>
+  </ul>
+  <h3>Dataset</h3>
+  <ul>
+    <li><a href="movie_reviews.csv"><code>movie_reviews.csv</code></a>: 2,000 movie reviews (Pang and Lee polarity data), 1,000 positive and 1,000 negative, about 750 words each.</li>
+  </ul>
+  <h3>Tasks</h3>
+  <div class="c604-task">
+    <h4><span>Task 1: Explore the corpus</span><span class="c604-pts">10 pts</span></h4>
+    <p>Know your text.</p>
+    <ol><li>Report review length in words (mean, median, min, max) by sentiment, with a histogram.</li><li>List the 20 most frequent tokens before any cleaning. What do you notice?</li></ol>
+  </div>
+  <div class="c604-task">
+    <h4><span>Task 2: Your preprocessing function</span><span class="c604-pts">25 pts</span></h4>
+    <p>Write <code>preprocess(text, lowercase=True, remove_stop=True, keep_negation=True, stem=False)</code> that returns a list of tokens.</p>
+    <ol><li>Lowercase, strip punctuation and numbers with a regular expression, and expand common contractions (n't &rarr; not).</li><li>Remove English stopwords, but keep negation words when <code>keep_negation=True</code>.</li><li>Optionally apply the Porter stemmer.</li><li>Show the output for three example sentences that contain negation, punctuation and numbers.</li><li>Make a table of vocabulary size and total tokens on the full corpus for at least four settings of the options.</li></ol>
+    <p><b>Answer in writing:</b></p><ul><li>Which step shrinks the vocabulary most? Which step could hurt a sentiment model, and why?</li></ul>
+  </div>
+  <div class="c604-task">
+    <h4><span>Task 3: Bag of words and n-grams</span><span class="c604-pts">20 pts</span></h4>
+    <p>Turn tokens into vectors.</p>
+    <ol><li>Use <code>CountVectorizer(analyzer=preprocess)</code> (or <code>tokenizer=</code>) to build a document-term matrix. Report its shape and sparsity (percent of zeros).</li><li>Repeat with unigrams + bigrams and with <code>min_df=5</code>. Report the shape and sparsity of each.</li><li>List the 15 most frequent bigrams after preprocessing.</li></ol>
+    <p><b>Answer in writing:</b></p><ul><li>Give two bigrams that carry meaning their single words do not.</li></ul>
+  </div>
+  <div class="c604-task">
+    <h4><span>Task 4: TF-IDF by hand</span><span class="c604-pts">20 pts</span></h4>
+    <p>Prove you understand the formula.</p>
+    <ol><li>On the first 50 reviews, compute TF-IDF yourself with NumPy (scikit-learn's smoothed idf and L2 normalization).</li><li>Check that it matches <code>TfidfVectorizer</code> with the same vocabulary (<code>np.allclose</code>).</li><li>For one review, list its 10 highest-weighted words and explain why they score high.</li></ol>
+  </div>
+  <div class="c604-task">
+    <h4><span>Task 5: A review search engine</span><span class="c604-pts">25 pts</span></h4>
+    <p>Use TF-IDF and cosine similarity on all 2,000 reviews.</p>
+    <ol><li>Write <code>search(query, k=5)</code> that returns the k most similar reviews with their scores and sentiment.</li><li>Run it for three queries of your choice and show the results.</li><li>Write <code>more_like_this(i, k=5)</code> that finds the reviews most similar to review i.</li><li>Compare search results with and without stemming for one query, and say which you prefer.</li></ol>
+    <p><b>Answer in writing:</b></p><ul><li>Where does your search engine fail? Give an example query and explain the limitation of word-count methods it exposes.</li></ul>
+  </div>
+  <h3>What to submit</h3>
+  <ul>
+    <li>Your completed <code>Module13_Assignment.ipynb</code>, run from top to bottom with all outputs showing.</li>
+    <li>The vocabulary-size table, the TF-IDF check, and search results for three queries.</li>
+    <li>All written answers in the <b>Your answer</b> cells.</li>
+  </ul>
+  <h3>Grading rubric</h3>
+  <div class="c604-tblwrap"><table><thead><tr><th>Task</th><th>Points</th><th>Full credit looks like</th></tr></thead><tbody>
+    <tr><td>1. Explore</td><td>10</td><td>Correct length statistics and histogram; sensible observation about raw tokens.</td></tr>
+    <tr><td>2. Preprocessing</td><td>25</td><td>Correct, configurable function; negation handled; vocabulary table; good reasoning.</td></tr>
+    <tr><td>3. Bag of words</td><td>20</td><td>Correct matrices, sparsity and bigrams; meaningful examples.</td></tr>
+    <tr><td>4. TF-IDF by hand</td><td>20</td><td>Hand computation matches scikit-learn; top words explained.</td></tr>
+    <tr><td>5. Search engine</td><td>25</td><td>Working search and more-like-this; stemming comparison; honest discussion of limits.</td></tr>
+    <tr><th>Total</th><th>100</th><th></th></tr>
+  </tbody></table></div>
+  <p><i>Write your own code and explanations. If you use an AI assistant or any outside source, say where and how in a short note at the end of your notebook.</i></p>
+</section>
+<script src="js/pylab.js?v=3" defer></script>
+<!-- c604-lab:end -->
 </body>
 </html>
