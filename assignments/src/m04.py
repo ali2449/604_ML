@@ -131,7 +131,7 @@ model = None  # TODO
     deliverables=[
         "Your completed <code>Module04_Assignment.ipynb</code>, run from top to bottom with all outputs showing.",
         "The audit table (Task 1) and all written answers in the <b>Your answer</b> cells.",
-        "Your cleaned DataFrame saved as <code>customers_clean.csv</code> (add one line at the end of Task 2 to save it) and submitted with the notebook.",
+        "Your cleaned DataFrame saved as <code>customers_clean.csv</code> (add one line at the end of Task 2 to save it) and uploaded to Canvas with the notebook.",
     ],
     rubric=[
         ("1. Audit", 15, "Every problem type found with correct counts; clear audit table."),

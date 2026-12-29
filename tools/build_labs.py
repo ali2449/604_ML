@@ -118,7 +118,8 @@ def build_notebook(spec):
              "1. Run the **Setup** cell first. It loads the data straight from the course repository.",
              "2. Work through the tasks in order. Replace every `TODO` (and every `None` placeholder) with your own code.",
              "3. Answer the written questions in the markdown cells marked **Your answer**, in full sentences.",
-             "4. Before you submit: *Runtime → Restart and run all* (Colab) or *Kernel → Restart & Run All* (Jupyter), and check that every cell runs without errors and shows its output."]
+             "4. Before you submit: *Runtime → Restart and run all* (Colab) or *Kernel → Restart & Run All* (Jupyter), and check that every cell runs without errors and shows its output.",
+             "5. Submit on Canvas: download the notebook as .ipynb, rename it `%s` and upload it to the Module %d assignment in Canvas." % (canvas_name(spec), spec["num"])]
     cells.append(md_cell("\n".join(head)))
     cells.append(md_cell("## Grading rubric (%d points)\n\n| Task | Points | Full credit looks like |\n|---|---|---|\n" % spec["points"] +
                          "\n".join("| %s | %d | %s |" % (html_to_md(r[0]), r[1], html_to_md(r[2])) for r in spec["rubric"])))
@@ -136,7 +137,7 @@ def build_notebook(spec):
             cells.append(code_cell(t["code"]))
         for q in t.get("questions", []):
             cells.append(md_cell("**Question:** %s\n\n**Your answer:** " % html_to_md(q)))
-    sub = ["## Submission checklist", ""] + ["- [ ] " + html_to_md(d) for d in spec["deliverables"]]
+    sub = ["## Submit on Canvas", "", html_to_md(canvas_line(spec)), "", "Checklist:", ""] + ["- [ ] " + html_to_md(d) for d in deliverables(spec)]
     sub += ["", "*Academic integrity: write your own code and your own explanations. If you use an AI assistant or any outside source, say where and how in a short note at the end of the notebook.*"]
     cells.append(md_cell("\n".join(sub)))
     for i, c in enumerate(cells):
@@ -147,6 +148,22 @@ def build_notebook(spec):
 
 
 # ---------------------------------------------------------------- page block
+def canvas_name(spec):
+    return "LastName_FirstName_Module%02d.ipynb" % spec["num"]
+
+
+def deliverables(spec):
+    # The notebook is submitted on Canvas under a consistent file name.
+    nb = "<code>%s</code>" % spec["nb_name"]
+    return [d.replace("completed " + nb, "completed notebook, renamed <code>%s</code>" % canvas_name(spec)) for d in spec["deliverables"]]
+
+
+def canvas_line(spec):
+    return ("Submit online on <b>Canvas</b>: open the Module %d assignment in the IAF 604 Canvas course and upload your files before the due date. "
+            "In Colab, use <i>File &rarr; Download &rarr; Download .ipynb</i> to get the notebook file. "
+            "Name it <code>%s</code> (for example <code>Smith_Jordan_Module%02d.ipynb</code>) and keep any other file names given below." % (spec["num"], canvas_name(spec), spec["num"]))
+
+
 def esc(s):
     return html.escape(s, quote=True)
 
@@ -199,8 +216,8 @@ def page_block(spec, nl):
         if t.get("deliverable"):
             L.append('    <p><b>Deliverable:</b> %s</p>' % t["deliverable"])
         L.append('  </div>')
-    L += ['  <h3>What to submit</h3>', '  <ul>']
-    L += ['    <li>%s</li>' % d for d in spec["deliverables"]]
+    L += ['  <h3>How to submit: Canvas</h3>', '  <p>%s</p>' % canvas_line(spec), '  <p><b>Upload:</b></p>', '  <ul>']
+    L += ['    <li>%s</li>' % d for d in deliverables(spec)]
     L += ['  </ul>', '  <h3>Grading rubric</h3>',
           '  <div class="c604-tblwrap"><table><thead><tr><th>Task</th><th>Points</th><th>Full credit looks like</th></tr></thead><tbody>']
     L += ['    <tr><td>%s</td><td>%d</td><td>%s</td></tr>' % r for r in spec["rubric"]]

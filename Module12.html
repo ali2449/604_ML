@@ -5452,9 +5452,11 @@ if (typeof ClipboardJS !== 'undefined') {
     <ol><li>Build a single function that creates all your features from the raw columns, so the same code runs on train and test.</li><li>Run an ablation: CV MAE for raw only, + geo, + time, + transforms/encodings, for both models. Show it as a table.</li><li>Evaluate your final model once on the test set.</li><li>Name one feature that would cause leakage if you built it (for example using the fare), and explain why.</li></ol>
     <p><b>Answer in writing:</b></p><ul><li>Summarize what you learned: which feature group mattered most, and how much did feature engineering improve MAE in dollars?</li></ul>
   </div>
-  <h3>What to submit</h3>
+  <h3>How to submit: Canvas</h3>
+  <p>Submit online on <b>Canvas</b>: open the Module 9 assignment in the IAF 604 Canvas course and upload your files before the due date. In Colab, use <i>File &rarr; Download &rarr; Download .ipynb</i> to get the notebook file. Name it <code>LastName_FirstName_Module09.ipynb</code> (for example <code>Smith_Jordan_Module09.ipynb</code>) and keep any other file names given below.</p>
+  <p><b>Upload:</b></p>
   <ul>
-    <li>Your completed <code>Module09_Assignment.ipynb</code>, run from top to bottom with all outputs showing.</li>
+    <li>Your completed notebook, renamed <code>LastName_FirstName_Module09.ipynb</code>, run from top to bottom with all outputs showing.</li>
     <li>The ablation table and all written answers.</li>
     <li>Labeled charts: fare vs distance, fare per mile by hour and weekday.</li>
   </ul>
