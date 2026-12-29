@@ -210,7 +210,7 @@
   <script src="js/course-nav.js" defer></script>
 </head>
 <body>
-<aside class="c604-nb" aria-label="Notebook for this module"><span class="c604-nbtxt">Module 11 notebook:</span> <a href="https://colab.research.google.com/github/ali2449/604_ML/blob/main/notebooks/Module11_Simple_Neural_Network.ipynb" target="_blank" rel="noopener"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open in Colab"></a> <a href="notebooks/Module11_Simple_Neural_Network.ipynb" download="Module11_Simple_Neural_Network.ipynb">Download .ipynb</a> <a href="https://github.com/ali2449/604_ML/blob/main/notebooks/Module11_Simple_Neural_Network.ipynb" target="_blank" rel="noopener">View on GitHub</a></aside>
+<aside class="c604-nb" aria-label="Notebook for this module"><span class="c604-nbtxt">Module 11 notebook:</span> <a href="https://colab.research.google.com/github/ali2449/604_ML/blob/main/notebooks/Module11_Simple_Neural_Network.ipynb" target="_blank" rel="noopener"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open in Colab"></a> <a href="notebooks/Module11_Simple_Neural_Network.ipynb" download="Module11_Simple_Neural_Network.ipynb">Download .ipynb</a> <a href="https://github.com/ali2449/604_ML/blob/main/notebooks/Module11_Simple_Neural_Network.ipynb" target="_blank" rel="noopener">View on GitHub</a> <a href="#python-lab">Python Lab &darr;</a> <a href="#assignment">Assignment &darr;</a></aside>
 <div class="container">
     <div class="theme-toggle" id="themeToggle" aria-label="Switch between dark and light mode">🌓 Dark/Light</div>
     
@@ -814,5 +814,76 @@
         observer.observe(document.body, { attributes: true, attributeFilter: ['class'] });
     })();
 </script>
+<!-- c604-lab:start -->
+<section class="c604-lab" id="python-lab" data-lab="labs/m11.json" aria-labelledby="python-lab-title">
+  <h2 id="python-lab-title">Python Lab: run this module's code in your browser</h2>
+  <p>Pick a sample, edit it and press <b>Run</b> (or Ctrl+Enter). Python, NumPy, pandas, scikit-learn and matplotlib run right here in the page; nothing to install. The first run downloads Python, which takes 10 to 30 seconds. The last sample in the list is the starter code for this module's assignment.</p>
+  <noscript><p class="c604-note">The Python Lab needs JavaScript. You can run the same code in this module's Colab notebook.</p></noscript>
+</section>
+<section class="c604-asg" id="assignment" aria-labelledby="assignment-title">
+  <h2 id="assignment-title">Module 11 Assignment: Build a Neural Network from Scratch</h2>
+  <div class="c604-meta"><span><b>Points:</b> 100</span><span><b>Due:</b> [Instructor: add the due date]</span><span><b>Estimated time:</b> 5 to 6 hours</span><span><b>Dataset:</b> <code>make_moons and the breast cancer data</code></span></div>
+  <p>You will write a small neural network with NumPy: the forward pass, the loss, backpropagation and gradient descent. Then you will check your gradients, study how hidden units, learning rate and activation change what the network learns, and compare it with scikit-learn's MLP.</p>
+  <div class="c604-links"><b>Starter notebook:</b> <a href="https://colab.research.google.com/github/ali2449/604_ML/blob/main/assignments/Module11_Assignment.ipynb" target="_blank" rel="noopener"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open the assignment in Colab"></a> <a href="assignments/Module11_Assignment.ipynb" download="Module11_Assignment.ipynb">Download .ipynb</a> <a href="https://github.com/ali2449/604_ML/blob/main/assignments/Module11_Assignment.ipynb" target="_blank" rel="noopener">View on GitHub</a> <a href="#python-lab">Try the starter code in the Python Lab</a></div>
+  <h3>Learning objectives</h3>
+  <ul>
+    <li>Explain a neuron as logistic regression and a network as layers of them.</li>
+    <li>Implement the forward pass, binary cross-entropy and backpropagation for a one-hidden-layer network.</li>
+    <li>Verify gradients numerically and train with gradient descent.</li>
+    <li>Study the effect of architecture and hyperparameters, and use scikit-learn's MLPClassifier correctly.</li>
+  </ul>
+  <h3>Dataset</h3>
+  <ul>
+    <li><b>make_moons and the breast cancer data</b>: Task 1 to 4 use the two-moons data generated in the setup cell. Task 5 uses <code>breast_cancer_wisconsin.csv</code> from the course repository.</li>
+  </ul>
+  <h3>Tasks</h3>
+  <div class="c604-task">
+    <h4><span>Task 1: Forward pass and loss</span><span class="c604-pts">20 pts</span></h4>
+    <p>Write the building blocks.</p>
+    <ol><li>Implement <code>sigmoid</code>, <code>tanh</code> (you may use <code>np.tanh</code>), <code>relu</code> and their derivatives.</li><li>Write <code>init_params(n_in, n_hidden, seed)</code> with small random weights and zero biases.</li><li>Write <code>forward(X, params, activation)</code> that returns the output probabilities and a cache of intermediate values.</li><li>Write <code>bce_loss(y, p)</code>. Check: with all weights zero the loss must equal ln(2) &asymp; 0.693.</li></ol>
+    <p><b>Answer in writing:</b></p><ul><li>Why does a zero-weight network give a loss of exactly ln(2)?</li></ul>
+  </div>
+  <div class="c604-task">
+    <h4><span>Task 2: Backpropagation and gradient check</span><span class="c604-pts">25 pts</span></h4>
+    <p>The heart of the assignment.</p>
+    <ol><li>Write <code>backward(X, y, params, cache, activation)</code> that returns the gradients of the loss for W1, b1, W2 and b2.</li><li>Write a numerical gradient check (central differences) and show that the relative error for every parameter is below 1e-6.</li><li>Derive dL/dZ2 = P &minus; y for sigmoid + cross-entropy in a markdown cell (a few lines of algebra).</li></ol>
+    <p><b>Answer in writing:</b></p><ul><li>Show your derivation of dL/dZ2 = P &minus; y.</li></ul>
+  </div>
+  <div class="c604-task">
+    <h4><span>Task 3: Train and visualize</span><span class="c604-pts">20 pts</span></h4>
+    <p>Put it together.</p>
+    <ol><li>Write <code>train(X, y, n_hidden, lr, epochs, activation)</code> using full-batch gradient descent. Record training loss and accuracy every epoch.</li><li>Train with 8 hidden units (tanh). Plot the loss curve and the decision boundary on the test set, and report test accuracy.</li><li>Compare with logistic regression's decision boundary and accuracy.</li></ol>
+  </div>
+  <div class="c604-task">
+    <h4><span>Task 4: Experiments</span><span class="c604-pts">20 pts</span></h4>
+    <p>Change one thing at a time and record test accuracy.</p>
+    <ol><li>Hidden units: 1, 2, 3, 8, 32. Show the five decision boundaries in one figure.</li><li>Learning rate: 0.01, 0.1, 1, 5. Plot the four loss curves.</li><li>Activation: sigmoid, tanh, ReLU with 8 hidden units. Compare loss curves and accuracy.</li></ol>
+    <p><b>Answer in writing:</b></p><ul><li>What is the smallest hidden layer that solves the moons well, and why can't 1 hidden unit do it?</li><li>What happened with the largest learning rate?</li></ul>
+  </div>
+  <div class="c604-task">
+    <h4><span>Task 5: scikit-learn on real data</span><span class="c604-pts">15 pts</span></h4>
+    <p>Use <code>MLPClassifier</code> on the breast cancer data.</p>
+    <ol><li>Load the data (1 = malignant), split 75/25 stratified with <code>random_state=42</code>.</li><li>Compare an MLP without scaling, with scaling, and with scaling plus <code>early_stopping=True</code>.</li><li>Compare the best MLP with logistic regression on accuracy and recall, and report training time.</li></ol>
+    <p><b>Answer in writing:</b></p><ul><li>For this tabular dataset, is the neural network worth its extra complexity? Justify with your numbers.</li></ul>
+  </div>
+  <h3>What to submit</h3>
+  <ul>
+    <li>Your completed <code>Module11_Assignment.ipynb</code>, run from top to bottom with all outputs showing.</li>
+    <li>Gradient-check output showing relative errors below 1e-6.</li>
+    <li>Labeled figures: loss curves, decision boundaries, experiment comparisons.</li>
+  </ul>
+  <h3>Grading rubric</h3>
+  <div class="c604-tblwrap"><table><thead><tr><th>Task</th><th>Points</th><th>Full credit looks like</th></tr></thead><tbody>
+    <tr><td>1. Forward pass and loss</td><td>20</td><td>Correct functions; zero-weight check passes; correct explanation.</td></tr>
+    <tr><td>2. Backpropagation</td><td>25</td><td>Correct gradients that pass the numerical check; clear derivation.</td></tr>
+    <tr><td>3. Train and visualize</td><td>20</td><td>Working training loop, loss curve, boundary, fair comparison with logistic regression.</td></tr>
+    <tr><td>4. Experiments</td><td>20</td><td>All three experiments run and plotted; correct interpretation.</td></tr>
+    <tr><td>5. scikit-learn</td><td>15</td><td>Correct comparisons including scaling and early stopping; evidence-based conclusion.</td></tr>
+    <tr><th>Total</th><th>100</th><th></th></tr>
+  </tbody></table></div>
+  <p><i>Write your own code and explanations. If you use an AI assistant or any outside source, say where and how in a short note at the end of your notebook.</i></p>
+</section>
+<script src="js/pylab.js?v=3" defer></script>
+<!-- c604-lab:end -->
 </body>
 </html>
