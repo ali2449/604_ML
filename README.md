@@ -73,4 +73,10 @@ The files in `data/` are synthetic and generated with a fixed seed; each noteboo
 
 ## Navigation
 
-`js/course-nav.js` adds the top bar and previous/next links to every page. To add, rename or reorder a module, edit the `MODULES` list in that file and the module list in `index.html`.
+`js/course-nav.js` (styles in `css/course.css`) adds to every page a fixed top bar with a **Menu** button that opens the course menu (all modules, Module 2's sections, the current page highlighted), the student's progress bar, and previous/next links. To add, rename or reorder a module, edit the `MODULES` list in that file and the module list in `index.html`.
+
+### Progress and knowledge checks
+
+- Each page has a **Mark as complete** button. A module's progress is half its page(s) marked complete and half its knowledge-check questions answered correctly; the course total is the average over the 15 modules. The bar shows in the top bar, the menu and on the home page.
+- Progress is saved only in the student's browser (`localStorage`, key `iaf604-progress-v1`). Nothing is sent to a server, it does not follow the student to another device or browser, and the menu and home page have a Reset button.
+- The knowledge-check questions (multiple choice and numeric, with instant feedback and an explanation) are in `js/quiz-bank.js`, one list per module (`m01` to `m14`). Edit that file to change them; the format is described at its top. Modules 8, 9, 10, 13 and 14 also keep their own quizzes inside the page.

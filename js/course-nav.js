@@ -1,21 +1,31 @@
-/* IAF 604 course navigation: adds a top bar and previous/next links to every page. */
+/* IAF 604 course navigation, progress and knowledge checks.
+   - A fixed top bar with a Menu button that opens the course menu (all modules, Module 2 sections, progress).
+   - Progress: students mark pages complete and answer knowledge-check questions. Saved only in this
+     browser (localStorage key "iaf604-progress-v1"); nothing is sent anywhere.
+   - Knowledge checks: questions come from js/quiz-bank.js.
+   - Previous/next links at the bottom of each page.
+   Styles live in css/course.css. Add a new page by adding it to MODULES (or SECTIONS) below. */
 (function () {
+  "use strict";
+  if (window.__c604nav) return;
+  window.__c604nav = true;
+
   var MODULES = [
-    { file: "Module1.html", label: "Module 1", title: "Foundations: AI, ML, Tools, Python & Cloud", nb: "Module01_Foundations_AI_ML_Python.ipynb" },
-    { file: "Module3.html", label: "Module 2", title: "Statistics & Sampling for ML", nb: "Module02_Statistics_Sampling.ipynb" },
-    { file: "LR.html", label: "Module 3", title: "Linear Algebra & Linear Regression", nb: "Module03_Linear_Algebra_Regression.ipynb" },
-    { file: "Module4.html", label: "Module 4", title: "Data Cleaning & Preprocessing", nb: "Module04_Data_Cleaning_Preprocessing.ipynb" },
-    { file: "Module5.html", label: "Module 5", title: "Supervised Learning: Regression", nb: "Module05_Regression.ipynb" },
-    { file: "Module6.html", label: "Module 6", title: "Supervised Learning: Classification", nb: "Module06_Classification.ipynb" },
-    { file: "Module7.html", label: "Module 7", title: "Unsupervised Learning: Clustering", nb: "Module07_Clustering.ipynb" },
-    { file: "Module8.html", label: "Module 8", title: "Feature Selection", nb: "Module08_Feature_Selection.ipynb" },
-    { file: "Module12.html", label: "Module 9", title: "Feature Engineering", nb: "Module09_Feature_Engineering.ipynb" },
-    { file: "Module9.html", label: "Module 10", title: "Dimensionality Reduction", nb: "Module10_Dimensionality_Reduction.ipynb" },
-    { file: "Module10.html", label: "Module 11", title: "Simple Neural Network", nb: "Module11_Simple_Neural_Network.ipynb" },
-    { file: "PyTorch.html", label: "Module 12", title: "PyTorch: Regression to Neural Networks", nb: "Module12_PyTorch.ipynb" },
-    { file: "NLP1.html", label: "Module 13", title: "Classic NLP I: Text Preprocessing & Representation", nb: "Module13_NLP_Text_Preprocessing.ipynb" },
-    { file: "NLP2.html", label: "Module 14", title: "Classic NLP II: Classification, Topics & Embeddings", nb: "Module14_NLP_Classification_Topics_Embeddings.ipynb" },
-    { file: "Project01.html", label: "Final Project", title: "Random Forest & XGBoost", nb: "Final_Project_RF_XGBoost_Starter.ipynb" }
+    { id: "m01", file: "Module1.html", label: "Module 1", title: "Foundations: AI, ML, Tools, Python & Cloud", nb: "Module01_Foundations_AI_ML_Python.ipynb" },
+    { id: "m02", file: "Module3.html", label: "Module 2", title: "Statistics & Sampling for ML", nb: "Module02_Statistics_Sampling.ipynb" },
+    { id: "m03", file: "LR.html", label: "Module 3", title: "Linear Algebra & Linear Regression", nb: "Module03_Linear_Algebra_Regression.ipynb" },
+    { id: "m04", file: "Module4.html", label: "Module 4", title: "Data Cleaning & Preprocessing", nb: "Module04_Data_Cleaning_Preprocessing.ipynb" },
+    { id: "m05", file: "Module5.html", label: "Module 5", title: "Supervised Learning: Regression", nb: "Module05_Regression.ipynb" },
+    { id: "m06", file: "Module6.html", label: "Module 6", title: "Supervised Learning: Classification", nb: "Module06_Classification.ipynb" },
+    { id: "m07", file: "Module7.html", label: "Module 7", title: "Unsupervised Learning: Clustering", nb: "Module07_Clustering.ipynb" },
+    { id: "m08", file: "Module8.html", label: "Module 8", title: "Feature Selection", nb: "Module08_Feature_Selection.ipynb" },
+    { id: "m09", file: "Module12.html", label: "Module 9", title: "Feature Engineering", nb: "Module09_Feature_Engineering.ipynb" },
+    { id: "m10", file: "Module9.html", label: "Module 10", title: "Dimensionality Reduction", nb: "Module10_Dimensionality_Reduction.ipynb" },
+    { id: "m11", file: "Module10.html", label: "Module 11", title: "Simple Neural Network", nb: "Module11_Simple_Neural_Network.ipynb" },
+    { id: "m12", file: "PyTorch.html", label: "Module 12", title: "PyTorch: Regression to Neural Networks", nb: "Module12_PyTorch.ipynb" },
+    { id: "m13", file: "NLP1.html", label: "Module 13", title: "Classic NLP I: Text Preprocessing & Representation", nb: "Module13_NLP_Text_Preprocessing.ipynb" },
+    { id: "m14", file: "NLP2.html", label: "Module 14", title: "Classic NLP II: Classification, Topics & Embeddings", nb: "Module14_NLP_Classification_Topics_Embeddings.ipynb" },
+    { id: "m15", file: "Project01.html", label: "Final Project", title: "Random Forest & XGBoost", nb: "Final_Project_RF_XGBoost_Starter.ipynb", noQuiz: true }
   ];
   var SECTIONS = [
     "Statistics as ML Foundation",
@@ -27,101 +37,472 @@
     "Sampling & A/B Testing in Python",
     "Case Study: E-commerce"
   ];
+  var SEC_FILES = SECTIONS.map(function (_, i) { return "Module3_section" + (i + 1) + ".html"; });
+  var KEY = "iaf604-progress-v1";
+  var HAS_OWN_QUIZ = { m08: 1, m09: 1, m10: 1, m13: 1, m14: 1 };
 
-  var file = (location.pathname.split("/").pop() || "index.html");
-  if (file === "index.html") return;
+  /* ---------- where are we ---------- */
+  var me = document.currentScript;
+  var src = (me && me.src) || "";
+  var ver = src.indexOf("?") >= 0 ? src.split("?")[1] : "";
+  var base = src ? src.replace(/js\/course-nav\.js.*$/, "") : "";
+  var file = decodeURIComponent(location.pathname.split("/").pop() || "") || "index.html";
+  var isHome = file === "index.html";
+  var cur = null, secNo = 0;
+  var sm = file.match(/^Module3_section(\d+)\.html$/);
+  if (sm) { secNo = parseInt(sm[1], 10); cur = MODULES[1]; }
+  else MODULES.forEach(function (m) { if (m.file === file) cur = m; });
+  if (!cur && !isHome) return;
 
-  var cur = null, prev = null, next = null, crumb = "", nb = null;
-  var sec = file.match(/^Module3_section(\d+)\.html$/);
-  if (sec) {
-    var n = parseInt(sec[1], 10);
-    crumb = "Module 2 · Section " + n + ": " + SECTIONS[n - 1];
-    nb = { file: MODULES[1].nb, label: "Module 2" };
-    prev = n > 1
-      ? { file: "Module3_section" + (n - 1) + ".html", text: "Section " + (n - 1) + ": " + SECTIONS[n - 2] }
-      : { file: "Module3.html", text: "Module 2 overview" };
-    next = n < SECTIONS.length
-      ? { file: "Module3_section" + (n + 1) + ".html", text: "Section " + (n + 1) + ": " + SECTIONS[n] }
-      : { file: "Module3.html", text: "Module 2 overview" };
-  } else {
-    for (var i = 0; i < MODULES.length; i++) {
-      if (MODULES[i].file === file) { cur = i; break; }
+  /* ---------- progress store ---------- */
+  var canSave = true;
+  function load() {
+    try {
+      var o = JSON.parse(localStorage.getItem(KEY) || "null");
+      if (o && o.v === 1) { o.done = o.done || {}; o.quiz = o.quiz || {}; return o; }
+    } catch (e) { /* storage blocked or bad data */ }
+    return { v: 1, done: {}, quiz: {} };
+  }
+  try { localStorage.setItem(KEY + "-test", "1"); localStorage.removeItem(KEY + "-test"); } catch (e) { canSave = false; }
+  var store = load();
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) { canSave = false; }
+    refresh();
+  }
+  function quizOk(id) {
+    var q = store.quiz[id], ok = 0;
+    if (!q || !q.a) return 0;
+    for (var k in q.a) if (q.a[k] && q.a[k].ok) ok++;
+    return ok;
+  }
+  function pagesOf(m) { return m.id === "m02" ? [m.file].concat(SEC_FILES) : [m.file]; }
+  function modPct(m) {
+    var pages = pagesOf(m), d = 0;
+    pages.forEach(function (f) { if (store.done[f]) d++; });
+    var pagePart = d / pages.length;
+    if (m.noQuiz) return pagePart;
+    var q = store.quiz[m.id];
+    var quizPart = q && q.n ? Math.min(1, quizOk(m.id) / q.n) : 0;
+    return pagePart * 0.5 + quizPart * 0.5;
+  }
+  function overall() {
+    var s = 0, full = 0;
+    MODULES.forEach(function (m) { var p = modPct(m); s += p; if (p >= 0.999) full++; });
+    return { pct: s / MODULES.length, full: full };
+  }
+  function pc(x) { return Math.round(x * 100) + "%"; }
+
+  /* ---------- small DOM helpers ---------- */
+  function el(tag, attrs, kids) {
+    var n = document.createElement(tag);
+    if (attrs) for (var k in attrs) {
+      if (k === "text") n.textContent = attrs[k];
+      else if (k === "cls") n.className = attrs[k];
+      else n.setAttribute(k, attrs[k]);
     }
-    if (cur === null) return;
-    crumb = MODULES[cur].label + ": " + MODULES[cur].title;
-    nb = { file: MODULES[cur].nb, label: MODULES[cur].label + (MODULES[cur].label === "Final Project" ? " starter" : "") };
-    if (cur > 0) prev = { file: MODULES[cur - 1].file, text: MODULES[cur - 1].label + ": " + MODULES[cur - 1].title };
-    if (cur < MODULES.length - 1) next = { file: MODULES[cur + 1].file, text: MODULES[cur + 1].label + ": " + MODULES[cur + 1].title };
+    (kids || []).forEach(function (c) { if (c) n.appendChild(typeof c === "string" ? document.createTextNode(c) : c); });
+    return n;
+  }
+  function bar(big) {
+    var f = el("span", { cls: "c604-fill" });
+    var t = el("span", { cls: "c604-track" + (big ? " c604-big" : ""), "aria-hidden": "true" }, [f]);
+    t._fill = f;
+    return t;
+  }
+  function setBar(t, x) { t._fill.style.width = Math.round(x * 100) + "%"; }
+
+  var updaters = [];
+  function refresh() { updaters.forEach(function (fn) { try { fn(); } catch (e) { /* keep going */ } }); }
+
+  /* ---------- top bar ---------- */
+  document.documentElement.classList.add("c604-has-top");
+  var body = document.body;
+  var top = el("div", { cls: "c604-top", id: "c604-top" });
+  var menuBtn = el("button", { cls: "c604-menubtn", type: "button", "aria-expanded": "false", "aria-controls": "c604-drawer", "aria-haspopup": "dialog" },
+    [el("span", { cls: "c604-burger", "aria-hidden": "true" }), el("span", { text: "Menu" })]);
+  top.appendChild(menuBtn);
+  top.appendChild(el("a", { cls: "c604-brand", href: "index.html", text: "IAF 604" }));
+  var where = el("span", { cls: "c604-where" });
+  if (isHome) where.appendChild(el("b", { text: "Course home" }));
+  else if (secNo) { where.appendChild(el("b", { text: "Module 2 · Section " + secNo })); where.appendChild(el("i", { text: ": " + SECTIONS[secNo - 1] })); }
+  else { where.appendChild(el("b", { text: cur.label })); where.appendChild(el("i", { text: ": " + cur.title })); }
+  top.appendChild(where);
+  var topBar = bar();
+  var topPct = el("span", { cls: "c604-pct" });
+  var pBtn = el("button", { cls: "c604-pbar", type: "button", "aria-controls": "c604-drawer" }, [topBar, topPct]);
+  top.appendChild(pBtn);
+  var tslot = el("span", { cls: "c604-tslot" });
+  top.appendChild(tslot);
+  updaters.push(function () {
+    var o = overall();
+    setBar(topBar, o.pct);
+    topPct.textContent = pc(o.pct);
+    pBtn.setAttribute("aria-label", "Course progress " + pc(o.pct) + ". Open the course menu");
+    pBtn.title = "Your course progress: " + pc(o.pct);
+  });
+
+  var spacer = el("div", { cls: "c604-spacer", "aria-hidden": "true" });
+  var first = body.firstElementChild;
+  var insertAt = (first && first.tagName === "A" && /skip/i.test(first.className + " " + first.textContent)) ? first.nextSibling : body.firstChild;
+  body.insertBefore(top, insertAt);
+  body.insertBefore(spacer, top.nextSibling);
+
+  // Move the page's own floating theme button into the bar so it no longer covers the page.
+  var tt = document.querySelector(".theme-toggle-container") || document.querySelector(".theme-toggle");
+  if (tt && window.getComputedStyle(tt).position === "fixed") tslot.appendChild(tt);
+
+  /* ---------- course menu ---------- */
+  var overlay = el("div", { cls: "c604-overlay" });
+  var drawer = el("div", { cls: "c604-drawer", id: "c604-drawer", role: "dialog", "aria-modal": "true", "aria-labelledby": "c604-dtitle" });
+  var closeBtn = el("button", { cls: "c604-close", type: "button", "aria-label": "Close menu", text: "×" });
+  drawer.appendChild(el("div", { cls: "c604-dhead" }, [el("h2", { cls: "c604-dtitle", id: "c604-dtitle", text: "IAF 604 course menu" }), closeBtn]));
+  var dbody = el("div", { cls: "c604-dbody" });
+  drawer.appendChild(dbody);
+
+  var dBar = bar(true), dPctTxt = el("b"), dSub = el("p");
+  dbody.appendChild(el("div", { cls: "c604-dprog" }, [el("div", { cls: "c604-row" }, [el("span", { text: "Your progress" }), dPctTxt]), dBar, dSub]));
+  updaters.push(function () {
+    var o = overall();
+    setBar(dBar, o.pct);
+    dPctTxt.textContent = pc(o.pct);
+    dSub.textContent = o.full + " of " + MODULES.length + " modules complete. A module is complete when its page is marked done and every knowledge-check question is answered correctly.";
+  });
+
+  var nav = el("nav", { "aria-label": "All course pages" });
+  var list = el("ul", { cls: "c604-mlist" });
+  var homeA = el("a", { href: "index.html" }, [el("span", { cls: "c604-ml" }, [el("b", { text: "Start here" }), el("span", { text: "Course home" })])]);
+  if (isHome) homeA.setAttribute("aria-current", "page");
+  list.appendChild(el("li", null, [homeA]));
+  MODULES.forEach(function (m) {
+    var st = el("span", { cls: "c604-st" });
+    var a = el("a", { href: m.file }, [el("span", { cls: "c604-ml" }, [el("b", { text: m.label }), el("span", { text: m.title })]), st]);
+    if (m.file === file) a.setAttribute("aria-current", "page");
+    var li = el("li", null, [a]);
+    var mb = bar();
+    updaters.push(function () {
+      var p = modPct(m);
+      st.textContent = "";
+      if (p >= 0.999) st.appendChild(el("span", { cls: "c604-ok", text: "✓ Done" }));
+      else { setBar(mb, p); st.appendChild(mb); st.appendChild(el("span", { text: pc(p) })); }
+      a.setAttribute("aria-label", m.label + ": " + m.title + ", " + (p >= 0.999 ? "complete" : pc(p) + " complete"));
+    });
+    if (m.id === "m02") {
+      var sub = el("ul", { cls: "c604-sub", "aria-label": "Module 2 sections" });
+      SECTIONS.forEach(function (t, i) {
+        var f = SEC_FILES[i], mark = el("span", { cls: "c604-st" });
+        var sa = el("a", { href: f }, [el("span", { cls: "c604-ml" }, [el("span", { text: (i + 1) + ". " + t })]), mark]);
+        if (f === file) sa.setAttribute("aria-current", "page");
+        updaters.push(function () {
+          mark.textContent = "";
+          if (store.done[f]) mark.appendChild(el("span", { cls: "c604-ok", text: "✓" }));
+          sa.setAttribute("aria-label", "Section " + (i + 1) + ": " + t + (store.done[f] ? ", complete" : ""));
+        });
+        sub.appendChild(el("li", null, [sa]));
+      });
+      li.appendChild(sub);
+    }
+    list.appendChild(li);
+  });
+  nav.appendChild(list);
+  dbody.appendChild(nav);
+
+  var resetBtn = el("button", { cls: "c604-btn c604-alt", type: "button", text: "Reset my progress" });
+  var saveNote = el("p");
+  drawer.appendChild(el("div", { cls: "c604-dfoot" }, [saveNote, resetBtn]));
+  function noteText() {
+    return canSave
+      ? "Your progress is saved only in this browser on this device. It is not sent anywhere, and clearing your browser data erases it."
+      : "This browser is blocking site storage (for example in a private window), so your progress will be lost when you close the page.";
+  }
+  updaters.push(function () { saveNote.textContent = noteText(); });
+
+  function resetAll() {
+    if (!window.confirm("Reset all your IAF 604 progress and knowledge-check answers in this browser? This can't be undone.")) return;
+    store = { v: 1, done: {}, quiz: {} };
+    try { localStorage.removeItem(KEY); } catch (e) { /* ignore */ }
+    refresh();
+  }
+  resetBtn.addEventListener("click", resetAll);
+
+  body.appendChild(overlay);
+  body.appendChild(drawer);
+
+  var lastFocus = null;
+  function focusables() {
+    return Array.prototype.filter.call(drawer.querySelectorAll("a[href],button:not([disabled])"), function (n) { return n.offsetParent !== null; });
+  }
+  function openMenu() {
+    lastFocus = document.activeElement;
+    drawer.classList.add("c604-open");
+    overlay.classList.add("c604-open");
+    menuBtn.setAttribute("aria-expanded", "true");
+    document.documentElement.style.overflow = "hidden";
+    var c = drawer.querySelector('.c604-mlist [aria-current="page"]');
+    if (c && c.scrollIntoView) c.scrollIntoView({ block: "center" });
+    setTimeout(function () { closeBtn.focus(); }, 30);
+  }
+  function closeMenu() {
+    if (!drawer.classList.contains("c604-open")) return;
+    drawer.classList.remove("c604-open");
+    overlay.classList.remove("c604-open");
+    menuBtn.setAttribute("aria-expanded", "false");
+    document.documentElement.style.overflow = "";
+    (lastFocus && lastFocus.focus ? lastFocus : menuBtn).focus();
+  }
+  menuBtn.addEventListener("click", function () { if (drawer.classList.contains("c604-open")) closeMenu(); else openMenu(); });
+  pBtn.addEventListener("click", openMenu);
+  closeBtn.addEventListener("click", closeMenu);
+  overlay.addEventListener("click", closeMenu);
+  drawer.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") { e.preventDefault(); closeMenu(); return; }
+    if (e.key !== "Tab") return;
+    var f = focusables();
+    if (!f.length) return;
+    if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
+    else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+  });
+  drawer.addEventListener("click", function (e) {
+    var a = e.target.closest && e.target.closest("a[href]");
+    if (a && a.getAttribute("href").split("#")[0] === file) closeMenu();
+  });
+
+  window.addEventListener("storage", function (e) { if (e.key === KEY || e.key === null) { store = load(); refresh(); } });
+
+  /* ---------- home page ---------- */
+  if (isHome) {
+    var main = document.getElementById("main") || body;
+    var hBar = bar(true), hTxt = el("span"), hNote = el("p", { cls: "c604-small" });
+    var hReset = el("button", { cls: "c604-btn c604-alt", type: "button", text: "Reset my progress" });
+    hReset.addEventListener("click", resetAll);
+    var hOpen = el("button", { cls: "c604-btn", type: "button", text: "Open the course menu" });
+    hOpen.addEventListener("click", openMenu);
+    var panel = el("div", { cls: "c604-home", role: "region", "aria-labelledby": "c604-hp-title" }, [
+      el("h2", { id: "c604-hp-title", text: "Your progress" }),
+      el("p", { text: "Mark each page complete when you finish it, and answer the knowledge-check questions near the end of each module. Your progress shows here and in the menu on every page." }),
+      el("div", { cls: "c604-row" }, [hBar, hTxt]),
+      hNote,
+      el("div", { cls: "c604-qfoot" }, [hOpen, hReset])
+    ]);
+    main.insertBefore(panel, main.firstChild);
+    updaters.push(function () {
+      var o = overall();
+      setBar(hBar, o.pct);
+      hTxt.textContent = pc(o.pct) + " · " + o.full + " of " + MODULES.length + " modules complete";
+      hNote.textContent = noteText();
+    });
+    MODULES.forEach(function (m) {
+      var card = document.querySelector('ol.modules a[href="' + m.file + '"]');
+      if (!card) return;
+      var cb = bar(), ct = el("span");
+      card.appendChild(el("span", { cls: "c604-cardprog" }, [cb, ct]));
+      updaters.push(function () {
+        var p = modPct(m);
+        setBar(cb, p);
+        ct.textContent = p >= 0.999 ? "✓ Complete" : (p > 0 ? pc(p) + " done" : "Not started");
+      });
+    });
+    refresh();
+    return;
   }
 
-  var css = document.createElement("style");
-  css.textContent =
-    ".c604-bar{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;padding:10px 200px 10px 20px;" +
-    "font:500 14px/1.4 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:rgba(127,127,127,.12);" +
-    "border-bottom:1px solid rgba(127,127,127,.3);color:inherit;position:relative;z-index:5}" +
-    ".c604-bar a,.c604-foot a{color:inherit;text-decoration:none;border-radius:8px}" +
-    ".c604-bar a:hover,.c604-foot a:hover{text-decoration:underline}" +
-    ".c604-bar a:focus-visible,.c604-foot a:focus-visible{outline:3px solid #60A5FA;outline-offset:2px}" +
-    ".c604-home{font-weight:700}.c604-crumb{opacity:.85}" +
-    ".c604-foot{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;max-width:1100px;margin:40px auto 24px;padding:0 20px;" +
-    "font:500 15px/1.4 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color:inherit}" +
-    ".c604-foot a{flex:1 1 260px;padding:14px 16px;border:1px solid rgba(127,127,127,.35);background:rgba(127,127,127,.08)}" +
-    ".c604-foot small{display:block;opacity:.75;font-weight:400;margin-bottom:2px}" +
-    ".c604-foot .c604-next{text-align:right}" +
-    ".c604-nb{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;max-width:1100px;margin:14px auto 0;padding:10px 16px;" +
-    "font:500 14px/1.4 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color:inherit;border:1px solid rgba(127,127,127,.35);" +
-    "border-radius:12px;background:rgba(127,127,127,.08);position:relative;z-index:5}" +
-    ".c604-nb a{color:inherit;border-radius:6px}.c604-nb a:focus-visible{outline:3px solid #60A5FA;outline-offset:2px}" +
-    ".c604-nb img{display:block;height:20px;width:auto}.c604-nb .c604-nbtxt{font-weight:700}" +
-    "@media (max-width:1140px){.c604-nb{margin:14px 20px 0}}" +
-    "@media (max-width:700px){.c604-bar{padding-right:20px;padding-top:64px}}";
-  document.head.appendChild(css);
-
-  function link(href, html, cls) {
-    var a = document.createElement("a");
-    a.href = href; a.innerHTML = html; if (cls) a.className = cls;
-    return a;
-  }
-  function esc(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
-
-  var bar = document.createElement("nav");
-  bar.className = "c604-bar";
-  bar.setAttribute("aria-label", "Course navigation");
-  bar.appendChild(link("index.html", "IAF 604 · All modules", "c604-home"));
-  var c = document.createElement("span");
-  c.className = "c604-crumb"; c.textContent = crumb;
-  bar.appendChild(c);
-  document.body.insertBefore(bar, document.body.firstChild);
-
-  var staticNb = document.querySelector(".c604-nb");
-  if (staticNb) {
-    bar.parentNode.insertBefore(staticNb, bar.nextSibling);
-  } else if (nb && nb.file) {
+  /* ---------- notebook bar (static in each page's HTML; built here only if missing) ---------- */
+  var nbBox = document.querySelector(".c604-nb");
+  var nb = secNo ? { file: MODULES[1].nb, label: "Module 2" } : { file: cur.nb, label: cur.label + (cur.id === "m15" ? " starter" : "") };
+  if (nbBox) body.insertBefore(nbBox, spacer.nextSibling);
+  else if (nb.file) {
     var gh = "ali2449/604_ML/blob/main/notebooks/" + nb.file;
-    var box = document.createElement("aside");
-    box.className = "c604-nb";
-    box.setAttribute("aria-label", "Notebook for this module");
-    var t = document.createElement("span");
-    t.className = "c604-nbtxt"; t.textContent = nb.label + " notebook:";
-    box.appendChild(t);
-    var colab = link("https://colab.research.google.com/github/" + gh,
-      '<img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open in Colab">');
-    colab.target = "_blank"; colab.rel = "noopener";
-    box.appendChild(colab);
-    var dl = link("notebooks/" + nb.file, "Download .ipynb");
-    dl.setAttribute("download", nb.file);
-    box.appendChild(dl);
-    var view = link("https://github.com/" + gh, "View on GitHub");
-    view.target = "_blank"; view.rel = "noopener";
-    box.appendChild(view);
-    bar.parentNode.insertBefore(box, bar.nextSibling);
+    nbBox = el("aside", { cls: "c604-nb", "aria-label": "Notebook for this module" }, [el("span", { cls: "c604-nbtxt", text: nb.label + " notebook:" })]);
+    var colab = el("a", { href: "https://colab.research.google.com/github/" + gh, target: "_blank", rel: "noopener" });
+    colab.appendChild(el("img", { src: "https://colab.research.google.com/assets/colab-badge.svg", alt: "Open in Colab" }));
+    nbBox.appendChild(colab);
+    nbBox.appendChild(el("a", { href: "notebooks/" + nb.file, download: nb.file, text: "Download .ipynb" }));
+    nbBox.appendChild(el("a", { href: "https://github.com/" + gh, target: "_blank", rel: "noopener", text: "View on GitHub" }));
+    body.insertBefore(nbBox, spacer.nextSibling);
   }
 
-  var foot = document.createElement("nav");
-  foot.className = "c604-foot";
-  foot.setAttribute("aria-label", "Previous and next");
-  if (prev) foot.appendChild(link(prev.file, "<small>&larr; Previous</small>" + esc(prev.text), "c604-prev"));
-  foot.appendChild(link("index.html", "<small>Course home</small>All modules", "c604-mid"));
-  if (next) foot.appendChild(link(next.file, "<small>Next &rarr;</small>" + esc(next.text), "c604-next"));
-  document.body.appendChild(foot);
+  /* ---------- previous / next ---------- */
+  var prev = null, next = null;
+  if (secNo) {
+    prev = secNo > 1 ? { file: SEC_FILES[secNo - 2], text: "Section " + (secNo - 1) + ": " + SECTIONS[secNo - 2] } : { file: "Module3.html", text: "Module 2 overview" };
+    next = secNo < SECTIONS.length ? { file: SEC_FILES[secNo], text: "Section " + (secNo + 1) + ": " + SECTIONS[secNo] } : { file: "Module3.html", text: "Module 2 overview and knowledge check" };
+  } else {
+    var ix = MODULES.indexOf(cur);
+    if (ix > 0) prev = { file: MODULES[ix - 1].file, text: MODULES[ix - 1].label + ": " + MODULES[ix - 1].title };
+    if (ix < MODULES.length - 1) next = { file: MODULES[ix + 1].file, text: MODULES[ix + 1].label + ": " + MODULES[ix + 1].title };
+  }
+  var foot = el("nav", { cls: "c604-foot", "aria-label": "Previous and next" });
+  function footLink(href, small, text, cls) { return el("a", { href: href, cls: cls }, [el("small", { text: small }), text]); }
+  if (prev) foot.appendChild(footLink(prev.file, "← Previous", prev.text, "c604-prev"));
+  foot.appendChild(footLink("index.html", "Course home", "All modules", "c604-mid"));
+  if (next) foot.appendChild(footLink(next.file, "Next →", next.text, "c604-next"));
+  body.appendChild(foot);
+
+  /* ---------- "mark this page complete" card ---------- */
+  var anchor = document.getElementById("python-lab");
+  var doneBtn = el("button", { cls: "c604-btn", type: "button", "aria-pressed": "false" });
+  var mpBar = bar(), mpTxt = el("span");
+  var pageName = secNo ? "Section " + secNo : (cur.noQuiz ? "the final project page" : "this page");
+  var doneCard = el("div", { cls: "c604-done", role: "region", "aria-label": "Your progress on this page" }, [
+    el("div", { cls: "c604-dtext" }, [
+      el("strong", { text: "Finished " + pageName + "?" }),
+      el("span", { cls: "c604-small", text: cur.noQuiz ? "Mark it complete to update your course progress." : (secNo ? "Mark it complete to update your Module 2 progress. The Module 2 knowledge check is on the overview page." : "Mark it complete, then check what you learned with the questions below.") })
+    ]),
+    doneBtn,
+    el("div", { cls: "c604-mp" }, [el("span", { text: cur.label + " progress" }), mpBar, mpTxt])
+  ]);
+  doneBtn.addEventListener("click", function () {
+    if (store.done[file]) delete store.done[file]; else store.done[file] = Date.now();
+    save();
+  });
+  updaters.push(function () {
+    var d = !!store.done[file];
+    doneBtn.textContent = d ? "✓ Completed (tap to undo)" : "Mark as complete";
+    doneBtn.setAttribute("aria-pressed", d ? "true" : "false");
+    doneBtn.classList.toggle("c604-on", d);
+    var p = modPct(cur);
+    setBar(mpBar, p);
+    mpTxt.textContent = pc(p);
+  });
+  if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(doneCard, anchor); else body.insertBefore(doneCard, foot);
+
+  /* ---------- knowledge check ---------- */
+  function fmt(x) { return String(Math.round(x * 100000) / 100000); }
+  function parseNum(s) {
+    s = String(s).trim().replace(/[\s,$]/g, "").replace(/[\u2212\u2013]/g, "-");
+    var pct = /%$/.test(s);
+    if (pct) s = s.slice(0, -1);
+    var v, fr = s.match(/^(-?\d+(?:\.\d+)?)\/(\d+(?:\.\d+)?)$/);
+    if (fr) v = parseFloat(fr[1]) / parseFloat(fr[2]);
+    else if (/^-?(\d+\.?\d*|\.\d+)(e-?\d+)?$/i.test(s)) v = parseFloat(s);
+    else return NaN;
+    return pct ? v / 100 : v;
+  }
+
+  function buildQuiz(qs) {
+    var id = cur.id, n = qs.length;
+    function sync() {
+      var s = store.quiz[id];
+      if (!s || s.n !== n || !s.a) { s = { n: n, a: (s && s.n === n && s.a) || {} }; store.quiz[id] = s; }
+      return s;
+    }
+    var saved = sync();
+
+    var box = el("div", { cls: "c604-quiz", id: "knowledge-check", role: "region", "aria-labelledby": "c604-kc-title" });
+    box.appendChild(el("h2", { id: "c604-kc-title", text: "Check your knowledge: " + cur.label }));
+    box.appendChild(el("p", { text: n + " questions on " + cur.title + ". Pick an answer, or type a number and press Check, to see right away whether you are right and why." + (HAS_OWN_QUIZ[id] ? " These add to the quiz earlier on this page." : "") + " Your first answer to each question counts toward your progress; Clear my answers lets you start over." }));
+    var sBar = bar(), sTxt = el("span", { "aria-live": "polite" });
+    box.appendChild(el("div", { cls: "c604-score" }, [sTxt, sBar]));
+    var ol = el("ol", { cls: "c604-qlist" });
+    box.appendChild(ol);
+
+    var items = [];
+    function renderAll() { items.forEach(function (it) { it.show(); }); }
+    function score() {
+      var ok = quizOk(id), answered = Object.keys(saved.a).length;
+      sTxt.textContent = "Score: " + ok + " of " + n + " correct" + (answered < n ? " (" + (n - answered) + " still to answer)" : "");
+      setBar(sBar, ok / n);
+    }
+    updaters.push(function () {
+      // Reset or another tab may have replaced the saved answers.
+      if (store.quiz[id] !== saved) { saved = sync(); renderAll(); }
+      score();
+    });
+
+    qs.forEach(function (q, qi) {
+      var li = el("li", { cls: "c604-q" });
+      var fb = el("div", { cls: "c604-fb", "aria-live": "polite" });
+      var label = "Q" + (qi + 1) + ". " + q.q;
+      var it = {}, opts = null, inp = null, chk = null;
+
+      function show() {
+        var a = saved.a[qi];
+        fb.textContent = "";
+        li.classList.toggle("c604-locked", !!a);
+        if (opts) {
+          opts.forEach(function (o, oi) {
+            o.inp.checked = !!a && a.v === oi;
+            o.inp.disabled = !!a;
+            o.lab.classList.toggle("c604-right", !!a && oi === q.a);
+            o.lab.classList.toggle("c604-wrong", !!a && a.v === oi && oi !== q.a);
+          });
+        } else {
+          inp.disabled = !!a; chk.disabled = !!a;
+          inp.value = a ? fmt(a.v) : "";
+        }
+        if (!a) return;
+        var right = q.o ? "The answer is " + String.fromCharCode(65 + q.a) + ") " + q.o[q.a] + ". " : "The answer is " + fmt(q.n) + ". ";
+        fb.appendChild(el("div", { cls: a.ok ? "c604-yes" : "c604-no" }, [
+          el("b", { text: a.ok ? "✓ Correct. " : "✗ Not quite. " }),
+          a.ok ? "" : right,
+          q.e
+        ]));
+      }
+      it.show = show;
+
+      if (q.o) {
+        var fs = el("fieldset", null, [el("legend", { text: label })]);
+        opts = q.o.map(function (t, oi) {
+          var r = el("input", { type: "radio", name: "c604-" + id + "-q" + qi, value: String(oi) });
+          var lab = el("label", { cls: "c604-opt" }, [r, el("span", { text: String.fromCharCode(65 + oi) + ") " + t })]);
+          r.addEventListener("change", function () {
+            if (saved.a[qi]) return;
+            saved.a[qi] = { v: oi, ok: oi === q.a ? 1 : 0 };
+            save(); show();
+          });
+          fs.appendChild(lab);
+          return { inp: r, lab: lab };
+        });
+        li.appendChild(fs);
+      } else {
+        var inId = "c604-" + id + "-n" + qi;
+        inp = el("input", { id: inId, type: "text", inputmode: "decimal", autocomplete: "off", spellcheck: "false", "aria-describedby": inId + "-fb" });
+        fb.id = inId + "-fb";
+        chk = el("button", { cls: "c604-btn", type: "button", text: "Check" });
+        var check = function () {
+          if (saved.a[qi]) return;
+          var v = parseNum(inp.value);
+          if (isNaN(v)) { fb.textContent = ""; fb.appendChild(el("div", { cls: "c604-no", text: "Type a number, for example 0.75 or 12." })); return; }
+          saved.a[qi] = { v: v, ok: Math.abs(v - q.n) <= (q.tol || 0) + 1e-9 ? 1 : 0 };
+          save(); show();
+        };
+        chk.addEventListener("click", check);
+        inp.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); check(); } });
+        li.appendChild(el("label", { cls: "c604-qtext", "for": inId, text: label }));
+        li.appendChild(el("div", { cls: "c604-num" }, [inp, chk]));
+      }
+      li.appendChild(fb);
+      ol.appendChild(li);
+      items.push(it);
+    });
+
+    var clear = el("button", { cls: "c604-btn c604-alt", type: "button", text: "Clear my answers" });
+    clear.addEventListener("click", function () {
+      if (!window.confirm("Clear your answers to these " + n + " questions and start over?")) return;
+      saved.a = {};
+      save(); renderAll();
+    });
+    box.appendChild(el("div", { cls: "c604-qfoot" }, [clear, el("span", { cls: "c604-small", text: "Answers are saved in this browser only." })]));
+
+    doneCard.parentNode.insertBefore(box, doneCard.nextSibling);
+    renderAll();
+    save(); // records the question count so the menu can show this module's progress
+
+    if (nbBox && !nbBox.querySelector('a[href="#knowledge-check"]')) {
+      var kc = el("a", { href: "#knowledge-check", text: "Knowledge check ↓" });
+      nbBox.insertBefore(kc, nbBox.querySelector('a[href="#python-lab"]'));
+    }
+  }
+
+  if (!secNo && !cur.noQuiz) {
+    var bankReady = function () { var all = window.C604_QUIZ || {}; if (all[cur.id] && all[cur.id].length) buildQuiz(all[cur.id]); };
+    if (window.C604_QUIZ) bankReady();
+    else {
+      var s = document.createElement("script");
+      s.src = base + "js/quiz-bank.js" + (ver ? "?" + ver : "");
+      s.onload = bankReady;
+      document.head.appendChild(s);
+    }
+  }
+
+  refresh();
 })();
