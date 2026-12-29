@@ -80,12 +80,17 @@ print("test AUC  LR", round(metrics.roc_auc_score(y_test, lr.predict_proba(X_tes
                     "Write each explanation as one sentence a nurse could read."],
              code='''import warnings
 warnings.filterwarnings("ignore", message="IProgress not found")
+import sys
 try:
     import shap
 except ImportError:
-    import subprocess, sys
-    subprocess.run([sys.executable, "-m", "pip", "install", "-q", "shap"], check=True)
-    import shap
+    if sys.platform == "emscripten":      # the browser Python Lab cannot install SHAP
+        shap = None
+        print("SHAP is not available in the browser lab. Do Task 3 in Colab or Jupyter.")
+    else:
+        import subprocess
+        subprocess.run([sys.executable, "-m", "pip", "install", "-q", "shap"], check=True)
+        import shap
 # 3.1 SHAP values and beeswarm
 # TODO
 
