@@ -973,8 +973,8 @@
     .sklearn-badge { background: rgba(231, 76, 60, 0.1); color: #E74C3C; border: 1px solid rgba(231, 76, 60, 0.3); }
     .numpy-badge { background: rgba(76, 175, 80, 0.1); color: #4CAF50; border: 1px solid rgba(76, 175, 80, 0.3); }
   </style>
-  <script src="js/course-nav.js?v=7" defer></script>
-  <link rel="stylesheet" href="css/course.css?v=7">
+  <script src="js/course-nav.js?v=8" defer></script>
+  <link rel="stylesheet" href="css/course.css?v=8">
 </head>
 
 <body data-theme="night">
@@ -3346,7 +3346,7 @@ print("Data cleaning complete! Ready for ML modeling.")`);
   </script>
 <!-- c604-kc:start -->
 <div class="c604-quiz c604-static" id="knowledge-check" role="region" aria-labelledby="c604-kc-title">
-<h2 id="c604-kc-title">Check your knowledge: Module 4</h2>
+<details class="c604-kcwrap"><summary class="c604-kcsum"><h2 id="c604-kc-title">Check your knowledge: Module 4</h2><span class="c604-kcscore">9 questions</span><span class="c604-kchint" aria-hidden="true"></span></summary><div class="c604-kcbody">
 <p>9 questions on Data Cleaning &amp; Preprocessing. Work out your answer, then open Show answer to check it.</p>
 <ol class="c604-qlist">
 <li class="c604-q"><p class="c604-qtext">Q1. High earners are more likely to leave the income question blank. What type of missingness is this?</p><ol class="c604-sopts"><li>A) Missing completely at random (MCAR)</li><li>B) Missing at random (MAR)</li><li>C) Missing not at random (MNAR)</li><li>D) Not missing at all</li></ol><details><summary>Show answer</summary><p><b>Answer: C) Missing not at random (MNAR).</b> The chance of being missing depends on the missing value itself, which is MNAR. Simple imputation will bias the results.</p></details></li>
@@ -3359,6 +3359,7 @@ print("Data cleaning complete! Ready for ML modeling.")`);
 <li class="c604-q"><p class="c604-qtext">Q8. Which models usually do not need feature scaling?</p><ol class="c604-sopts"><li>A) K-nearest neighbors</li><li>B) Support vector machines</li><li>C) Tree-based models such as decision trees and random forests</li><li>D) Regularized linear regression</li></ol><details><summary>Show answer</summary><p><b>Answer: C) Tree-based models such as decision trees and random forests.</b> Trees split on thresholds one feature at a time, so the units don&#x27;t matter. Distance- and penalty-based models do need scaling.</p></details></li>
 <li class="c604-q"><p class="c604-qtext">Q9. A column is 40% missing and you fill every gap with the mean. What is the main side effect?</p><ol class="c604-sopts"><li>A) The column&#x27;s variance shrinks and its relationships with other features weaken</li><li>B) The mean changes a lot</li><li>C) The column becomes categorical</li><li>D) Nothing changes</li></ol><details><summary>Show answer</summary><p><b>Answer: A) The column&#x27;s variance shrinks and its relationships with other features weaken.</b> Many identical values squeeze the spread. Consider a missing-indicator column, a model-based imputer, or asking why the data is missing.</p></details></li>
 </ol>
+</div></details>
 </div>
 <!-- c604-kc:end -->
 <!-- c604-lab:start -->

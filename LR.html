@@ -1015,8 +1015,8 @@
       margin-bottom: 20px;
     }
   </style>
-  <script src="js/course-nav.js?v=7" defer></script>
-  <link rel="stylesheet" href="css/course.css?v=7">
+  <script src="js/course-nav.js?v=8" defer></script>
+  <link rel="stylesheet" href="css/course.css?v=8">
 </head>
 
 <body data-theme="night">
@@ -2923,7 +2923,7 @@
   </script>
 <!-- c604-kc:start -->
 <div class="c604-quiz c604-static" id="knowledge-check" role="region" aria-labelledby="c604-kc-title">
-<h2 id="c604-kc-title">Check your knowledge: Module 3</h2>
+<details class="c604-kcwrap"><summary class="c604-kcsum"><h2 id="c604-kc-title">Check your knowledge: Module 3</h2><span class="c604-kcscore">9 questions</span><span class="c604-kchint" aria-hidden="true"></span></summary><div class="c604-kcbody">
 <p>9 questions on Linear Algebra &amp; Linear Regression. Work out your answer, then open Show answer to check it.</p>
 <ol class="c604-qlist">
 <li class="c604-q"><p class="c604-qtext">Q1. What is the dot product of [1, 2, 3] and [4, 5, 6]?</p><details><summary>Show answer</summary><p><b>Answer: 32.</b> 1×4 + 2×5 + 3×6 = 4 + 10 + 18 = 32.</p></details></li>
@@ -2936,6 +2936,7 @@
 <li class="c604-q"><p class="c604-qtext">Q8. Why is mean squared error sensitive to outliers?</p><ol class="c604-sopts"><li>A) It ignores large errors</li><li>B) Squaring makes large errors count much more than small ones</li><li>C) It only uses the median</li><li>D) It divides by the largest error</li></ol><details><summary>Show answer</summary><p><b>Answer: B) Squaring makes large errors count much more than small ones.</b> An error of 10 adds 100 to the sum while an error of 1 adds 1, so a few extreme points can drag the fitted line.</p></details></li>
 <li class="c604-q"><p class="c604-qtext">Q9. When does the normal equation fail or become unstable?</p><ol class="c604-sopts"><li>A) When there are more rows than columns</li><li>B) When the target is continuous</li><li>C) When features are perfectly (or nearly) collinear, so XᵀX is not invertible</li><li>D) When the data has been standardized</li></ol><details><summary>Show answer</summary><p><b>Answer: C) When features are perfectly (or nearly) collinear, so XᵀX is not invertible.</b> If one feature is a linear combination of others, XᵀX is singular. Remove the duplicate feature or use regularization (Ridge).</p></details></li>
 </ol>
+</div></details>
 </div>
 <!-- c604-kc:end -->
 <!-- c604-lab:start -->

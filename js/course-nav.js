@@ -392,12 +392,25 @@
     var oldBox = document.querySelector(".c604-quiz.c604-static");
     if (oldBox) oldBox.parentNode.removeChild(oldBox);
     var box = el("div", { cls: "c604-quiz", id: "knowledge-check", role: "region", "aria-labelledby": "c604-kc-title" });
-    box.appendChild(el("h2", { id: "c604-kc-title", text: "Check your knowledge: " + cur.label }));
-    box.appendChild(el("p", { text: n + " questions on " + cur.title + ". Pick an answer, or type a number and press Check, to see right away whether you are right and why." + (HAS_OWN_QUIZ[id] ? " These add to the quiz earlier on this page." : "") + " Your first answer to each question counts toward your progress; Clear my answers lets you start over." }));
+    var sumScore = el("span", { cls: "c604-kcscore" });
+    var det = el("details", { cls: "c604-kcwrap" }, [
+      el("summary", { cls: "c604-kcsum" }, [el("h2", { id: "c604-kc-title", text: "Check your knowledge: " + cur.label }), sumScore, el("span", { cls: "c604-kchint", "aria-hidden": "true" })])
+    ]);
+    box.appendChild(det);
+    var kbody = el("div", { cls: "c604-kcbody" });
+    det.appendChild(kbody);
+    function openKc() { det.open = true; }
+    if (location.hash === "#knowledge-check") openKc();
+    window.addEventListener("hashchange", function () { if (location.hash === "#knowledge-check") openKc(); });
+    document.addEventListener("click", function (e) {
+      var a = e.target.closest && e.target.closest('a[href="#knowledge-check"]');
+      if (a) openKc();
+    });
+    kbody.appendChild(el("p", { text: n + " questions on " + cur.title + ". Pick an answer, or type a number and press Check, to see right away whether you are right and why." + (HAS_OWN_QUIZ[id] ? " These add to the quiz earlier on this page." : "") + " Your first answer to each question counts toward your progress; Clear my answers lets you start over." }));
     var sBar = bar(), sTxt = el("span", { "aria-live": "polite" });
-    box.appendChild(el("div", { cls: "c604-score" }, [sTxt, sBar]));
+    kbody.appendChild(el("div", { cls: "c604-score" }, [sTxt, sBar]));
     var ol = el("ol", { cls: "c604-qlist" });
-    box.appendChild(ol);
+    kbody.appendChild(ol);
 
     var items = [];
     function renderAll() { items.forEach(function (it) { it.show(); }); }
@@ -405,6 +418,7 @@
       var ok = quizOk(id), answered = Object.keys(saved.a).length;
       sTxt.textContent = "Score: " + ok + " of " + n + " correct" + (answered < n ? " (" + (n - answered) + " still to answer)" : "");
       setBar(sBar, ok / n);
+      sumScore.textContent = n + " questions · " + ok + " correct";
     }
     updaters.push(function () {
       // Reset or another tab may have replaced the saved answers.
@@ -485,7 +499,7 @@
       saved.a = {};
       save(); renderAll();
     });
-    box.appendChild(el("div", { cls: "c604-qfoot" }, [clear, el("span", { cls: "c604-small", text: "Answers are saved in this browser only." })]));
+    kbody.appendChild(el("div", { cls: "c604-qfoot" }, [clear, el("span", { cls: "c604-small", text: "Answers are saved in this browser only." })]));
 
     doneCard.parentNode.insertBefore(box, doneCard.nextSibling);
     renderAll();

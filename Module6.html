@@ -672,8 +672,8 @@
     }
     .sklearn-badge { background: rgba(231, 76, 60, 0.1); color: #E74C3C; border: 1px solid rgba(231, 76, 60, 0.3); }
   </style>
-  <script src="js/course-nav.js?v=7" defer></script>
-  <link rel="stylesheet" href="css/course.css?v=7">
+  <script src="js/course-nav.js?v=8" defer></script>
+  <link rel="stylesheet" href="css/course.css?v=8">
 </head>
 
 <body data-theme="night">
@@ -9228,7 +9228,7 @@ function downloadClassDataset() {
   </script>
 <!-- c604-kc:start -->
 <div class="c604-quiz c604-static" id="knowledge-check" role="region" aria-labelledby="c604-kc-title">
-<h2 id="c604-kc-title">Check your knowledge: Module 6</h2>
+<details class="c604-kcwrap"><summary class="c604-kcsum"><h2 id="c604-kc-title">Check your knowledge: Module 6</h2><span class="c604-kcscore">10 questions</span><span class="c604-kchint" aria-hidden="true"></span></summary><div class="c604-kcbody">
 <p>10 questions on Supervised Learning: Classification. Work out your answer, then open Show answer to check it.</p>
 <ol class="c604-qlist">
 <li class="c604-q"><p class="c604-qtext">Q1. What is sigmoid(0)?</p><details><summary>Show answer</summary><p><b>Answer: 0.5.</b> σ(z) = 1 / (1 + e^(−z)). At z = 0, e^0 = 1, so σ(0) = 1/2.</p></details></li>
@@ -9242,6 +9242,7 @@ function downloadClassDataset() {
 <li class="c604-q"><p class="c604-qtext">Q9. A logistic regression coefficient is 0.7 for a feature. What does a one-unit increase do?</p><ol class="c604-sopts"><li>A) Adds 0.7 to the probability</li><li>B) Multiplies the odds by about e^0.7 ≈ 2.0</li><li>C) Multiplies the probability by 0.7</li><li>D) Nothing, coefficients have no meaning</li></ol><details><summary>Show answer</summary><p><b>Answer: B) Multiplies the odds by about e^0.7 ≈ 2.0.</b> Coefficients act on the log-odds. Exponentiating gives the odds ratio: e^0.7 ≈ 2.01, so the odds roughly double.</p></details></li>
 <li class="c604-q"><p class="c604-qtext">Q10. You lower the decision threshold from 0.5 to 0.3. What usually happens?</p><ol class="c604-sopts"><li>A) Recall goes up and precision goes down</li><li>B) Recall goes down and precision goes up</li><li>C) Both go up</li><li>D) Nothing changes</li></ol><details><summary>Show answer</summary><p><b>Answer: A) Recall goes up and precision goes down.</b> More cases are labeled positive, so you catch more true positives but also more false positives. Pick the threshold from the costs of each error.</p></details></li>
 </ol>
+</div></details>
 </div>
 <!-- c604-kc:end -->
 <!-- c604-lab:start -->

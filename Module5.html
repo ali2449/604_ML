@@ -731,8 +731,8 @@
     a { color: var(--primary); }
     a:hover { opacity: 0.9; }
   </style>
-  <script src="js/course-nav.js?v=7" defer></script>
-  <link rel="stylesheet" href="css/course.css?v=7">
+  <script src="js/course-nav.js?v=8" defer></script>
+  <link rel="stylesheet" href="css/course.css?v=8">
 </head>
 
 <body data-theme="night">
@@ -3183,7 +3183,7 @@ scores = cross_val_score(model, X, y, cv=cv, scoring='r2')  <span class="comment
   </script>
 <!-- c604-kc:start -->
 <div class="c604-quiz c604-static" id="knowledge-check" role="region" aria-labelledby="c604-kc-title">
-<h2 id="c604-kc-title">Check your knowledge: Module 5</h2>
+<details class="c604-kcwrap"><summary class="c604-kcsum"><h2 id="c604-kc-title">Check your knowledge: Module 5</h2><span class="c604-kcscore">9 questions</span><span class="c604-kchint" aria-hidden="true"></span></summary><div class="c604-kcbody">
 <p>9 questions on Supervised Learning: Regression. Work out your answer, then open Show answer to check it.</p>
 <ol class="c604-qlist">
 <li class="c604-q"><p class="c604-qtext">Q1. A model&#x27;s sum of squared errors is 20 and the total sum of squares is 100. What is R²?</p><details><summary>Show answer</summary><p><b>Answer: 0.8.</b> R² = 1 − SSE/SST = 1 − 20/100 = 0.8: the model explains 80% of the variance around the mean.</p></details></li>
@@ -3196,6 +3196,7 @@ scores = cross_val_score(model, X, y, cv=cv, scoring='r2')  <span class="comment
 <li class="c604-q"><p class="c604-qtext">Q8. Why use k-fold cross-validation instead of one train/test split?</p><ol class="c604-sopts"><li>A) It trains a better final model automatically</li><li>B) One split can be lucky or unlucky; averaging over k folds gives a more reliable estimate</li><li>C) It removes the need for a test set forever</li><li>D) It makes training faster</li></ol><details><summary>Show answer</summary><p><b>Answer: B) One split can be lucky or unlucky; averaging over k folds gives a more reliable estimate.</b> Every row is used for validation once, and the spread of fold scores shows how stable the estimate is.</p></details></li>
 <li class="c604-q"><p class="c604-qtext">Q9. In a multiple regression, the coefficient on bedrooms is 12,000. What does it mean?</p><ol class="c604-sopts"><li>A) Each house has 12,000 bedrooms</li><li>B) Price rises by 12,000 for each extra bedroom, holding the other features fixed</li><li>C) Bedrooms explain 12% of price</li><li>D) Bedrooms cause the price to rise</li></ol><details><summary>Show answer</summary><p><b>Answer: B) Price rises by 12,000 for each extra bedroom, holding the other features fixed.</b> A coefficient is the expected change in the target for a one-unit change in that feature with the other features held constant. It is an association, not proof of cause.</p></details></li>
 </ol>
+</div></details>
 </div>
 <!-- c604-kc:end -->
 <!-- c604-lab:start -->

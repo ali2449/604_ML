@@ -85,8 +85,8 @@
     canvas { background: var(--panel2); border-radius: 12px; margin: 10px 0; width: 100%; }
     footer { text-align: center; margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--border); color: var(--muted); }
   </style>
-  <script src="js/course-nav.js?v=7" defer></script>
-  <link rel="stylesheet" href="css/course.css?v=7">
+  <script src="js/course-nav.js?v=8" defer></script>
+  <link rel="stylesheet" href="css/course.css?v=8">
 </head>
 <body data-theme="night">
 <!-- c604-nav:start -->
@@ -4231,7 +4231,7 @@ document.addEventListener('DOMContentLoaded', function() {
 </script>
 <!-- c604-kc:start -->
 <div class="c604-quiz c604-static" id="knowledge-check" role="region" aria-labelledby="c604-kc-title">
-<h2 id="c604-kc-title">Check your knowledge: Module 10</h2>
+<details class="c604-kcwrap"><summary class="c604-kcsum"><h2 id="c604-kc-title">Check your knowledge: Module 10</h2><span class="c604-kcscore">8 questions</span><span class="c604-kchint" aria-hidden="true"></span></summary><div class="c604-kcbody">
 <p>8 questions on Dimensionality Reduction. Work out your answer, then open Show answer to check it. These add to the quiz earlier on this page.</p>
 <ol class="c604-qlist">
 <li class="c604-q"><p class="c604-qtext">Q1. PCA gives eigenvalues 5, 3, 1 and 1. What share of the variance does the first component explain?</p><details><summary>Show answer</summary><p><b>Answer: 0.5.</b> 5 / (5 + 3 + 1 + 1) = 5 / 10 = 0.5.</p></details></li>
@@ -4243,6 +4243,7 @@ document.addEventListener('DOMContentLoaded', function() {
 <li class="c604-q"><p class="c604-qtext">Q7. A linear autoencoder (no nonlinear activations) trained with mean squared error learns what?</p><ol class="c604-sopts"><li>A) Clusters</li><li>B) The same subspace PCA finds</li><li>C) A classification boundary</li><li>D) Random noise</li></ol><details><summary>Show answer</summary><p><b>Answer: B) The same subspace PCA finds.</b> With linear layers and MSE, the best bottleneck spans the top principal components. Nonlinear activations are what let autoencoders go beyond PCA.</p></details></li>
 <li class="c604-q"><p class="c604-qtext">Q8. In 10 dimensions, a cube with side 0.9 sits inside the unit cube. What fraction of the unit cube&#x27;s volume does it cover? (Two decimals.)</p><details><summary>Show answer</summary><p><b>Answer: 0.349.</b> 0.9¹⁰ ≈ 0.35. Most of the volume is near the edges in high dimensions, one face of the curse of dimensionality.</p></details></li>
 </ol>
+</div></details>
 </div>
 <!-- c604-kc:end -->
 <!-- c604-lab:start -->

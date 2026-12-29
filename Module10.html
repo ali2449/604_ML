@@ -207,8 +207,8 @@
             flex-wrap: wrap;
         }
     </style>
-  <script src="js/course-nav.js?v=7" defer></script>
-  <link rel="stylesheet" href="css/course.css?v=7">
+  <script src="js/course-nav.js?v=8" defer></script>
+  <link rel="stylesheet" href="css/course.css?v=8">
 </head>
 <body>
 <!-- c604-nav:start -->
@@ -826,7 +826,7 @@
 </script>
 <!-- c604-kc:start -->
 <div class="c604-quiz c604-static" id="knowledge-check" role="region" aria-labelledby="c604-kc-title">
-<h2 id="c604-kc-title">Check your knowledge: Module 11</h2>
+<details class="c604-kcwrap"><summary class="c604-kcsum"><h2 id="c604-kc-title">Check your knowledge: Module 11</h2><span class="c604-kcscore">9 questions</span><span class="c604-kchint" aria-hidden="true"></span></summary><div class="c604-kcbody">
 <p>9 questions on Simple Neural Network. Work out your answer, then open Show answer to check it.</p>
 <ol class="c604-qlist">
 <li class="c604-q"><p class="c604-qtext">Q1. What is ReLU(−2.5)?</p><details><summary>Show answer</summary><p><b>Answer: 0.</b> ReLU(z) = max(0, z), so any negative input becomes 0.</p></details></li>
@@ -839,6 +839,7 @@
 <li class="c604-q"><p class="c604-qtext">Q8. The training loss jumps around and grows instead of falling. What is the most likely cause?</p><ol class="c604-sopts"><li>A) Learning rate too large</li><li>B) Too few epochs</li><li>C) Too much data</li><li>D) Learning rate too small</li></ol><details><summary>Show answer</summary><p><b>Answer: A) Learning rate too large.</b> Large steps overshoot the minimum. Lower the learning rate; a too-small rate instead makes the loss fall very slowly.</p></details></li>
 <li class="c604-q"><p class="c604-qtext">Q9. Why do deep networks often use ReLU instead of sigmoid in hidden layers?</p><ol class="c604-sopts"><li>A) ReLU outputs probabilities</li><li>B) Sigmoid gradients are at most 0.25 and shrink layer after layer (vanishing gradients)</li><li>C) ReLU has more parameters</li><li>D) Sigmoid cannot be differentiated</li></ol><details><summary>Show answer</summary><p><b>Answer: B) Sigmoid gradients are at most 0.25 and shrink layer after layer (vanishing gradients).</b> Multiplying many small sigmoid slopes makes early layers learn very slowly. ReLU&#x27;s slope is 1 for positive inputs.</p></details></li>
 </ol>
+</div></details>
 </div>
 <!-- c604-kc:end -->
 <!-- c604-lab:start -->

@@ -78,7 +78,7 @@ def kc_block(m, qs, nl):
     out = [
         KC_START,
         '<div class="c604-quiz c604-static" id="knowledge-check" role="region" aria-labelledby="c604-kc-title">',
-        '<h2 id="c604-kc-title">Check your knowledge: %s</h2>' % esc(m["label"]),
+        '<details class="c604-kcwrap"><summary class="c604-kcsum"><h2 id="c604-kc-title">Check your knowledge: %s</h2><span class="c604-kcscore">%d questions</span><span class="c604-kchint" aria-hidden="true"></span></summary><div class="c604-kcbody">' % (esc(m["label"]), len(qs)),
         "<p>%d questions on %s. Work out your answer, then open Show answer to check it.%s</p>" % (len(qs), esc(m["title"]), " These add to the quiz earlier on this page." if own else ""),
         '<ol class="c604-qlist">',
     ]
@@ -92,7 +92,7 @@ def kc_block(m, qs, nl):
             ans = ("%g" % n) if isinstance(n, (int, float)) else str(n)
         body += "<details><summary>Show answer</summary><p><b>Answer: %s.</b> %s</p></details>" % (esc(ans), esc(q["e"]))
         out.append('<li class="c604-q">%s</li>' % body)
-    out += ["</ol>", "</div>", KC_END]
+    out += ["</ol>", "</div></details>", "</div>", KC_END]
     return nl.join(out)
 
 

@@ -1225,8 +1225,8 @@
       }
     }
   </style>
-  <script src="js/course-nav.js?v=7" defer></script>
-  <link rel="stylesheet" href="css/course.css?v=7">
+  <script src="js/course-nav.js?v=8" defer></script>
+  <link rel="stylesheet" href="css/course.css?v=8">
 </head>
 
 <body data-theme="night">
@@ -3666,7 +3666,7 @@ print("5. Always report confidence intervals alongside point estimates")</code><
   </script>
 <!-- c604-kc:start -->
 <div class="c604-quiz c604-static" id="knowledge-check" role="region" aria-labelledby="c604-kc-title">
-<h2 id="c604-kc-title">Check your knowledge: Module 2</h2>
+<details class="c604-kcwrap"><summary class="c604-kcsum"><h2 id="c604-kc-title">Check your knowledge: Module 2</h2><span class="c604-kcscore">10 questions</span><span class="c604-kchint" aria-hidden="true"></span></summary><div class="c604-kcbody">
 <p>10 questions on Statistics &amp; Sampling for ML. Work out your answer, then open Show answer to check it.</p>
 <ol class="c604-qlist">
 <li class="c604-q"><p class="c604-qtext">Q1. What is the mean of 2, 4, 4, 4, 5, 5, 7, 9?</p><details><summary>Show answer</summary><p><b>Answer: 5.</b> The values add up to 40, and 40 / 8 = 5.</p></details></li>
@@ -3680,6 +3680,7 @@ print("5. Always report confidence intervals alongside point estimates")</code><
 <li class="c604-q"><p class="c604-qtext">Q9. Only 2% of transactions are fraud. How should you split them into training and test sets?</p><ol class="c604-sopts"><li>A) Take the first 80% of rows for training</li><li>B) Use stratified sampling so both sets keep about 2% fraud</li><li>C) Use cluster sampling by customer</li><li>D) Remove most fraud cases first</li></ol><details><summary>Show answer</summary><p><b>Answer: B) Use stratified sampling so both sets keep about 2% fraud.</b> Stratifying on the label keeps the class balance the same in both sets, so the test estimate is not distorted by chance.</p></details></li>
 <li class="c604-q"><p class="c604-qtext">Q10. What is bootstrapping?</p><ol class="c604-sopts"><li>A) Sampling the data with replacement many times to estimate the uncertainty of a statistic</li><li>B) Sampling without replacement until the data runs out</li><li>C) Choosing every k-th record</li><li>D) Starting a model from pretrained weights</li></ol><details><summary>Show answer</summary><p><b>Answer: A) Sampling the data with replacement many times to estimate the uncertainty of a statistic.</b> Each bootstrap sample has n rows drawn with replacement. The spread of the statistic across samples estimates its standard error or a confidence interval.</p></details></li>
 </ol>
+</div></details>
 </div>
 <!-- c604-kc:end -->
 <!-- c604-lab:start -->

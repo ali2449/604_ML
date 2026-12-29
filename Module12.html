@@ -93,8 +93,8 @@
     .badge-success { background: var(--success); color: #000; padding: 4px 8px; border-radius: 20px; font-size: 12px; }
     footer { text-align: center; margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--border); color: var(--muted); }
   </style>
-  <script src="js/course-nav.js?v=7" defer></script>
-  <link rel="stylesheet" href="css/course.css?v=7">
+  <script src="js/course-nav.js?v=8" defer></script>
+  <link rel="stylesheet" href="css/course.css?v=8">
 </head>
 <body data-theme="night">
 <!-- c604-nav:start -->
@@ -5412,7 +5412,7 @@ if (typeof ClipboardJS !== 'undefined') {
 
 <!-- c604-kc:start -->
 <div class="c604-quiz c604-static" id="knowledge-check" role="region" aria-labelledby="c604-kc-title">
-<h2 id="c604-kc-title">Check your knowledge: Module 9</h2>
+<details class="c604-kcwrap"><summary class="c604-kcsum"><h2 id="c604-kc-title">Check your knowledge: Module 9</h2><span class="c604-kcscore">8 questions</span><span class="c604-kchint" aria-hidden="true"></span></summary><div class="c604-kcbody">
 <p>8 questions on Feature Engineering. Work out your answer, then open Show answer to check it. These add to the quiz earlier on this page.</p>
 <ol class="c604-qlist">
 <li class="c604-q"><p class="c604-qtext">Q1. PolynomialFeatures(degree=2, include_bias=False) is applied to 3 features. How many columns come out?</p><details><summary>Show answer</summary><p><b>Answer: 9.</b> 3 original + 3 squares + 3 pairwise products (ab, ac, bc) = 9.</p></details></li>
@@ -5424,6 +5424,7 @@ if (typeof ClipboardJS !== 'undefined') {
 <li class="c604-q"><p class="c604-qtext">Q7. What does the Box-Cox transformation require?</p><ol class="c604-sopts"><li>A) Strictly positive values</li><li>B) Categorical values</li><li>C) Values between −1 and 1</li><li>D) No requirement</li></ol><details><summary>Show answer</summary><p><b>Answer: A) Strictly positive values.</b> Box-Cox uses logs and powers that need x &gt; 0. Yeo-Johnson is the variant that accepts zero and negative values.</p></details></li>
 <li class="c604-q"><p class="c604-qtext">Q8. Why add an x² column to a linear regression?</p><ol class="c604-sopts"><li>A) To make training slower</li><li>B) So a linear model can fit a curved relationship</li><li>C) To remove the intercept</li><li>D) It changes the target</li></ol><details><summary>Show answer</summary><p><b>Answer: B) So a linear model can fit a curved relationship.</b> The model stays linear in its coefficients but can bend along x. Trees find such curves on their own; linear models need the help.</p></details></li>
 </ol>
+</div></details>
 </div>
 <!-- c604-kc:end -->
 <!-- c604-lab:start -->

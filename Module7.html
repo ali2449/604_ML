@@ -332,8 +332,8 @@
     .metric-interpretation { color: var(--muted); }
 
   </style>
-  <script src="js/course-nav.js?v=7" defer></script>
-  <link rel="stylesheet" href="css/course.css?v=7">
+  <script src="js/course-nav.js?v=8" defer></script>
+  <link rel="stylesheet" href="css/course.css?v=8">
 </head>
 <body data-theme="night">
 <!-- c604-nav:start -->
@@ -4666,7 +4666,7 @@ print(<span class="string">"\n✅ Results saved to 'customer_segments.csv'"</spa
 
 <!-- c604-kc:start -->
 <div class="c604-quiz c604-static" id="knowledge-check" role="region" aria-labelledby="c604-kc-title">
-<h2 id="c604-kc-title">Check your knowledge: Module 7</h2>
+<details class="c604-kcwrap"><summary class="c604-kcsum"><h2 id="c604-kc-title">Check your knowledge: Module 7</h2><span class="c604-kcscore">9 questions</span><span class="c604-kchint" aria-hidden="true"></span></summary><div class="c604-kcbody">
 <p>9 questions on Unsupervised Learning: Clustering. Work out your answer, then open Show answer to check it.</p>
 <ol class="c604-qlist">
 <li class="c604-q"><p class="c604-qtext">Q1. How does clustering differ from classification?</p><ol class="c604-sopts"><li>A) Clustering needs more labels</li><li>B) Clustering has no labels; it groups similar points on its own</li><li>C) Clustering only works on text</li><li>D) There is no difference</li></ol><details><summary>Show answer</summary><p><b>Answer: B) Clustering has no labels; it groups similar points on its own.</b> Clustering is unsupervised: it discovers structure without a target column.</p></details></li>
@@ -4679,6 +4679,7 @@ print(<span class="string">"\n✅ Results saved to 'customer_segments.csv'"</spa
 <li class="c604-q"><p class="c604-qtext">Q8. A point&#x27;s mean distance to its own cluster is a = 2, and to the nearest other cluster b = 5. What is its silhouette score?</p><details><summary>Show answer</summary><p><b>Answer: 0.6.</b> s = (b − a) / max(a, b) = (5 − 2) / 5 = 0.6. Values near 1 mean the point sits well inside its cluster.</p></details></li>
 <li class="c604-q"><p class="c604-qtext">Q9. Which method handles clusters of very different densities better than DBSCAN?</p><ol class="c604-sopts"><li>A) K-means</li><li>B) HDBSCAN</li><li>C) PCA</li><li>D) Linear regression</li></ol><details><summary>Show answer</summary><p><b>Answer: B) HDBSCAN.</b> DBSCAN uses one ε for all clusters. HDBSCAN builds a hierarchy over densities and keeps the most stable clusters.</p></details></li>
 </ol>
+</div></details>
 </div>
 <!-- c604-kc:end -->
 <!-- c604-lab:start -->

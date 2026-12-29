@@ -162,6 +162,17 @@ html { scroll-padding-top: 64px; }
 .c604-cardprog { display: flex !important; align-items: center; gap: 8px; margin-top: 10px; font-size: 13px; opacity: .9; }
 .c604-cardprog .c604-track { flex: 1 1 auto; height: 6px; }
 
+/* Knowledge check opens and closes */
+.c604-kcwrap > summary { list-style: none; cursor: pointer; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding: 2px 0; border-radius: 10px; }
+.c604-kcwrap > summary::-webkit-details-marker { display: none; }
+.c604-kcwrap > summary h2 { flex: 1 1 auto; margin: 0 !important; font-size: 22px !important; }
+.c604-kcscore { font-size: 14px; font-weight: 600; opacity: .85; }
+.c604-kchint { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; min-width: 40px; height: 40px; border-radius: 10px; background: #2563EB; color: #fff; font: 700 22px/1 system-ui, sans-serif; }
+.c604-kchint::before { content: "+"; }
+.c604-kcwrap[open] > summary .c604-kchint::before { content: "\2212"; }
+.c604-kcwrap[open] > summary { margin-bottom: 8px; }
+.c604-quiz details.c604-kcwrap { margin-top: 0; }
+
 /* Previous / next footer (kept from the earlier bar) */
 .c604-foot { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; max-width: 1100px; margin: 40px auto 24px; padding: 0 20px;
   font: 500 15px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: inherit; position: relative; z-index: 5; }

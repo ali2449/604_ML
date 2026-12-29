@@ -122,8 +122,8 @@
     .theme-toggle { color: var(--text); }
     img.figure { max-width: 100%; border-radius: 12px; border: 1px solid var(--border); background: #fff; display: block; margin: 8px auto 20px; }
   </style>
-  <script src="js/course-nav.js?v=7" defer></script>
-  <link rel="stylesheet" href="css/course.css?v=7">
+  <script src="js/course-nav.js?v=8" defer></script>
+  <link rel="stylesheet" href="css/course.css?v=8">
 </head>
 <body data-theme="night">
 <!-- c604-nav:start -->
@@ -784,7 +784,7 @@ k = 12
 </script>
 <!-- c604-kc:start -->
 <div class="c604-quiz c604-static" id="knowledge-check" role="region" aria-labelledby="c604-kc-title">
-<h2 id="c604-kc-title">Check your knowledge: Module 14</h2>
+<details class="c604-kcwrap"><summary class="c604-kcsum"><h2 id="c604-kc-title">Check your knowledge: Module 14</h2><span class="c604-kcscore">8 questions</span><span class="c604-kchint" aria-hidden="true"></span></summary><div class="c604-kcbody">
 <p>8 questions on Classic NLP II: Classification, Topics &amp; Embeddings. Work out your answer, then open Show answer to check it. These add to the quiz earlier on this page.</p>
 <ol class="c604-qlist">
 <li class="c604-q"><p class="c604-qtext">Q1. P(spam) = 0.4, P(&quot;free&quot; | spam) = 0.5 and P(&quot;free&quot; | ham) = 0.1. What is P(spam | &quot;free&quot;)? (Two decimals.)</p><details><summary>Show answer</summary><p><b>Answer: 0.769.</b> Numerator 0.4 × 0.5 = 0.2. Evidence 0.2 + 0.6 × 0.1 = 0.26. Posterior 0.2 / 0.26 ≈ 0.77.</p></details></li>
@@ -796,6 +796,7 @@ k = 12
 <li class="c604-q"><p class="c604-qtext">Q7. In GridSearchCV over LinearSVC&#x27;s C, what does a smaller C mean?</p><ol class="c604-sopts"><li>A) Weaker regularization</li><li>B) Stronger regularization: a simpler model that may underfit</li><li>C) More features</li><li>D) No effect</li></ol><details><summary>Show answer</summary><p><b>Answer: B) Stronger regularization: a simpler model that may underfit.</b> C is the inverse of regularization strength. Small C tolerates more training errors for a wider margin.</p></details></li>
 <li class="c604-q"><p class="c604-qtext">Q8. What idea is word2vec built on?</p><ol class="c604-sopts"><li>A) Words that appear in similar contexts get similar vectors</li><li>B) Each word gets a random vector</li><li>C) Words are sorted alphabetically</li><li>D) Only word length matters</li></ol><details><summary>Show answer</summary><p><b>Answer: A) Words that appear in similar contexts get similar vectors.</b> Predicting a word from its neighbors (or the reverse) gives vectors where related words sit close together, enabling analogies like king − man + woman ≈ queen.</p></details></li>
 </ol>
+</div></details>
 </div>
 <!-- c604-kc:end -->
 <!-- c604-lab:start -->
