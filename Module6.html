@@ -676,7 +676,7 @@
 </head>
 
 <body data-theme="night">
-<aside class="c604-nb" aria-label="Notebook for this module"><span class="c604-nbtxt">Module 6 notebook:</span> <a href="https://colab.research.google.com/github/ali2449/604_ML/blob/main/notebooks/Module06_Classification.ipynb" target="_blank" rel="noopener"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open in Colab"></a> <a href="notebooks/Module06_Classification.ipynb" download="Module06_Classification.ipynb">Download .ipynb</a> <a href="https://github.com/ali2449/604_ML/blob/main/notebooks/Module06_Classification.ipynb" target="_blank" rel="noopener">View on GitHub</a></aside>
+<aside class="c604-nb" aria-label="Notebook for this module"><span class="c604-nbtxt">Module 6 notebook:</span> <a href="https://colab.research.google.com/github/ali2449/604_ML/blob/main/notebooks/Module06_Classification.ipynb" target="_blank" rel="noopener"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open in Colab"></a> <a href="notebooks/Module06_Classification.ipynb" download="Module06_Classification.ipynb">Download .ipynb</a> <a href="https://github.com/ali2449/604_ML/blob/main/notebooks/Module06_Classification.ipynb" target="_blank" rel="noopener">View on GitHub</a> <a href="#python-lab">Python Lab &darr;</a> <a href="#assignment">Assignment &darr;</a></aside>
   <!-- Theme Toggle -->
   <div class="theme-toggle-container">
     <button class="theme-toggle" id="themeToggle" type="button" aria-label="Theme: Night Mode (click to toggle)">
@@ -9216,5 +9216,76 @@ function downloadClassDataset() {
     window.generateCompareData = generateCompareData;
     window.downloadClassDataset = downloadClassDataset;
   </script>
+<!-- c604-lab:start -->
+<section class="c604-lab" id="python-lab" data-lab="labs/m06.json" aria-labelledby="python-lab-title">
+  <h2 id="python-lab-title">Python Lab: run this module's code in your browser</h2>
+  <p>Pick a sample, edit it and press <b>Run</b> (or Ctrl+Enter). Python, NumPy, pandas, scikit-learn and matplotlib run right here in the page; nothing to install. The first run downloads Python, which takes 10 to 30 seconds. The last sample in the list is the starter code for this module's assignment.</p>
+  <noscript><p class="c604-note">The Python Lab needs JavaScript. You can run the same code in this module's Colab notebook.</p></noscript>
+</section>
+<section class="c604-asg" id="assignment" aria-labelledby="assignment-title">
+  <h2 id="assignment-title">Module 6 Assignment: Predict Customer Churn: Compare Classifiers and Choose a Threshold</h2>
+  <div class="c604-meta"><span><b>Points:</b> 100</span><span><b>Due:</b> [Instructor: add the due date]</span><span><b>Estimated time:</b> 5 to 6 hours</span><span><b>Dataset:</b> <code>data/m04_messy_customers.csv</code></span></div>
+  <p>A subscription company wants to call customers who are likely to leave and offer them a discount. You will train and compare seven classifiers, evaluate them with the right metrics, and choose a decision threshold based on what a wrong prediction costs.</p>
+  <div class="c604-links"><b>Starter notebook:</b> <a href="https://colab.research.google.com/github/ali2449/604_ML/blob/main/assignments/Module06_Assignment.ipynb" target="_blank" rel="noopener"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open the assignment in Colab"></a> <a href="assignments/Module06_Assignment.ipynb" download="Module06_Assignment.ipynb">Download .ipynb</a> <a href="https://github.com/ali2449/604_ML/blob/main/assignments/Module06_Assignment.ipynb" target="_blank" rel="noopener">View on GitHub</a> <a href="#python-lab">Try the starter code in the Python Lab</a></div>
+  <h3>Learning objectives</h3>
+  <ul>
+    <li>Train and tune logistic regression, KNN, Naive Bayes, SVM, decision trees and ensembles in leak-free pipelines.</li>
+    <li>Read a confusion matrix and compute precision, recall, F1 and ROC AUC.</li>
+    <li>Explain why accuracy can mislead, and compare models on several metrics.</li>
+    <li>Choose a classification threshold from business costs.</li>
+  </ul>
+  <h3>Dataset</h3>
+  <ul>
+    <li><a href="data/m04_messy_customers.csv"><code>data/m04_messy_customers.csv</code></a>: The customer file from Module 4 (615 rows). The setup cell cleans it for you. Target: <code>churned</code> (1 = the customer left, about 35%).</li>
+  </ul>
+  <h3>Tasks</h3>
+  <div class="c604-task">
+    <h4><span>Task 1: Explore and set up</span><span class="c604-pts">10 pts</span></h4>
+    <p>Understand the target before modeling.</p>
+    <ol><li>Show the churn rate overall, by <code>plan</code> and by number of <code>support_calls</code>.</li><li>Split 75/25 with <code>stratify=y</code> and <code>random_state=42</code>.</li><li>Build the preprocessing <code>ColumnTransformer</code> (impute + scale numeric, impute + one-hot categorical).</li><li>Report the majority-class baseline's accuracy and recall on churners.</li></ol>
+  </div>
+  <div class="c604-task">
+    <h4><span>Task 2: Train seven classifiers</span><span class="c604-pts">25 pts</span></h4>
+    <p>Use 5-fold stratified cross-validation on the training set for every model.</p>
+    <ol><li>Logistic regression, KNN, Gaussian Naive Bayes, SVM (RBF, with <code>probability=True</code>), decision tree, random forest and gradient boosting, each in a <code>Pipeline</code> with <code>prep</code>.</li><li>For each, record mean CV accuracy, precision, recall, F1 and ROC AUC in one table.</li><li>Tune at least KNN (<code>n_neighbors</code>) and the decision tree (<code>max_depth</code>) with <code>GridSearchCV</code> scored by ROC AUC.</li></ol>
+    <p><b>Answer in writing:</b></p><ul><li>Which model ranks first by accuracy, and is it also first by recall and ROC AUC? Why can these rankings differ?</li></ul>
+  </div>
+  <div class="c604-task">
+    <h4><span>Task 3: Read the confusion matrix</span><span class="c604-pts">20 pts</span></h4>
+    <p>Take your best model by CV ROC AUC, refit it on the training set and predict the test set.</p>
+    <ol><li>Show the confusion matrix with labeled rows and columns, and the classification report.</li><li>Compute precision, recall and F1 for the churn class by hand from the four cells, and check them against scikit-learn.</li><li>Plot the ROC curve and report the test ROC AUC.</li></ol>
+    <p><b>Answer in writing:</b></p><ul><li>In this business, what does a false negative cost, and what does a false positive cost?</li></ul>
+  </div>
+  <div class="c604-task">
+    <h4><span>Task 4: Choose a threshold from costs</span><span class="c604-pts">25 pts</span></h4>
+    <p>Suppose each churner the company keeps is worth $300 in future revenue, a retention call plus discount costs $40, and a contacted churner stays 50% of the time.</p>
+    <ol><li>Write a function <code>profit(threshold)</code> that uses the test-set probabilities to compute the expected profit of contacting every customer above the threshold.</li><li>Evaluate thresholds from 0.05 to 0.95 and plot profit against threshold.</li><li>Report the best threshold, its profit, precision and recall, and compare with the default 0.5.</li></ol>
+    <p><b>Answer in writing:</b></p><ul><li>Why is the profit-maximizing threshold not 0.5? How would it move if the discount cost $100?</li></ul>
+  </div>
+  <div class="c604-task">
+    <h4><span>Task 5: Explain the model</span><span class="c604-pts">20 pts</span></h4>
+    <p>Make the result usable by the retention team.</p>
+    <ol><li>For logistic regression, list the coefficients (after one-hot encoding) and interpret the two strongest in terms of odds.</li><li>For the random forest, show a feature-importance chart.</li><li>Write a short memo (150 to 200 words) for the retention manager: who to call, how many, expected profit, and one limitation of the model.</li></ol>
+    <p><b>Answer in writing:</b></p><ul><li>Write your memo.</li></ul>
+  </div>
+  <h3>What to submit</h3>
+  <ul>
+    <li>Your completed <code>Module06_Assignment.ipynb</code>, run from top to bottom with all outputs showing.</li>
+    <li>The model comparison table, the profit curve and the memo.</li>
+    <li>All charts labeled.</li>
+  </ul>
+  <h3>Grading rubric</h3>
+  <div class="c604-tblwrap"><table><thead><tr><th>Task</th><th>Points</th><th>Full credit looks like</th></tr></thead><tbody>
+    <tr><td>1. Explore and set up</td><td>10</td><td>Correct rates, stratified split, preprocessing and baseline.</td></tr>
+    <tr><td>2. Seven classifiers</td><td>25</td><td>All models in pipelines with stratified CV; complete metric table; two grid searches; clear answer.</td></tr>
+    <tr><td>3. Confusion matrix</td><td>20</td><td>Correct matrix and report; metrics computed by hand match; ROC curve; costs identified.</td></tr>
+    <tr><td>4. Threshold</td><td>25</td><td>Correct profit function, curve and best threshold; sensible comparison with 0.5 and sensitivity answer.</td></tr>
+    <tr><td>5. Explain</td><td>20</td><td>Correct odds interpretation, importance chart, actionable memo with a limitation.</td></tr>
+    <tr><th>Total</th><th>100</th><th></th></tr>
+  </tbody></table></div>
+  <p><i>Write your own code and explanations. If you use an AI assistant or any outside source, say where and how in a short note at the end of your notebook.</i></p>
+</section>
+<script src="js/pylab.js?v=3" defer></script>
+<!-- c604-lab:end -->
 </body>
 </html>
