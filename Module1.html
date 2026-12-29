@@ -886,7 +886,7 @@
 </head>
 
 <body data-theme="night">
-<aside class="c604-nb" aria-label="Notebook for this module"><span class="c604-nbtxt">Module 1 notebook:</span> <a href="https://colab.research.google.com/github/ali2449/604_ML/blob/main/notebooks/Module01_Foundations_AI_ML_Python.ipynb" target="_blank" rel="noopener"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open in Colab"></a> <a href="notebooks/Module01_Foundations_AI_ML_Python.ipynb" download="Module01_Foundations_AI_ML_Python.ipynb">Download .ipynb</a> <a href="https://github.com/ali2449/604_ML/blob/main/notebooks/Module01_Foundations_AI_ML_Python.ipynb" target="_blank" rel="noopener">View on GitHub</a></aside>
+<aside class="c604-nb" aria-label="Notebook for this module"><span class="c604-nbtxt">Module 1 notebook:</span> <a href="https://colab.research.google.com/github/ali2449/604_ML/blob/main/notebooks/Module01_Foundations_AI_ML_Python.ipynb" target="_blank" rel="noopener"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open in Colab"></a> <a href="notebooks/Module01_Foundations_AI_ML_Python.ipynb" download="Module01_Foundations_AI_ML_Python.ipynb">Download .ipynb</a> <a href="https://github.com/ali2449/604_ML/blob/main/notebooks/Module01_Foundations_AI_ML_Python.ipynb" target="_blank" rel="noopener">View on GitHub</a> <a href="#python-lab">Python Lab &darr;</a> <a href="#assignment">Assignment &darr;</a></aside>
   <!-- Theme Toggle -->
   <div class="theme-toggle-container">
     <button class="theme-toggle" id="themeToggle" type="button" aria-label="Theme: Night Mode (click to toggle)">
@@ -2151,5 +2151,77 @@ print(f"Predicted score for {new_hours} study hours: {pred:.1f}")</code></pre>
       }
     });
   </script>
+<!-- c604-lab:start -->
+<section class="c604-lab" id="python-lab" data-lab="labs/m01.json" aria-labelledby="python-lab-title">
+  <h2 id="python-lab-title">Python Lab: run this module's code in your browser</h2>
+  <p>Pick a sample, edit it and press <b>Run</b> (or Ctrl+Enter). Python, NumPy, pandas, scikit-learn and matplotlib run right here in the page; nothing to install. The first run downloads Python, which takes 10 to 30 seconds. The last sample in the list is the starter code for this module's assignment.</p>
+  <noscript><p class="c604-note">The Python Lab needs JavaScript. You can run the same code in this module's Colab notebook.</p></noscript>
+</section>
+<section class="c604-asg" id="assignment" aria-labelledby="assignment-title">
+  <h2 id="assignment-title">Module 1 Assignment: From an AI Idea to Your First Look at Data</h2>
+  <div class="c604-meta"><span><b>Points:</b> 100</span><span><b>Due:</b> [Instructor: add the due date]</span><span><b>Estimated time:</b> 3 to 4 hours</span><span><b>Dataset:</b> <code>housing_sample_dataset.csv</code></span></div>
+  <p>You will frame a real problem as a machine learning task, practice the Python you need for the rest of the course, explore a housing dataset with pandas, and compare a first model with a simple baseline.</p>
+  <div class="c604-links"><b>Starter notebook:</b> <a href="https://colab.research.google.com/github/ali2449/604_ML/blob/main/assignments/Module01_Assignment.ipynb" target="_blank" rel="noopener"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open the assignment in Colab"></a> <a href="assignments/Module01_Assignment.ipynb" download="Module01_Assignment.ipynb">Download .ipynb</a> <a href="https://github.com/ali2449/604_ML/blob/main/assignments/Module01_Assignment.ipynb" target="_blank" rel="noopener">View on GitHub</a> <a href="#python-lab">Try the starter code in the Python Lab</a></div>
+  <h3>Learning objectives</h3>
+  <ul>
+    <li>Translate a business question into an ML problem: target, features, problem type and success metric.</li>
+    <li>Write small, correct Python functions with lists, dictionaries, loops and conditionals.</li>
+    <li>Load, inspect and summarize a dataset with pandas, and make a clearly labeled plot.</li>
+    <li>Explain why a model must beat a baseline on data it has not seen.</li>
+  </ul>
+  <h3>Dataset</h3>
+  <ul>
+    <li><a href="housing_sample_dataset.csv"><code>housing_sample_dataset.csv</code></a>: 1,000 home sales with price, size, rooms, age, neighborhood and a few features that have missing values.</li>
+  </ul>
+  <h3>Tasks</h3>
+  <div class="c604-task">
+    <h4><span>Task 1: Frame an ML problem</span><span class="c604-pts">15 pts</span></h4>
+    <p>Choose a decision that an organization you know (an employer, a hospital, a store, a university office) could improve with data. Write a short problem framing in the notebook's markdown cell.</p>
+    <ol><li>The decision and who makes it.</li><li>The <b>target</b> (what you predict) and whether this is regression or classification.</li><li>At least five candidate <b>features</b> and where the data would come from.</li><li>A success metric, and the simple baseline your model must beat.</li><li>One risk: bias, privacy, or a way the model could be misused.</li></ol>
+    <p><b>Answer in writing:</b></p><ul><li>Write your problem framing (items 1 to 5 above).</li></ul>
+    <p><b>Deliverable:</b> A markdown cell of 150 to 300 words.</p>
+  </div>
+  <div class="c604-task">
+    <h4><span>Task 2: Python essentials</span><span class="c604-pts">20 pts</span></h4>
+    <p>Complete the three functions in the starter code without using NumPy or pandas. The test lines at the bottom of the cell must print <code>True</code>.</p>
+    <ol><li><code>describe(values)</code> returns a dictionary with the <code>count</code>, <code>mean</code>, <code>min</code> and <code>max</code> of a list of numbers.</li><li><code>median(values)</code> returns the median (sort a copy; handle both odd and even lengths).</li><li><code>count_by(items)</code> returns a dictionary that counts how often each item appears, e.g. <code>count_by(['a','b','a'])</code> gives <code>{'a': 2, 'b': 1}</code>.</li></ol>
+    <p><b>Deliverable:</b> The completed cell, with all four tests printing <code>True</code>.</p>
+  </div>
+  <div class="c604-task">
+    <h4><span>Task 3: Explore the housing data with pandas</span><span class="c604-pts">30 pts</span></h4>
+    <p>Use pandas on <code>housing_sample_dataset.csv</code>. Print each result with a short label.</p>
+    <ol><li>Report the number of rows and columns, and the data type of each column.</li><li>Count missing values in each column, and the percentage of rows affected for each column that has any.</li><li>Show summary statistics for <code>price_usd</code>, <code>size_sqft</code> and <code>age_years</code>.</li><li>Compute the average and median price by <code>neighborhood</code>, sorted from highest to lowest average.</li><li>Find the three numeric features most strongly correlated with <code>price_usd</code> (by absolute correlation).</li><li>Make one plot that shows a relationship you find interesting, with a title and axis labels.</li></ol>
+    <p><b>Answer in writing:</b></p><ul><li>Which neighborhood is most expensive on average, and is its median price also the highest? What could explain a difference between the mean and the median?</li><li>Describe what your plot shows in two or three sentences.</li></ul>
+  </div>
+  <div class="c604-task">
+    <h4><span>Task 4: Baseline versus a first model</span><span class="c604-pts">25 pts</span></h4>
+    <p>Predict <code>price_usd</code> from <code>size_sqft</code>, <code>bedrooms</code>, <code>bathrooms</code> and <code>age_years</code>.</p>
+    <ol><li>Split the data 80/20 into training and test sets with <code>random_state=42</code>.</li><li>Baseline: predict the <b>training</b> mean price for every test home, and compute its MAE.</li><li>Fit <code>LinearRegression</code> on the training set and compute its test MAE.</li><li>Print both MAE values formatted as dollars, and how much (in percent) the model improves on the baseline.</li></ol>
+    <p><b>Answer in writing:</b></p><ul><li>Why do we compute the baseline from the training set only, and why do we judge the model on the test set?</li><li>Is the improvement large enough to be useful to a home buyer? Explain in terms of dollars.</li></ul>
+  </div>
+  <div class="c604-task">
+    <h4><span>Task 5: Reflection: tools and cloud</span><span class="c604-pts">10 pts</span></h4>
+    <p>Answer in a markdown cell (100 to 200 words).</p>
+    <p><b>Answer in writing:</b></p><ul><li>If the dataset in Task 4 grew to 50 million homes updated daily, which parts of your workflow would you move to the cloud, and which cloud services or tools from this module would you use? Name one cost or risk of doing so.</li></ul>
+  </div>
+  <h3>What to submit</h3>
+  <ul>
+    <li>Your completed <code>Module01_Assignment.ipynb</code>, run from top to bottom with all outputs showing.</li>
+    <li>Written answers in the <b>Your answer</b> cells, in full sentences.</li>
+    <li>Every plot with a title and axis labels.</li>
+  </ul>
+  <h3>Grading rubric</h3>
+  <div class="c604-tblwrap"><table><thead><tr><th>Task</th><th>Points</th><th>Full credit looks like</th></tr></thead><tbody>
+    <tr><td>1. Frame an ML problem</td><td>15</td><td>All five items are present, specific and realistic; target and problem type match.</td></tr>
+    <tr><td>2. Python essentials</td><td>20</td><td>All four tests print True; code is readable and uses no NumPy or pandas.</td></tr>
+    <tr><td>3. Explore the data</td><td>30</td><td>All six results are correct and labeled; the plot is labeled; both questions are answered with evidence from the output.</td></tr>
+    <tr><td>4. Baseline versus model</td><td>25</td><td>Correct split, baseline from training data, correct MAE values and improvement; answers show understanding of held-out evaluation.</td></tr>
+    <tr><td>5. Reflection</td><td>10</td><td>Names concrete tools or services and a real cost or risk.</td></tr>
+    <tr><th>Total</th><th>100</th><th></th></tr>
+  </tbody></table></div>
+  <p><i>Write your own code and explanations. If you use an AI assistant or any outside source, say where and how in a short note at the end of your notebook.</i></p>
+</section>
+<script src="js/pylab.js" defer></script>
+<!-- c604-lab:end -->
 </body>
 </html>

@@ -1,0 +1,53 @@
+{
+ "module": 1,
+ "samples": [
+  {
+   "id": "python_warmup",
+   "title": "1. Python warm-up: variables, lists, dictionaries, f-strings",
+   "file": "01_python_warmup.py",
+   "code": "# Python basics you will use in every module.\ncourse = \"IAF 604\"\nstudents = 28\navg_score = 87.456\n\nprint(f\"{course} has {students} students; average score {avg_score:.1f}\")\n\n# Lists keep order\nscores = [92, 78, 85, 99, 64, 88]\nprint(\"Highest:\", max(scores), \"| Lowest:\", min(scores), \"| Count:\", len(scores))\nprint(\"Sorted:\", sorted(scores))\nprint(\"First three:\", scores[:3])\n\n# Dictionaries map keys to values\nhouse = {\"size_sqft\": 1850, \"bedrooms\": 3, \"neighborhood\": \"Midtown\"}\nhouse[\"price_usd\"] = 412_000\nfor key, value in house.items():\n    print(f\"  {key:>12}: {value}\")\n\n# List comprehension: square only the even numbers\nevens_squared = [n ** 2 for n in range(10) if n % 2 == 0]\nprint(\"Even squares:\", evens_squared)\n"
+  },
+  {
+   "id": "functions_loops",
+   "title": "2. Functions, loops and if/else: a letter-grade helper",
+   "file": "02_functions_loops.py",
+   "code": "def letter_grade(score):\n    \"\"\"Turn a numeric score (0-100) into a letter grade.\"\"\"\n    if score >= 90:\n        return \"A\"\n    elif score >= 80:\n        return \"B\"\n    elif score >= 70:\n        return \"C\"\n    elif score >= 60:\n        return \"D\"\n    return \"F\"\n\nscores = {\"Ana\": 93, \"Ben\": 81, \"Chen\": 67, \"Dara\": 74, \"Eli\": 55}\n\ncounts = {}\nfor name, score in scores.items():\n    grade = letter_grade(score)\n    counts[grade] = counts.get(grade, 0) + 1\n    print(f\"{name:<5} {score:>3}  ->  {grade}\")\n\nprint(\"\\nGrade counts:\", counts)\n\n# Try it: change a score above, or add a new student, then run again.\n"
+  },
+  {
+   "id": "numpy_basics",
+   "title": "3. NumPy: fast math on whole arrays",
+   "file": "03_numpy_basics.py",
+   "code": "import numpy as np\n\nsizes = np.array([1200, 1850, 2400, 950, 3100])     # square feet\nprices = np.array([240, 365, 455, 199, 610]) * 1000  # dollars\n\n# Vectorized math: one line, no loop\nprice_per_sqft = prices / sizes\nprint(\"Price per sq ft:\", np.round(price_per_sqft, 1))\nprint(\"Mean:\", prices.mean(), \" Std:\", round(prices.std(), 1))\n\n# Boolean masks select rows that meet a condition\nbig = sizes > 2000\nprint(\"Homes over 2,000 sq ft cost:\", prices[big])\n\n# A 2-D array is a table: rows = homes, columns = features\nX = np.column_stack([sizes, [2, 3, 4, 2, 5]])\nprint(\"Shape (rows, columns):\", X.shape)\nprint(X)\n\n# Random numbers with a fixed seed give the same result every run\nrng = np.random.default_rng(42)\nprint(\"Five random draws:\", rng.normal(loc=0, scale=1, size=5).round(3))\n"
+  },
+  {
+   "id": "pandas_housing",
+   "title": "4. pandas: load the housing dataset and explore it",
+   "file": "04_pandas_housing.py",
+   "code": "import pandas as pd\n\nBASE_URL = \"https://raw.githubusercontent.com/ali2449/604_ML/main/\"\ndf = pd.read_csv(BASE_URL + \"housing_sample_dataset.csv\")\n\nprint(\"Rows, columns:\", df.shape)\nprint(df.head())\n\nprint(\"\\nMissing values per column:\")\nprint(df.isna().sum()[df.isna().sum() > 0])\n\nprint(\"\\nSummary of three columns:\")\nprint(df[[\"price_usd\", \"size_sqft\", \"age_years\"]].describe().round(1))\n\nprint(\"\\nAverage price by neighborhood:\")\nprint(df.groupby(\"neighborhood\")[\"price_usd\"].mean().sort_values(ascending=False).round(0))\n"
+  },
+  {
+   "id": "matplotlib_plot",
+   "title": "5. matplotlib: plot price against size",
+   "file": "05_matplotlib_plot.py",
+   "code": "import pandas as pd\nimport matplotlib.pyplot as plt\n\nBASE_URL = \"https://raw.githubusercontent.com/ali2449/604_ML/main/\"\ndf = pd.read_csv(BASE_URL + \"housing_sample_dataset.csv\")\n\nfig, axes = plt.subplots(1, 2, figsize=(10, 4))\n\naxes[0].scatter(df[\"size_sqft\"], df[\"price_usd\"] / 1000, s=10, alpha=0.5)\naxes[0].set_xlabel(\"Size (sq ft)\")\naxes[0].set_ylabel(\"Price ($ thousands)\")\naxes[0].set_title(\"Bigger homes cost more\")\n\naxes[1].hist(df[\"price_usd\"] / 1000, bins=30, color=\"tab:orange\", edgecolor=\"white\")\naxes[1].set_xlabel(\"Price ($ thousands)\")\naxes[1].set_title(\"Distribution of prices\")\n\nplt.tight_layout()\nplt.show()\n"
+  },
+  {
+   "id": "first_model",
+   "title": "6. Your first ML model: predict house prices",
+   "file": "06_first_model.py",
+   "code": "import pandas as pd\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.metrics import mean_absolute_error\n\nBASE_URL = \"https://raw.githubusercontent.com/ali2449/604_ML/main/\"\ndf = pd.read_csv(BASE_URL + \"housing_sample_dataset.csv\")\n\nfeatures = [\"size_sqft\", \"bedrooms\", \"bathrooms\", \"age_years\", \"school_rating_1to10\"]\ndata = df.dropna(subset=features + [\"price_usd\"])\nX, y = data[features], data[\"price_usd\"]\n\n# Hold out 20% of homes the model never sees while learning\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)\n\nmodel = LinearRegression().fit(X_train, y_train)\npred = model.predict(X_test)\n\nbaseline = [y_train.mean()] * len(y_test)   # guess the average price for every home\nprint(f\"Baseline MAE (always guess the mean): ${mean_absolute_error(y_test, baseline):,.0f}\")\nprint(f\"Linear regression MAE:                ${mean_absolute_error(y_test, pred):,.0f}\")\n\nprint(\"\\nWhat the model learned (dollars per one-unit change):\")\nfor name, coef in zip(features, model.coef_):\n    print(f\"  {name:<20} {coef:>12,.0f}\")\n"
+  },
+  {
+   "id": "scratch",
+   "title": "Blank scratch pad: write your own code",
+   "file": "scratch.py",
+   "code": "# Write any Python here and press Run.\n# Course data files you can load with pd.read_csv(BASE_URL + \"<file name>\"):\n#   housing_sample_dataset.csv, breast_cancer_wisconsin.csv, movie_reviews.csv,\n#   data/m02_ab_test_ecommerce.csv, data/m04_messy_customers.csv,\n#   data/m07_customers.csv, data/m09_trips.csv\nBASE_URL = \"https://raw.githubusercontent.com/ali2449/604_ML/main/\"\n\nprint(\"Hello from Python in the browser!\")\n"
+  },
+  {
+   "id": "assignment",
+   "title": "Assignment 1 starter code",
+   "file": "assignment01_starter.py",
+   "code": "# Starter code for the Module 1 assignment.\n# Fill in every TODO, run it, then copy your work into the assignment notebook.\n# (Edits are saved in this browser only. Your submission is the notebook.)\n\nimport numpy as np\nimport pandas as pd\nimport matplotlib.pyplot as plt\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.metrics import mean_absolute_error\n\nBASE_URL = \"https://raw.githubusercontent.com/ali2449/604_ML/main/\"\ndf = pd.read_csv(BASE_URL + \"housing_sample_dataset.csv\")\nprint(df.shape)\ndf.head()\n\n\n# ============================================================\n# Task 2: Python essentials (20 pts)\n# ============================================================\ndef describe(values):\n    \"\"\"Return {'count': ..., 'mean': ..., 'min': ..., 'max': ...} for a list of numbers.\"\"\"\n    # TODO: compute with a loop or built-ins such as len(), sum(), min(), max()\n    return None\n\n\ndef median(values):\n    \"\"\"Return the median of a list of numbers.\"\"\"\n    # TODO: sort a copy, then pick the middle value (or the mean of the two middle values)\n    return None\n\n\ndef count_by(items):\n    \"\"\"Return a dictionary counting how often each item appears.\"\"\"\n    # TODO: loop over items and update a dictionary\n    return None\n\n\n# Tests: each line should print True when your functions are correct\nprint(describe([4, 8, 6]) == {\"count\": 3, \"mean\": 6.0, \"min\": 4, \"max\": 8})\nprint(median([7, 1, 3]) == 3)\nprint(median([4, 1, 3, 2]) == 2.5)\nprint(count_by([\"Rural\", \"Suburb\", \"Rural\"]) == {\"Rural\": 2, \"Suburb\": 1})\n\n\n# ============================================================\n# Task 3: Explore the housing data with pandas (30 pts)\n# ============================================================\n# 3.1 Shape and data types\n# TODO\n\n# 3.2 Missing values: count and percent of rows, for columns that have any\n# TODO\n\n# 3.3 Summary statistics for price_usd, size_sqft, age_years\n# TODO\n\n# 3.4 Average and median price by neighborhood (sorted by average, highest first)\nby_neighborhood = None  # TODO\nprint(by_neighborhood)\n\n# 3.5 Three numeric features most correlated with price_usd (absolute value)\ntop3 = None  # TODO: df.corr(numeric_only=True) is a good start\nprint(top3)\n\n# 3.6 One labeled plot\n# TODO: plt.scatter(...) or plt.hist(...), then plt.title, plt.xlabel, plt.ylabel, plt.show()\n\n\n# ============================================================\n# Task 4: Baseline versus a first model (25 pts)\n# ============================================================\nfeatures = [\"size_sqft\", \"bedrooms\", \"bathrooms\", \"age_years\"]\nX = df[features]\ny = df[\"price_usd\"]\n\n# 4.1 Train/test split (80/20, random_state=42)\nX_train, X_test, y_train, y_test = None, None, None, None  # TODO\n\n# 4.2 Baseline MAE: predict the training mean for every test home\nbaseline_mae = None  # TODO\n\n# 4.3 Linear regression MAE on the test set\nmodel_mae = None  # TODO\n\n# 4.4 Print both, and the percent improvement\n# TODO\n"
+  }
+ ]
+}
