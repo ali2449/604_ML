@@ -1,7 +1,8 @@
 SPEC = dict(
-    num=11,
+    num=12,
+    part="A",
     file="Module10.html",
-    nb_name="Module11_Assignment.ipynb",
+    nb_name="Module12A_Assignment.ipynb",
     title="Build a Neural Network from Scratch",
     points=100,
     est_time="5 to 6 hours",
@@ -122,7 +123,7 @@ yc = (cancer["diagnosis"] == "Malignant").astype(int)
              questions=["For this tabular dataset, is the neural network worth its extra complexity? Justify with your numbers."]),
     ],
     deliverables=[
-        "Your completed <code>Module11_Assignment.ipynb</code>, run from top to bottom with all outputs showing.",
+        "Your completed <code>Module12A_Assignment.ipynb</code>, run from top to bottom with all outputs showing.",
         "Gradient-check output showing relative errors below 1e-6.",
         "Labeled figures: loss curves, decision boundaries, experiment comparisons.",
     ],

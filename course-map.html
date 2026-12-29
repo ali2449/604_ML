@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Course map: what changed and why | IAF 604</title>
+  <meta name="description" content="IAF 604 course map after the December 2026 rework, with what changed and why." />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/clipboard@2.0.11/dist/clipboard.min.js"></script>
+  <style>
+    :root {
+      --bg0: #070A12; --bg1: #0B1020; --panel: #0F172A; --panel2: #0B1226;
+      --text: #EAF0FF; --muted: rgba(234,240,255,0.75); --border: rgba(148,163,184,0.14);
+      --primary: #60A5FA; --secondary: #A78BFA; --success: #34D399; --danger: #FB7185;
+      --warning: #FBBF24; --radius: 16px; --mono: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', monospace;
+    }
+    [data-theme="day"] {
+      --bg0: #F8FAFC; --bg1: #F1F5F9; --panel: #FFFFFF; --panel2: #F8FAFC;
+      --text: #0F172A; --muted: rgba(15,23,42,0.75); --border: rgba(148,163,184,0.25);
+      --primary: #2563EB; --secondary: #7C3AED;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg0); color: var(--text); line-height: 1.7;
+      transition: background 0.3s, color 0.3s;
+    }
+    .container { max-width: 1500px; margin: 0 auto; padding: 22px; }
+    .theme-toggle-container { position: fixed; top: 20px; right: 20px; z-index: 1000; }
+    .theme-toggle {
+      display: inline-flex; align-items: center; gap: 10px; padding: 12px 18px;
+      border-radius: 50px; background: var(--panel); border: 1px solid var(--border);
+      cursor: pointer; backdrop-filter: blur(10px);
+    }
+    header {
+      background: linear-gradient(135deg, color-mix(in srgb, var(--panel) 94%, var(--primary) 6%), color-mix(in srgb, var(--panel2) 92%, var(--secondary) 8%));
+      padding: 28px; border-radius: 22px; margin-bottom: 24px; border: 1px solid var(--border);
+    }
+    .badge { display: inline-flex; gap: 10px; padding: 8px 16px; background: color-mix(in srgb, var(--panel2) 84%, transparent); border-radius: 50px; margin-top: 12px; }
+    .module-nav { display: flex; gap: 10px; margin: 20px 0; flex-wrap: wrap; }
+    .nav-btn {
+      padding: 12px 20px; border-radius: 50px; background: var(--panel);
+      border: 1px solid var(--border); color: var(--text); font-weight: 600; cursor: pointer;
+      transition: all 0.2s;
+    }
+    .nav-btn.active { background: linear-gradient(135deg, var(--primary), var(--secondary)); color: white; border: none; }
+    .module-content { display: none; animation: fadeIn 0.4s ease; }
+    .module-content.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    .panel { background: var(--panel); border-radius: var(--radius); border: 1px solid var(--border); margin-bottom: 24px; overflow: hidden; }
+    .section { padding: 24px; }
+    .section h3 { font-size: 1.5rem; margin-bottom: 20px; display: flex; gap: 12px; border-bottom: 1px solid var(--border); padding-bottom: 12px; }
+    .section h4 { font-size: 1.2rem; margin: 20px 0 12px 0; color: var(--primary); }
+    .info-box, .pro-tip, .common-pitfall, .explanation-box, .performance-box {
+      padding: 20px; margin: 20px 0; border-radius: 0 var(--radius) var(--radius) 0; position: relative;
+    }
+    .info-box { border-left: 4px solid var(--primary); background: rgba(96,165,250,0.05); }
+    .info-box::before { content: '📖 Key Concept'; position: absolute; top: -10px; left: 20px; background: var(--panel); padding: 0 10px; font-size: 12px; }
+    .pro-tip { border-left: 4px solid var(--success); background: rgba(52,211,153,0.05); }
+    .pro-tip::before { content: '💡 Pro Tip'; position: absolute; top: -10px; left: 20px; background: var(--panel); padding: 0 10px; }
+    .common-pitfall { border-left: 4px solid var(--danger); background: rgba(251,113,133,0.05); }
+    .common-pitfall::before { content: '⚠️ Watch Out!'; position: absolute; top: -10px; left: 20px; background: var(--panel); padding: 0 10px; }
+    .performance-box { border-left: 4px solid var(--warning); background: rgba(251,191,36,0.05); }
+    .performance-box::before { content: '📊 Performance Impact'; position: absolute; top: -10px; left: 20px; background: var(--panel); padding: 0 10px; }
+    .concept-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; margin: 20px 0; }
+    .concept-card { background: var(--panel2); padding: 20px; border-radius: var(--radius); border: 1px solid var(--border); }
+    .detailed-table { width: 100%; border-collapse: separate; border-spacing: 0; border-radius: 12px; border: 1px solid var(--border); background: var(--panel2); margin: 16px 0; }
+    .detailed-table th, .detailed-table td { padding: 12px 16px; border-bottom: 1px solid var(--border); text-align: left; }
+    .detailed-table tr:last-child td { border-bottom: none; }
+    .dataframe-table { width: 100%; border-collapse: collapse; font-size: 13px; font-family: var(--mono); background: var(--panel2); border-radius: 12px; overflow: hidden; }
+    .dataframe-table th, .dataframe-table td { padding: 8px 12px; border: 1px solid var(--border); text-align: center; }
+    .dataframe-table th { background: var(--primary); color: white; font-weight: 600; }
+    .code-container { position: relative; margin: 20px 0; }
+    .code-block {
+      background: #1E1E2E; padding: 20px; border-radius: var(--radius); font-family: var(--mono);
+      font-size: 13px; overflow-x: auto; border: 1px solid var(--border);
+      color: #e0e0e0; line-height: 1.5;
+    }
+    [data-theme="day"] .code-block { background: #282C34; color: #ABB2BF; }
+    .copy-btn {
+      position: absolute; top: 10px; right: 10px; background: var(--primary);
+      color: white; border: none; padding: 6px 12px; border-radius: 6px;
+      cursor: pointer; font-size: 12px; z-index: 10;
+    }
+    .keyword { color: #C678DD; } .string { color: #98C379; } .comment { color: #5C6370; font-style: italic; }
+    .function { color: #61AFEF; } .number { color: #D19A66; }
+    .btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 20px; border-radius: 12px; font-weight: 600; cursor: pointer; background: var(--panel); border: 1px solid var(--border); }
+    .btn-primary { background: linear-gradient(135deg, var(--primary), var(--secondary)); color: white; border: none; }
+    .metric-card { background: linear-gradient(135deg, var(--panel2), var(--panel)); padding: 20px; border-radius: var(--radius); text-align: center; border: 1px solid var(--border); }
+    .metric-value { font-size: 32px; font-weight: bold; color: var(--primary); }
+    .math-equation { text-align: center; margin: 15px 0; font-size: 1.1rem; }
+    .badge-success { background: var(--success); color: #000; padding: 4px 8px; border-radius: 20px; font-size: 12px; }
+    footer { text-align: center; margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--border); color: var(--muted); }
+  
+    .output-label { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: -8px 0 6px 4px; }
+    .output-block { background: var(--panel2); border: 1px dashed var(--border); border-radius: 12px; padding: 14px 16px; font-family: var(--mono); font-size: 12.5px; line-height: 1.45; overflow-x: auto; white-space: pre; margin-bottom: 20px; }
+    .section p { margin: 10px 0; }
+    .section ul, .section ol { margin: 10px 0 10px 24px; }
+    .pipeline { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 18px 0; }
+    .pipeline .step { background: var(--panel2); border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px; font-weight: 600; }
+    .pipeline .arrow { color: var(--muted); }
+    .playground textarea, .playground input[type=text] { width: 100%; background: var(--panel2); color: var(--text); border: 1px solid var(--border); border-radius: 12px; padding: 12px; font: 14px/1.5 var(--mono); }
+    .playground label { margin-right: 16px; white-space: nowrap; }
+    .playground select { background: var(--panel2); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 4px 8px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+    .chip { font-family: var(--mono); font-size: 13px; padding: 3px 10px; border-radius: 20px; background: color-mix(in srgb, var(--primary) 18%, transparent); border: 1px solid color-mix(in srgb, var(--primary) 40%, transparent); }
+    .chip.pos { background: rgba(52,211,153,.18); border-color: rgba(52,211,153,.5); }
+    .chip.neg { background: rgba(251,113,133,.18); border-color: rgba(251,113,133,.5); }
+    .chip.neutral { opacity: .55; }
+    .stat-row { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 8px; color: var(--muted); font-size: 14px; }
+    .meter { height: 14px; border-radius: 10px; background: linear-gradient(90deg, var(--danger), var(--warning), var(--success)); position: relative; margin: 14px 0 6px; }
+    .meter .needle { position: absolute; top: -5px; width: 4px; height: 24px; background: var(--text); border-radius: 2px; transform: translateX(-2px); transition: left .3s; }
+    .exercise { border: 1px solid var(--secondary); border-radius: var(--radius); padding: 20px; background: color-mix(in srgb, var(--secondary) 6%, transparent); }
+    details.solution { margin-top: 16px; }
+    details.solution summary { cursor: pointer; font-weight: 600; color: var(--primary); }
+    .quiz-q { background: var(--panel2); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 18px; margin: 14px 0; }
+    .quiz-q label { display: block; margin: 6px 0; cursor: pointer; }
+    .quiz-feedback { margin-top: 8px; border-radius: 8px; }
+    .nav-btn:focus-visible, .btn:focus-visible, .copy-btn:focus-visible, .theme-toggle:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+    .section a, .exercise a { color: var(--primary); }
+    .theme-toggle { color: var(--text); }
+    img.figure { max-width: 100%; border-radius: 12px; border: 1px solid var(--border); background: #fff; display: block; margin: 8px auto 20px; }
+  
+    .figure-caption { text-align: center; color: var(--muted); font-size: 14px; margin: -12px 0 20px; }
+    .worked { background: var(--panel2); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 20px; margin: 16px 0; }
+    .worked h5 { font-size: 1rem; margin-bottom: 6px; color: var(--secondary); }
+    .checklist li { margin: 4px 0; }
+    .twocol { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; }
+    .detailed-table td code, .section code { font-family: var(--mono); font-size: .92em; }
+    .tblwrap { overflow-x: auto; }
+  </style>
+  <script src="js/course-nav.js?v=9" defer></script>
+  <link rel="stylesheet" href="css/course.css?v=9">
+</head>
+<body data-theme="night">
+<div class="theme-toggle-container"><button class="theme-toggle" id="themeToggle" aria-label="Switch between night and day mode"><span class="label">Night Mode</span></button></div>
+<div class="container">
+  <p style="margin:0 0 10px"><a href="index.html">← Course home</a></p>
+  <header>
+    <h1>IAF 604: Course Map</h1>
+    <h2>What changed in the December 2026 rework, and why</h2>
+    <div class="badge"><i class="fas fa-map"></i> 15 weeks · 14 modules + final project</div>
+    <p>Use this page to see how the modules fit together and how the course prepares students for analytics work in industry.</p>
+  </header>
+
+  <div class="module-nav" role="tablist">
+    <button class="nav-btn active" data-module="map" role="tab" aria-selected="true">Course map</button>
+    <button class="nav-btn" data-module="changes" role="tab" aria-selected="false">What changed and why</button>
+    <button class="nav-btn" data-module="choices" role="tab" aria-selected="false">Choices for the instructor</button>
+  </div>
+
+<!-- ================= COURSE MAP ================= -->
+<div id="map" class="module-content active">
+
+<div class="panel section">
+  <h3><i class="fas fa-map"></i> The course, week by week</h3>
+  <p>Fourteen modules and a final project, one per week. Four weeks pair two shorter pages (A and B) that used to be separate modules. Every module has a page, a Colab notebook, a browser Python Lab, a knowledge check and an assignment submitted on Canvas.</p>
+  <table class="detailed-table"><thead><tr><th>Week</th><th>Module</th><th>Topic</th><th>What students learn</th><th>Data</th></tr></thead><tbody>
+<tr><td>1</td><td><a href="Module1.html">Module 1</a></td><td>Foundations: AI, ML, problem framing, reproducible work, Python & Cloud</td><td>Turn a vague request into a problem statement; Git, environments and seeds</td><td>Notebook in Colab</td></tr>
+<tr><td>2</td><td><a href="Module3.html">Module 2</a></td><td>Statistics & Sampling for ML</td><td>Distributions, sampling, confidence intervals, A/B tests, outliers</td><td>A/B test data</td></tr>
+<tr><td>3</td><td><a href="LR.html">Module 3</a></td><td>Linear Algebra & Linear Regression</td><td>Vectors, matrices, the normal equation, regularization</td><td>Housing data</td></tr>
+<tr><td>4</td><td><a href="Module4.html">Module 4</a></td><td>Data Wrangling: SQL, Cleaning & Preprocessing</td><td><b>New:</b> SQL joins, window functions and point-in-time-correct tables from EHR data; cleaning, imputation, leak-free pipelines</td><td>EHR tables, messy customers</td></tr>
+<tr><td>5</td><td><a href="Module5.html">Module 5</a></td><td>Supervised Learning: Regression</td><td>Linear, regularized and tree models; regression metrics</td><td>Housing data</td></tr>
+<tr><td>6</td><td><a href="Module6.html">Module 6</a></td><td>Supervised Learning: Classification</td><td>Logistic regression, trees, ensembles; confusion matrix and metrics</td><td>Course datasets</td></tr>
+<tr><td>7</td><td><a href="Evaluation.html">Module 7</a></td><td><b>New:</b> Model Evaluation, Validation & Tuning</td><td>Grouped and time-based splits, leakage, cross-validation, tuning, imbalance, calibration, cost-based thresholds, decision curves, bootstrap comparisons</td><td>Readmissions</td></tr>
+<tr><td>8</td><td><a href="Module12.html">Module 8A + 8B</a></td><td>Feature Engineering (8A) and Feature Selection (8B)</td><td>Building features from raw data, then choosing among them inside cross-validation</td><td>Ride trips, breast cancer</td></tr>
+<tr><td>9</td><td><a href="ResponsibleAI.html">Module 9</a></td><td><b>New:</b> Interpretability, Fairness & Responsible AI</td><td>Permutation importance, PDP/ICE, SHAP, subgroup audits, calibration by group, model cards</td><td>Readmissions</td></tr>
+<tr><td>10</td><td><a href="Module7.html">Module 10A + 10B</a></td><td>Clustering (10A) and Dimensionality Reduction (10B)</td><td>k-means, hierarchical, DBSCAN; PCA, t-SNE, UMAP</td><td>Customers</td></tr>
+<tr><td>11</td><td><a href="TimeSeries.html">Module 11</a></td><td><b>New:</b> Time Series & Forecasting</td><td>Seasonality, baselines, Holt-Winters, ML with lag features, rolling-origin backtests, prediction intervals, staffing decisions</td><td>ED daily visits</td></tr>
+<tr><td>12</td><td><a href="Module10.html">Module 12A + 12B</a></td><td>Simple Neural Network (12A) and PyTorch (12B)</td><td>From one neuron to a trained network; tensors, autograd, training loops</td><td>Course datasets</td></tr>
+<tr><td>13</td><td><a href="NLP1.html">Module 13A + 13B</a></td><td>Classic NLP I (13A) and II (13B)</td><td>Text cleaning, bag of words, TF-IDF; text classification, topics, embeddings</td><td>Movie reviews</td></tr>
+<tr><td>14</td><td><a href="MLOps.html">Module 14</a></td><td><b>New:</b> Deployment, MLOps & Communicating Results</td><td>Pipelines as artifacts, batch scoring, data and concept drift, monitoring, retraining, a one-page summary for decision-makers</td><td>Readmissions</td></tr>
+<tr><td>15</td><td><a href="Project01.html">Final Project</a></td><td>Random Forest & XGBoost, ready for real use</td><td>Tune and compare two ensembles, then calibrate, pick a cost-based threshold, explain, write a model card and a stakeholder summary</td><td>Breast cancer</td></tr>
+  </tbody></table>
+  <p>One running case ties the new material together: a synthetic hospital's 30-day readmission problem. Students pull the data with SQL (Module 4), evaluate and choose a model (7), explain and audit it (9), and deploy and monitor it (14), the way an analytics team would.</p>
+</div>
+
+</div>
+<!-- ================= WHAT CHANGED AND WHY ================= -->
+<div id="changes" class="module-content">
+
+<div class="panel section">
+  <h3><i class="fas fa-industry"></i> What industry expects, and where the course stood</h3>
+  <p>I compared the course with what analytics scientists do in health systems, insurers and tech companies: frame a problem with the people who will act on it, get data out of databases, avoid leakage, evaluate honestly, explain the model, check it for unfair errors, forecast, deploy and monitor, and explain results to non-technical leaders. The course already taught the core algorithms well. It was thin on the work around them, which is where most real projects succeed or fail.</p>
+  <h3 style="margin-top:18px"><i class="fas fa-plus"></i> Added</h3>
+  <ul>
+    <li><b>Module 7, Model Evaluation, Validation & Tuning:</b> leakage, grouped and time-based splits, honest cross-validation, tuning, imbalanced data, calibration, choosing a threshold from costs and capacity, comparing models with confidence intervals. These are the most common reasons models look good in a notebook and fail in use.</li>
+    <li><b>Module 9, Interpretability, Fairness & Responsible AI:</b> permutation importance, PDP/ICE, SHAP, subgroup error audits and model cards. Clinical and regulated settings require these before a model is used.</li>
+    <li><b>Module 11, Time Series & Forecasting:</b> forecasting demand is one of the most common analytics jobs, and it was missing.</li>
+    <li><b>Module 14, Deployment, MLOps & Communicating Results:</b> saving a pipeline, batch scoring, detecting data and concept drift, retraining, and writing a one-page summary for decision-makers.</li>
+    <li><b>SQL in Module 4:</b> joins, aggregation, window functions and point-in-time-correct tables. Almost every analytics job interview tests SQL.</li>
+    <li><b>Problem framing and reproducible work in Module 1:</b> decision, target, prediction time, baseline and success metric; Git, pinned environments and seeds.</li>
+    <li><b>Final project Task 5:</b> calibration, a cost-based threshold, explanations, a model card and a stakeholder summary (18 of the 70 code points; the other tasks were trimmed to fit).</li>
+    <li><b>Synthetic health datasets</b> with realistic problems built in: missing values that depend on payer, a lab unit change at one campus, and a clinic that changes outcomes partway through. Rebuild them with <code>tools/make_health_data.py</code>.</li>
+  </ul>
+  <h3 style="margin-top:18px"><i class="fas fa-compress"></i> Merged and moved</h3>
+  <ul>
+    <li>Feature Engineering and Feature Selection became Module 8A and 8B; Clustering and Dimensionality Reduction became 10A and 10B; the two neural network pages became 12A and 12B; the two NLP pages became 13A and 13B.</li>
+    <li>Feature engineering now comes before feature selection, since you select among features you have built.</li>
+    <li>Old page addresses still work. Notebook and assignment files for these modules were renamed (for example <code>Module10A_Clustering.ipynb</code>, <code>Module08A_Assignment.ipynb</code>).</li>
+  </ul>
+  <h3 style="margin-top:18px"><i class="fas fa-wrench"></i> Fixed</h3>
+  <ul>
+    <li>Module 2: sample-size table values. Module 3: the normal-equation example (Xᵀy). Module 6: weighted and micro F1. Module 10A: DBSCAN distances. Module 10B: a distance in the worked example. Module 12B: the class coding (malignant = 1).</li>
+    <li>Knowledge checks are collapsible on every page; all assignments and the project say to submit on Canvas.</li>
+  </ul>
+  <p>Saved progress: page completion marks carry over. Knowledge-check answers for pages whose question list changed start fresh.</p>
+</div>
+
+</div>
+<!-- ================= CHOICES FOR THE INSTRUCTOR ================= -->
+<div id="choices" class="module-content">
+
+<div class="panel section">
+  <h3><i class="fas fa-scale-balanced"></i> Choices for the instructor</h3>
+  <ol>
+    <li><b>Paired weeks (8, 10, 12, 13):</b> each part keeps its own 100-point assignment, and the two count equally toward that module's grade. That is two assignments in one week. You may prefer to assign only one part, or make one part optional.</li>
+    <li><b>Neural networks get one week:</b> 12A and 12B share a week to make room for the new modules. If deep learning matters more to your students than time series, swap Module 11 out.</li>
+    <li><b>Generative AI and large language models:</b> not taught beyond Module 1. Employers increasingly ask about using LLMs for text tasks. A short section in 13B could cover it.</li>
+    <li><b>Final project data:</b> it still uses the breast cancer data (real, small and clean). The synthetic readmission data would make a messier, more realistic project.</li>
+    <li><b>Grading changes:</b> the Module 4 assignment now includes a 15-point SQL task, and the project's code points were rebalanced to make room for Task 5 (Task 1: 10, Task 2: 16, Task 3: 18, Task 4: 8, Task 5: 18; video 30).</li>
+    <li><b>Canvas links:</b> any Canvas links to the renamed notebooks or assignment files need updating. Links to pages keep working.</li>
+    <li><b>Synthetic data:</b> the health data is made up, so no data use agreement is needed. Real data such as MIMIC requires credentialed access.</li>
+  </ol>
+</div>
+
+</div>
+
+  <footer><p>Course map, December 2026 · IAF 604 · UNC Greensboro</p></footer>
+</div>
+<script>
+  const body = document.body;
+  const themeBtn = document.getElementById('themeToggle');
+  function setTheme(theme) { body.setAttribute('data-theme', theme); try { localStorage.setItem('c604-theme', theme); } catch (e) {} themeBtn.querySelector('.label').textContent = theme === 'day' ? 'Day Mode' : 'Night Mode'; }
+  themeBtn.addEventListener('click', () => setTheme(body.getAttribute('data-theme') === 'day' ? 'night' : 'day'));
+  let savedTheme = 'night'; try { savedTheme = localStorage.getItem('c604-theme') || 'night'; } catch (e) {}
+  setTheme(savedTheme);
+  document.querySelectorAll('.nav-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.nav-btn').forEach(b => { b.classList.remove('active'); b.setAttribute('aria-selected', 'false'); });
+      document.querySelectorAll('.module-content').forEach(c => c.classList.remove('active'));
+      btn.classList.add('active'); btn.setAttribute('aria-selected', 'true');
+      document.getElementById(btn.dataset.module).classList.add('active');
+      window.scrollTo({ top: document.querySelector('.module-nav').offsetTop - 70, behavior: 'smooth' });
+    });
+  });
+  document.querySelectorAll('[data-goto]').forEach(a => a.addEventListener('click', e => {
+    e.preventDefault(); document.querySelector('.nav-btn[data-module="' + a.dataset.goto + '"]').click();
+  }));
+  if (typeof ClipboardJS !== 'undefined') {
+    const clip = new ClipboardJS('.copy-btn');
+    clip.on('success', e => { const t = e.trigger.textContent; e.trigger.textContent = 'Copied!'; setTimeout(() => e.trigger.textContent = t, 1200); e.clearSelection(); });
+  }
+  document.querySelectorAll('.quiz-q').forEach(q => {
+    q.querySelectorAll('input[type=radio]').forEach(r => r.addEventListener('change', () => {
+      const fb = q.querySelector('.quiz-feedback');
+      const ok = r.value === q.dataset.answer;
+      fb.innerHTML = (ok ? '✓ Correct. ' : '✗ Not quite. ') + q.dataset.explain;
+      fb.style.color = ok ? 'var(--success)' : 'var(--danger)';
+      fb.style.padding = '8px';
+    }));
+  });
+</script>
+</body>
+</html>

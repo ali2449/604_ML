@@ -1,7 +1,8 @@
 SPEC = dict(
     num=12,
+    part="B",
     file="PyTorch.html",
-    nb_name="Module12_Assignment.ipynb",
+    nb_name="Module12B_Assignment.ipynb",
     title="From Linear Regression to a Neural Network in PyTorch",
     points=100,
     est_time="5 to 6 hours (use Colab: PyTorch does not run in the browser)",
@@ -123,7 +124,7 @@ def fit(model, train_dl, X_val, y_val, epochs=200, lr=1e-3, weight_decay=1e-3, p
              questions=["When is PyTorch worth using instead of scikit-learn? Answer with reference to your results and to the kinds of data (images, text, very large datasets) where deep learning shines."]),
     ],
     deliverables=[
-        "Your completed <code>Module12_Assignment.ipynb</code> run in Colab from top to bottom, with all outputs showing.",
+        "Your completed <code>Module12B_Assignment.ipynb</code> run in Colab from top to bottom, with all outputs showing.",
         "Loss curves for Tasks 2 to 4 and the comparison table.",
         "All written answers in the <b>Your answer</b> cells.",
     ],

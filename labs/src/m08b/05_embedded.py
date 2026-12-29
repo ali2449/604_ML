@@ -13,7 +13,11 @@ y = (df["diagnosis"] == "Malignant").astype(int)
 X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.3, stratify=y, random_state=0)
 sc = StandardScaler().fit(X_tr)
 
-l1 = LogisticRegression(penalty="l1", solver="liblinear", C=0.1).fit(sc.transform(X_tr), y_tr)
+try:      # scikit-learn up to 1.7 (the browser lab)
+    l1 = LogisticRegression(penalty="l1", solver="liblinear", C=0.1)
+except TypeError:   # newer scikit-learn replaced penalty="l1" with l1_ratio=1
+    l1 = LogisticRegression(l1_ratio=1, solver="liblinear", C=0.1)
+l1.fit(sc.transform(X_tr), y_tr)
 kept = X.columns[l1.coef_[0] != 0]
 print(f"L1 logistic kept {len(kept)} of {X.shape[1]} features:", list(kept))
 

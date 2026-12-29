@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Module 4: Data Cleaning & Preprocessing - Complete Guide</title>
+  <title>Module 4: Data Wrangling: SQL, Cleaning & Preprocessing</title>
   
   <!-- Icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
@@ -973,16 +973,16 @@
     .sklearn-badge { background: rgba(231, 76, 60, 0.1); color: #E74C3C; border: 1px solid rgba(231, 76, 60, 0.3); }
     .numpy-badge { background: rgba(76, 175, 80, 0.1); color: #4CAF50; border: 1px solid rgba(76, 175, 80, 0.3); }
   </style>
-  <script src="js/course-nav.js?v=8" defer></script>
-  <link rel="stylesheet" href="css/course.css?v=8">
+  <script src="js/course-nav.js?v=9" defer></script>
+  <link rel="stylesheet" href="css/course.css?v=9">
 </head>
 
 <body data-theme="night">
 <!-- c604-nav:start -->
 <div class="c604-top c604-static" aria-label="Course navigation">
 <details class="c604-smenu"><summary class="c604-menubtn"><span class="c604-burger" aria-hidden="true"></span><span>Menu</span></summary>
-<nav aria-label="All course pages"><ul><li><a href="index.html">Course home</a></li><li><a href="Module1.html"><b>Module 1</b> Foundations: AI, ML, Tools, Python &amp; Cloud</a></li><li><a href="Module3.html"><b>Module 2</b> Statistics &amp; Sampling for ML</a><ul><li><a href="Module3_section1.html">1. Statistics as ML Foundation</a></li><li><a href="Module3_section2.html">2. Descriptive Statistics</a></li><li><a href="Module3_section3.html">3. A/B Testing</a></li><li><a href="Module3_section4.html">4. Outlier Detection</a></li><li><a href="Module3_section5.html">5. Sampling Techniques</a></li><li><a href="Module3_section6.html">6. Interactive Python Notebook</a></li><li><a href="Module3_section7.html">7. Sampling &amp; A/B Testing in Python</a></li><li><a href="Module3_section8.html">8. Case Study: E-commerce</a></li></ul></li><li><a href="LR.html"><b>Module 3</b> Linear Algebra &amp; Linear Regression</a></li><li><a href="Module4.html" aria-current="page"><b>Module 4</b> Data Cleaning &amp; Preprocessing</a></li><li><a href="Module5.html"><b>Module 5</b> Supervised Learning: Regression</a></li><li><a href="Module6.html"><b>Module 6</b> Supervised Learning: Classification</a></li><li><a href="Module7.html"><b>Module 7</b> Unsupervised Learning: Clustering</a></li><li><a href="Module8.html"><b>Module 8</b> Feature Selection</a></li><li><a href="Module12.html"><b>Module 9</b> Feature Engineering</a></li><li><a href="Module9.html"><b>Module 10</b> Dimensionality Reduction</a></li><li><a href="Module10.html"><b>Module 11</b> Simple Neural Network</a></li><li><a href="PyTorch.html"><b>Module 12</b> PyTorch: Regression to Neural Networks</a></li><li><a href="NLP1.html"><b>Module 13</b> Classic NLP I: Text Preprocessing &amp; Representation</a></li><li><a href="NLP2.html"><b>Module 14</b> Classic NLP II: Classification, Topics &amp; Embeddings</a></li><li><a href="Project01.html"><b>Final Project</b> Random Forest &amp; XGBoost</a></li></ul></nav></details>
-<a class="c604-brand" href="index.html">IAF 604</a><span class="c604-where"><b>Module 4</b><i>: Data Cleaning &amp; Preprocessing</i></span>
+<nav aria-label="All course pages"><ul><li><a href="index.html">Course home</a></li><li><a href="Module1.html"><b>Module 1</b> Foundations: AI, ML, Tools, Python &amp; Cloud</a></li><li><a href="Module3.html"><b>Module 2</b> Statistics &amp; Sampling for ML</a><ul><li><a href="Module3_section1.html">1. Statistics as ML Foundation</a></li><li><a href="Module3_section2.html">2. Descriptive Statistics</a></li><li><a href="Module3_section3.html">3. A/B Testing</a></li><li><a href="Module3_section4.html">4. Outlier Detection</a></li><li><a href="Module3_section5.html">5. Sampling Techniques</a></li><li><a href="Module3_section6.html">6. Interactive Python Notebook</a></li><li><a href="Module3_section7.html">7. Sampling &amp; A/B Testing in Python</a></li><li><a href="Module3_section8.html">8. Case Study: E-commerce</a></li></ul></li><li><a href="LR.html"><b>Module 3</b> Linear Algebra &amp; Linear Regression</a></li><li><a href="Module4.html" aria-current="page"><b>Module 4</b> Data Wrangling: SQL, Cleaning &amp; Preprocessing</a></li><li><a href="Module5.html"><b>Module 5</b> Supervised Learning: Regression</a></li><li><a href="Module6.html"><b>Module 6</b> Supervised Learning: Classification</a></li><li><a href="Evaluation.html"><b>Module 7</b> Model Evaluation, Validation &amp; Tuning</a></li><li><a href="Module12.html"><b>Module 8</b> Feature Engineering &amp; Selection</a><ul><li><a href="Module12.html">Part A: Feature Engineering</a></li><li><a href="Module8.html">Part B: Feature Selection</a></li></ul></li><li><a href="ResponsibleAI.html"><b>Module 9</b> Interpretability, Fairness &amp; Responsible AI</a></li><li><a href="Module7.html"><b>Module 10</b> Unsupervised Learning: Clustering &amp; Dimensionality Reduction</a><ul><li><a href="Module7.html">Part A: Clustering</a></li><li><a href="Module9.html">Part B: Dimensionality Reduction</a></li></ul></li><li><a href="TimeSeries.html"><b>Module 11</b> Time Series &amp; Forecasting</a></li><li><a href="Module10.html"><b>Module 12</b> Neural Networks &amp; PyTorch</a><ul><li><a href="Module10.html">Part A: A Simple Neural Network</a></li><li><a href="PyTorch.html">Part B: PyTorch: Regression to Neural Networks</a></li></ul></li><li><a href="NLP1.html"><b>Module 13</b> Text Analytics with Classic NLP</a><ul><li><a href="NLP1.html">Part A: Text Preprocessing &amp; Representation</a></li><li><a href="NLP2.html">Part B: Text Classification, Topics &amp; Embeddings</a></li></ul></li><li><a href="MLOps.html"><b>Module 14</b> Deployment, MLOps &amp; Communicating Results</a></li><li><a href="Project01.html"><b>Final Project</b> End-to-End Clinical Prediction: Random Forest &amp; XGBoost</a></li></ul></nav></details>
+<a class="c604-brand" href="index.html">IAF 604</a><span class="c604-where"><b>Module 4</b><i>: Data Wrangling: SQL, Cleaning &amp; Preprocessing</i></span>
 </div>
 <div class="c604-spacer c604-static" aria-hidden="true"></div>
 <!-- c604-nav:end -->
@@ -998,17 +998,20 @@
   <div class="container">
     <header>
       <div class="course-info">
-        <h1>Module 4: Data Cleaning & Preprocessing</h1>
+        <h1>Module 4: Data Wrangling: SQL, Cleaning &amp; Preprocessing</h1>
         <h2>Complete Guide with Pandas & Scikit-learn - Hands-On Implementation</h2>
         <div class="badge"><i class="fas fa-database"></i> IAF 604: From Raw Data to ML-Ready Features</div>
         <p style="margin-top: 15px; color: var(--muted);">
-          80% of ML work is data preparation. Master missing value handling, feature scaling, categorical encoding, and outlier detection with interactive examples.
+          80% of ML work is data preparation. Pull analysis-ready data from EHR-style tables with SQL (Section 0), then master missing value handling, feature scaling, categorical encoding, and outlier detection with interactive examples.
         </p>
       </div>
     </header>
 
     <!-- Navigation -->
     <div class="module-nav">
+      <button class="nav-btn" data-module="sql">
+        <i class="fas fa-server"></i> 0. Get the Data: SQL
+      </button>
       <button class="nav-btn active" data-module="overview">
         <i class="fas fa-eye"></i> 1. Overview
       </button>
@@ -1024,6 +1027,223 @@
       <button class="nav-btn" data-module="hands-on">
         <i class="fas fa-laptop-code"></i> 5. Hands-On
       </button>
+    </div>
+
+
+    <!-- ================================================
+         SECTION 0: GET THE DATA WITH SQL (added Dec 2026)
+    ================================================= -->
+    <div id="sql" class="module-content">
+      <style>
+        .sqlx-out-label { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 6px 0 4px 4px; }
+        .sqlx-out { background: var(--panel2, rgba(127,127,127,.08)); border: 1px dashed var(--border); border-radius: 12px; padding: 12px 14px; font: 12.5px/1.45 ui-monospace, Menlo, Consolas, monospace; overflow-x: auto; white-space: pre; margin-bottom: 18px; }
+        .sqlx-code { white-space: pre; overflow-x: auto; }
+        #sql table.sqlx-t { border-collapse: collapse; margin: 12px 0; } #sql table.sqlx-t td, #sql table.sqlx-t th { border: 1px solid var(--border); padding: 6px 10px; text-align: left; }
+      </style>
+      <div class="panel section">
+        <h3><i class="fas fa-server"></i> 0.1 Where real data lives</h3>
+        <p>In industry the data you model rarely arrives as one tidy CSV. It sits in a <strong>database</strong>: an electronic health record (EHR) data warehouse, a claims system, a sales database. Analysts pull it with <strong>SQL</strong>, combine many tables into <em>one row per prediction</em>, and only then clean and model it in Python (the rest of this module).</p>
+        <p>Here you build the 30-day readmission table used in Modules 7, 9 and 14 from three raw, synthetic EHR tables: <a href="data/ehr_patients.csv" download>patients</a> (one row per patient), <a href="data/ehr_encounters.csv" download>encounters</a> (one row per hospital stay) and <a href="data/ehr_labs.csv" download>labs</a> (one row per lab result). Keys: <code>patient_id</code> links patients to encounters; <code>encounter_id</code> links encounters to labs.</p>
+        <p>📓 <strong>Notebook for this section:</strong> <a href="https://colab.research.google.com/github/ali2449/604_ML/blob/main/notebooks/Module04_SQL_for_Analytics.ipynb" target="_blank" rel="noopener"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open the SQL notebook in Colab" style="vertical-align:middle"></a> (<code>notebooks/Module04_SQL_for_Analytics.ipynb</code>). The Python Lab at the bottom of this page also has SQL samples.</p>
+        <pre class="code-block sqlx-code"><code>import sqlite3
+import pandas as pd
+
+BASE_URL = &quot;https://raw.githubusercontent.com/ali2449/604_ML/main/&quot;
+patients = pd.read_csv(BASE_URL + &quot;data/ehr_patients.csv&quot;)
+encounters = pd.read_csv(BASE_URL + &quot;data/ehr_encounters.csv&quot;)
+labs = pd.read_csv(BASE_URL + &quot;data/ehr_labs.csv&quot;)
+
+con = sqlite3.connect(&quot;:memory:&quot;)              # a database that lives in memory
+for name, t in [(&quot;patients&quot;, patients), (&quot;encounters&quot;, encounters), (&quot;labs&quot;, labs)]:
+    t.to_sql(name, con, index=False)
+    print(f&quot;{name:10s} {t.shape[0]:&gt;6,} rows | columns: {list(t.columns)}&quot;)
+
+def q(sql):
+    &quot;&quot;&quot;Run a query and return a DataFrame.&quot;&quot;&quot;
+    return pd.read_sql(sql, con)</code></pre><div class="sqlx-out-label">Output</div><pre class="sqlx-out">patients    2,600 rows | columns: [&#x27;patient_id&#x27;, &#x27;birth_year&#x27;, &#x27;sex&#x27;, &#x27;race_ethnicity&#x27;, &#x27;insurance&#x27;, &#x27;adi_decile&#x27;, &#x27;home_campus&#x27;]
+encounters 13,609 rows | columns: [&#x27;encounter_id&#x27;, &#x27;patient_id&#x27;, &#x27;admit_date&#x27;, &#x27;discharge_date&#x27;, &#x27;admission_type&#x27;, &#x27;dx_group&#x27;, &#x27;length_of_stay&#x27;, &#x27;charlson_index&#x27;, &#x27;n_medications&#x27;, &#x27;discharge_disposition&#x27;, &#x27;campus&#x27;]
+labs       60,865 rows | columns: [&#x27;encounter_id&#x27;, &#x27;lab_name&#x27;, &#x27;value&#x27;, &#x27;unit&#x27;]</pre>
+        <div class="info-box info"><h4><i class="fas fa-info-circle"></i> SQLite now, your warehouse later</h4><p>We load the tables into an in-memory SQLite database. At work you would connect to the organization's warehouse (for example with <code>sqlalchemy.create_engine(...)</code> and credentials from a secrets store) and the SQL would be almost identical.</p></div>
+      </div>
+      <div class="panel section">
+        <h3><i class="fas fa-filter"></i> 0.2 Query basics: SELECT, WHERE, JOIN, GROUP BY, CASE WHEN</h3>
+        <pre class="code-block sqlx-code"><code>print(q(&quot;&quot;&quot;
+SELECT encounter_id, patient_id, admit_date, discharge_date, dx_group, length_of_stay
+FROM encounters
+WHERE dx_group = &#x27;Heart failure&#x27; AND length_of_stay &gt;= 10
+ORDER BY length_of_stay DESC
+LIMIT 5
+&quot;&quot;&quot;).to_string(index=False))</code></pre><div class="sqlx-out-label">Output</div><pre class="sqlx-out"> encounter_id  patient_id admit_date discharge_date      dx_group  length_of_stay
+       513328      102551 2024-09-02     2024-10-05 Heart failure              33
+       503574      100689 2023-01-28     2023-02-20 Heart failure              23
+       500379      100074 2024-09-26     2024-10-18 Heart failure              22
+       502708      100527 2024-04-28     2024-05-18 Heart failure              20
+       505767      101109 2025-12-09     2025-12-29 Heart failure              20</pre>
+        <pre class="code-block sqlx-code"><code># JOIN encounters to patients, then GROUP BY: stays and average length of stay by insurance
+print(q(&quot;&quot;&quot;
+SELECT p.insurance,
+       COUNT(*)                         AS stays,
+       COUNT(DISTINCT e.patient_id)     AS patients,
+       ROUND(AVG(e.length_of_stay), 2)  AS avg_los,
+       ROUND(AVG(CASE WHEN e.admission_type = &#x27;Emergency&#x27; THEN 1.0 ELSE 0 END), 3) AS share_emergency
+FROM encounters e
+JOIN patients p ON p.patient_id = e.patient_id
+GROUP BY p.insurance
+ORDER BY stays DESC
+&quot;&quot;&quot;).to_string(index=False))</code></pre><div class="sqlx-out-label">Output</div><pre class="sqlx-out"> insurance  stays  patients  avg_los  share_emergency
+  Medicare   6331      1084     4.44            0.620
+Commercial   4695       955     4.16            0.609
+  Medicaid   1990       350     4.16            0.627
+  Self-pay    593       108     4.19            0.612</pre>
+        <p><strong>Worked by hand:</strong> <code>CASE WHEN admission_type = 'Emergency' THEN 1.0 ELSE 0 END</code> turns each row into 1 or 0, so its average is the share of emergency admissions: 3 emergencies out of 4 stays give (1 + 1 + 1 + 0) / 4 = 0.75.</p>
+        <p><strong>Order of execution</strong> (not the order you write it): FROM/JOIN → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → LIMIT. That is why a SELECT alias cannot be used in WHERE.</p>
+      </div>
+      <div class="panel section">
+        <h3><i class="fas fa-table-columns"></i> 0.3 Long to wide: one column per lab</h3>
+        <p>Labs are stored <em>long</em> (one row per result); models need <em>wide</em> data (one column per lab). <code>MAX(CASE WHEN ...)</code> per encounter pivots them.</p>
+        <pre class="code-block sqlx-code"><code>lab_wide = q(&quot;&quot;&quot;
+SELECT encounter_id,
+       MAX(CASE WHEN lab_name = &#x27;hemoglobin&#x27; THEN value END) AS hemoglobin,
+       MAX(CASE WHEN lab_name = &#x27;creatinine&#x27; THEN value END) AS creatinine,
+       MAX(CASE WHEN lab_name = &#x27;hba1c&#x27;      THEN value END) AS hba1c,
+       MAX(CASE WHEN lab_name = &#x27;creatinine&#x27; THEN unit  END) AS creatinine_unit
+FROM labs
+GROUP BY encounter_id
+&quot;&quot;&quot;)
+print(lab_wide.head().to_string(index=False))
+print(&quot;\ncreatinine units found:&quot;, q(&quot;SELECT unit, COUNT(*) AS n FROM labs WHERE lab_name = &#x27;creatinine&#x27; GROUP BY unit&quot;).to_dict(&quot;records&quot;))</code></pre><div class="sqlx-out-label">Output</div><pre class="sqlx-out"> encounter_id  hemoglobin  creatinine  hba1c creatinine_unit
+       500001        11.6        1.31    NaN           mg/dL
+       500002        14.4        1.95    NaN           mg/dL
+       500003        13.0        1.56    6.4           mg/dL
+       500004        10.6        1.02    6.4           mg/dL
+       500005        10.2        1.90    7.3           mg/dL
+
+creatinine units found: [{&#x27;unit&#x27;: &#x27;mg/dL&#x27;, &#x27;n&#x27;: 12292}, {&#x27;unit&#x27;: &#x27;umol/L&#x27;, &#x27;n&#x27;: 934}]</pre>
+        <div class="info-box warning"><h4><i class="fas fa-exclamation-triangle"></i> Profile before you model</h4><p>A missing lab becomes NULL (NaN): not measured is not zero. And the profile already shows a problem: some creatinine results are in µmol/L, not mg/dL. Always check units and codes; Module 14 shows what happens to a deployed model when nobody does.</p></div>
+      </div>
+      <div class="panel section">
+        <h3><i class="fas fa-window-restore"></i> 0.4 Window functions: the label and time-aware features</h3>
+        <p>A <strong>window function</strong> computes a value for each row from related rows ("the same patient, ordered by date") without collapsing them like GROUP BY. <code>LEAD(admit_date)</code> gives the patient's next admission, which defines the readmission <em>label</em>; <code>LAG(discharge_date)</code> gives the previous discharge, a <em>feature</em>.</p>
+        <p><strong>Worked by hand:</strong> stays admitted Jan 1 (discharged Jan 5), Jan 20 (discharged Jan 24) and Apr 10. For the first stay the next admission is Jan 20: 20 − 5 = 15 days ≤ 30, so <em>readmitted</em>. For the second, Apr 10 is 76 days after Jan 24: not readmitted. Days since the last discharge for the second stay: 20 − 5 = 15.</p>
+        <pre class="code-block sqlx-code"><code>print(q(&quot;&quot;&quot;
+SELECT patient_id, encounter_id, admit_date, discharge_date,
+       LAG(discharge_date) OVER w AS prev_discharge,
+       LEAD(admit_date)    OVER w AS next_admit,
+       CAST(julianday(LEAD(admit_date) OVER w) - julianday(discharge_date) AS INT) AS days_to_next_admit
+FROM encounters
+WHERE patient_id = 100012
+WINDOW w AS (PARTITION BY patient_id ORDER BY admit_date)
+ORDER BY admit_date
+&quot;&quot;&quot;).to_string(index=False))</code></pre><div class="sqlx-out-label">Output</div><pre class="sqlx-out"> patient_id  encounter_id admit_date discharge_date prev_discharge next_admit  days_to_next_admit
+     100012        500064 2023-03-18     2023-03-20            NaN 2023-08-15               148.0
+     100012        500065 2023-08-15     2023-08-16     2023-03-20 2023-10-13                58.0
+     100012        500066 2023-10-13     2023-10-18     2023-08-16 2024-05-13               208.0
+     100012        500067 2024-05-13     2024-05-16     2023-10-18 2025-05-01               350.0
+     100012        500068 2025-05-01     2025-05-03     2024-05-16 2025-07-12                70.0
+     100012        500069 2025-07-12     2025-07-17     2025-05-03        NaN                 NaN</pre>
+        <div class="info-box danger"><h4><i class="fas fa-clock"></i> Point-in-time correctness</h4><p>The label may look into the future; features may not. "Admissions in the 365 days <em>before</em> this admission" is fine. "Total admissions in the patient's record" includes future stays and leaks the answer (Module 7).</p></div>
+      </div>
+      <div class="panel section">
+        <h3><i class="fas fa-table"></i> 0.5 The modeling table in one query, and checking it</h3>
+        <p>Common table expressions (<code>WITH ... AS</code>) break a long query into readable steps: window features, a point-in-time count of prior admissions (a self-join with a date condition), the lab pivot, then one final SELECT.</p>
+        <pre class="code-block sqlx-code"><code>sql = &quot;&quot;&quot;
+WITH enc AS (
+    SELECT e.*,
+           LAG(discharge_date) OVER w AS prev_discharge,
+           LEAD(admit_date)    OVER w AS next_admit
+    FROM encounters e
+    WINDOW w AS (PARTITION BY patient_id ORDER BY admit_date)
+),
+prior AS (                       -- admissions in the 365 days BEFORE this admission (point in time)
+    SELECT a.encounter_id, COUNT(b.encounter_id) AS prior_admits_12m
+    FROM encounters a
+    LEFT JOIN encounters b
+      ON b.patient_id = a.patient_id
+     AND b.admit_date &lt;  a.admit_date
+     AND b.admit_date &gt;= date(a.admit_date, &#x27;-365 days&#x27;)
+    GROUP BY a.encounter_id
+),
+lab_wide AS (
+    SELECT encounter_id,
+           MAX(CASE WHEN lab_name = &#x27;hemoglobin&#x27; THEN value END) AS hemoglobin,
+           MAX(CASE WHEN lab_name = &#x27;sodium&#x27;     THEN value END) AS sodium,
+           MAX(CASE WHEN lab_name = &#x27;creatinine&#x27; THEN value END) AS creatinine,
+           MAX(CASE WHEN lab_name = &#x27;bun&#x27;        THEN value END) AS bun,
+           MAX(CASE WHEN lab_name = &#x27;hba1c&#x27;      THEN value END) AS hba1c
+    FROM labs GROUP BY encounter_id
+)
+SELECT enc.encounter_id, enc.patient_id, enc.admit_date, enc.discharge_date, enc.campus,
+       CAST(strftime(&#x27;%Y&#x27;, enc.admit_date) AS INT) - p.birth_year            AS age,
+       p.sex, p.race_ethnicity, p.insurance, p.adi_decile,
+       enc.admission_type, enc.dx_group, enc.length_of_stay, enc.charlson_index, enc.n_medications,
+       prior.prior_admits_12m,
+       CAST(julianday(enc.admit_date) - julianday(enc.prev_discharge) AS INT) AS days_since_last_discharge,
+       l.hemoglobin, l.sodium, l.creatinine, l.bun, l.hba1c,
+       enc.discharge_disposition,
+       CASE WHEN julianday(enc.next_admit) - julianday(enc.discharge_date) &lt;= 30 THEN 1 ELSE 0 END AS readmit_30d
+FROM enc
+JOIN patients p  ON p.patient_id = enc.patient_id
+JOIN prior       ON prior.encounter_id = enc.encounter_id
+LEFT JOIN lab_wide l ON l.encounter_id = enc.encounter_id
+WHERE enc.discharge_date &lt;= &#x27;2025-11-30&#x27;      -- only stays with a complete 30-day follow-up window
+ORDER BY enc.discharge_date, enc.encounter_id
+&quot;&quot;&quot;
+table = q(sql)
+print(table.shape, &quot;| readmission rate&quot;, round(table.readmit_30d.mean(), 3))
+print(table.head(3).T.to_string())</code></pre><div class="sqlx-out-label">Output</div><pre class="sqlx-out">(13170, 24) | readmission rate 0.164
+                                    0                1           2
+encounter_id                   501207           500872      510042
+patient_id                     100246           100173      101938
+admit_date                 2023-01-01       2023-01-01  2023-01-02
+discharge_date             2023-01-02       2023-01-03  2023-01-03
+campus                          North            North        Main
+age                                55               79          72
+sex                                 F                F           F
+race_ethnicity                  Black            Black       Black
+insurance                    Medicaid       Commercial    Medicare
+adi_decile                          8                7           7
+admission_type              Emergency        Emergency   Emergency
+dx_group                        Other    Heart failure       Other
+length_of_stay                      1                2           1
+charlson_index                      1                3           6
+n_medications                       6               16          19
+prior_admits_12m                    0                0           0
+days_since_last_discharge         NaN              NaN         NaN
+hemoglobin                        8.9             12.7        11.5
+sodium                          141.0            134.0       131.0
+creatinine                       0.88             1.74        1.14
+bun                              23.0             29.0         8.0
+hba1c                             6.8              NaN         NaN
+discharge_disposition            Home  Skilled nursing        Home
+readmit_30d                         0                0           0</pre>
+        <p>Data work needs tests too. We compare our result with the course file <code>data/readmissions.csv</code>:</p>
+        <pre class="code-block sqlx-code"><code>ref = pd.read_csv(BASE_URL + &quot;data/readmissions.csv&quot;)
+mine = table.sort_values(&quot;encounter_id&quot;).reset_index(drop=True)
+ref = ref.sort_values(&quot;encounter_id&quot;).reset_index(drop=True)
+print(&quot;same rows:&quot;, len(mine) == len(ref) and (mine.encounter_id.values == ref.encounter_id.values).all())
+for col in [&quot;readmit_30d&quot;, &quot;prior_admits_12m&quot;, &quot;days_since_last_discharge&quot;, &quot;age&quot;, &quot;hemoglobin&quot;, &quot;creatinine&quot;]:
+    same = ((mine[col] == ref[col]) | (mine[col].isna() &amp; ref[col].isna())).mean()
+    print(f&quot;{col:28s} identical in {same:.1%} of rows&quot;)</code></pre><div class="sqlx-out-label">Output</div><pre class="sqlx-out">same rows: True
+readmit_30d                  identical in 100.0% of rows
+prior_admits_12m             identical in 100.0% of rows
+days_since_last_discharge    identical in 100.0% of rows
+age                          identical in 100.0% of rows
+hemoglobin                   identical in 100.0% of rows
+creatinine                   identical in 100.0% of rows</pre>
+        <p>Every column matches. The <code>WHERE discharge_date &lt;= '2025-11-30'</code> keeps only stays with a full 30-day follow-up window: a stay discharged on Dec 20, 2025 cannot yet show a readmission (<strong>censoring</strong>), so its "0" label would often be wrong.</p>
+        <h4>The same in pandas</h4>
+        <pre class="code-block sqlx-code"><code>e = encounters.merge(patients, on=&quot;patient_id&quot;).sort_values([&quot;patient_id&quot;, &quot;admit_date&quot;])
+e[&quot;admit_date&quot;] = pd.to_datetime(e[&quot;admit_date&quot;]); e[&quot;discharge_date&quot;] = pd.to_datetime(e[&quot;discharge_date&quot;])
+e[&quot;next_admit&quot;] = e.groupby(&quot;patient_id&quot;)[&quot;admit_date&quot;].shift(-1)          # LEAD
+e[&quot;prev_discharge&quot;] = e.groupby(&quot;patient_id&quot;)[&quot;discharge_date&quot;].shift(1)   # LAG
+e[&quot;readmit_30d&quot;] = ((e[&quot;next_admit&quot;] - e[&quot;discharge_date&quot;]).dt.days &lt;= 30).astype(int)
+wide = labs.pivot_table(index=&quot;encounter_id&quot;, columns=&quot;lab_name&quot;, values=&quot;value&quot;, aggfunc=&quot;max&quot;)   # long -&gt; wide
+e = e.merge(wide, on=&quot;encounter_id&quot;, how=&quot;left&quot;)
+e = e[e[&quot;discharge_date&quot;] &lt;= &quot;2025-11-30&quot;]
+print(e.shape, &quot;| readmission rate&quot;, round(e.readmit_30d.mean(), 3), &quot;(same as the SQL result)&quot;)</code></pre><div class="sqlx-out-label">Output</div><pre class="sqlx-out">(13170, 25) | readmission rate 0.164 (same as the SQL result)</pre>
+        <p>Use SQL where the data are (big tables stay in the warehouse), and pandas for the final shaping, cleaning and modeling covered in the rest of this module.</p>
+        <div class="info-box success"><h4><i class="fas fa-dumbbell"></i> Try it</h4><ol style="padding-left:20px"><li>Readmission rate and average length of stay by diagnosis group, sorted by readmission rate.</li><li>Patients with 3 or more admissions in 2024 (<code>GROUP BY ... HAVING</code>).</li><li>A point-in-time feature: the number of distinct diagnosis groups in the patient's <em>previous</em> stays.</li></ol><p>Solutions to 1 and 2 are in the notebook.</p></div>
+      </div>
     </div>
 
     <!-- ================================================
@@ -3347,7 +3567,7 @@ print("Data cleaning complete! Ready for ML modeling.")`);
 <!-- c604-kc:start -->
 <div class="c604-quiz c604-static" id="knowledge-check" role="region" aria-labelledby="c604-kc-title">
 <details class="c604-kcwrap"><summary class="c604-kcsum"><h2 id="c604-kc-title">Check your knowledge: Module 4</h2><span class="c604-kcscore">9 questions</span><span class="c604-kchint" aria-hidden="true"></span></summary><div class="c604-kcbody">
-<p>9 questions on Data Cleaning &amp; Preprocessing. Work out your answer, then open Show answer to check it.</p>
+<p>9 questions on Data Wrangling: SQL, Cleaning &amp; Preprocessing. Work out your answer, then open Show answer to check it.</p>
 <ol class="c604-qlist">
 <li class="c604-q"><p class="c604-qtext">Q1. High earners are more likely to leave the income question blank. What type of missingness is this?</p><ol class="c604-sopts"><li>A) Missing completely at random (MCAR)</li><li>B) Missing at random (MAR)</li><li>C) Missing not at random (MNAR)</li><li>D) Not missing at all</li></ol><details><summary>Show answer</summary><p><b>Answer: C) Missing not at random (MNAR).</b> The chance of being missing depends on the missing value itself, which is MNAR. Simple imputation will bias the results.</p></details></li>
 <li class="c604-q"><p class="c604-qtext">Q2. Why should an imputer or scaler be fit on the training data only?</p><ol class="c604-sopts"><li>A) It runs faster</li><li>B) Fitting on all data leaks information from the test set into training</li><li>C) Test data cannot contain missing values</li><li>D) scikit-learn does not allow fitting on test data</li></ol><details><summary>Show answer</summary><p><b>Answer: B) Fitting on all data leaks information from the test set into training.</b> Means, medians and scales learned from the test rows make the evaluation optimistic. Fit on training, then transform both (a Pipeline does this for you).</p></details></li>
@@ -3370,7 +3590,7 @@ print("Data cleaning complete! Ready for ML modeling.")`);
 </section>
 <section class="c604-asg" id="assignment" aria-labelledby="assignment-title">
   <h2 id="assignment-title">Module 4 Assignment: Clean and Prepare Customer Churn Data</h2>
-  <div class="c604-meta"><span><b>Points:</b> 100</span><span><b>Due:</b> [Instructor: add the due date]</span><span><b>Estimated time:</b> 4 to 5 hours</span><span><b>Dataset:</b> <code>data/m04_messy_customers.csv</code></span></div>
+  <div class="c604-meta"><span><b>Points:</b> 100</span><span><b>Due:</b> [Instructor: add the due date]</span><span><b>Estimated time:</b> 5 to 6 hours</span><span><b>Dataset:</b> <code>data/ehr_patients.csv</code>, <code>data/ehr_encounters.csv</code>, <code>data/ehr_labs.csv</code>, <code>data/m04_messy_customers.csv</code></span></div>
   <p>Real data arrives messy. You will audit this customer file, fix every problem you find, compare ways to fill missing values, and build a preprocessing pipeline that feeds a churn model without leaking test data into training.</p>
   <div class="c604-links"><b>Starter notebook:</b> <a href="https://colab.research.google.com/github/ali2449/604_ML/blob/main/assignments/Module04_Assignment.ipynb" target="_blank" rel="noopener"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open the assignment in Colab"></a> <a href="assignments/Module04_Assignment.ipynb" download="Module04_Assignment.ipynb">Download .ipynb</a> <a href="https://github.com/ali2449/604_ML/blob/main/assignments/Module04_Assignment.ipynb" target="_blank" rel="noopener">View on GitHub</a> <a href="#python-lab">Try the starter code in the Python Lab</a></div>
   <h3>Learning objectives</h3>
@@ -3379,14 +3599,18 @@ print("Data cleaning complete! Ready for ML modeling.")`);
     <li>Clean text categories and parse mixed date formats.</li>
     <li>Choose between deletion and imputation strategies and measure their effect.</li>
     <li>Apply the right scaler and encoder to each column inside a leak-free scikit-learn pipeline.</li>
+    <li>Pull a point-in-time-correct modeling table from relational EHR tables with SQL.</li>
   </ul>
   <h3>Dataset</h3>
   <ul>
+    <li><a href="data/ehr_patients.csv"><code>data/ehr_patients.csv</code></a>: Synthetic EHR patients table for the SQL task (Task 6).</li>
+    <li><a href="data/ehr_encounters.csv"><code>data/ehr_encounters.csv</code></a>: Synthetic EHR encounters (hospital stays) for Task 6.</li>
+    <li><a href="data/ehr_labs.csv"><code>data/ehr_labs.csv</code></a>: Synthetic EHR lab results for Task 6.</li>
     <li><a href="data/m04_messy_customers.csv"><code>data/m04_messy_customers.csv</code></a>: 615 synthetic customer records with typos, inconsistent categories, three date formats, missing values, duplicates and impossible values. Target: <code>churned</code>.</li>
   </ul>
   <h3>Tasks</h3>
   <div class="c604-task">
-    <h4><span>Task 1: Data quality audit</span><span class="c604-pts">15 pts</span></h4>
+    <h4><span>Task 1: Data quality audit</span><span class="c604-pts">10 pts</span></h4>
     <p>Write a short audit before changing anything.</p>
     <ol><li>Report the data type of every column and whether it is the type it should be.</li><li>Count and percent missing per column.</li><li>Count exact duplicate rows and repeated <code>customer_id</code> values.</li><li>List every distinct spelling of <code>city</code> and <code>plan</code>.</li><li>Find impossible or suspicious values in the numeric columns (state the rule you used).</li></ol>
     <p><b>Answer in writing:</b></p><ul><li>Summarize the audit as a table of problems: column, problem, number of rows affected, planned fix.</li></ul>
@@ -3398,13 +3622,13 @@ print("Data cleaning complete! Ready for ML modeling.")`);
     <p><b>Answer in writing:</b></p><ul><li>Which cleaning decision required the most judgment, and what would you ask the data owner to confirm?</li></ul>
   </div>
   <div class="c604-task">
-    <h4><span>Task 3: Compare missing-value strategies</span><span class="c604-pts">20 pts</span></h4>
+    <h4><span>Task 3: Compare missing-value strategies</span><span class="c604-pts">15 pts</span></h4>
     <p>Work with <code>age</code>, <code>income</code> and <code>monthly_spend</code>.</p>
     <ol><li>Report how many rows you would lose with listwise deletion.</li><li>Impute with the mean, the median and KNN (k = 5). For <code>income</code>, compare the mean, median and standard deviation of the result to the observed (non-missing) values.</li><li>Plot the distribution of <code>income</code> under each strategy on one figure.</li></ol>
     <p><b>Answer in writing:</b></p><ul><li>Which strategy would you use for each of the three columns, and why?</li></ul>
   </div>
   <div class="c604-task">
-    <h4><span>Task 4: Scaling and encoding</span><span class="c604-pts">20 pts</span></h4>
+    <h4><span>Task 4: Scaling and encoding</span><span class="c604-pts">15 pts</span></h4>
     <p>Prepare features for modeling.</p>
     <ol><li>Apply <code>StandardScaler</code>, <code>MinMaxScaler</code> and <code>RobustScaler</code> to <code>income</code> and show how each handles the extreme values.</li><li>One-hot encode <code>city</code> and ordinal-encode <code>plan</code> (Basic &lt; Standard &lt; Premium). Show the resulting columns.</li><li>Explain which scaler you would use for each numeric column.</li></ol>
     <p><b>Answer in writing:</b></p><ul><li>Why is one-hot encoding the right choice for city but not necessarily for plan?</li></ul>
@@ -3414,6 +3638,12 @@ print("Data cleaning complete! Ready for ML modeling.")`);
     <p>Put everything together.</p>
     <ol><li>Build a <code>ColumnTransformer</code> that imputes and scales the numeric columns (including <code>tenure_days</code> and <code>support_calls</code>) and imputes and encodes the categorical columns.</li><li>Combine it with <code>LogisticRegression</code> in a <code>Pipeline</code>. Split 75/25 with <code>stratify=y</code> and <code>random_state=42</code>.</li><li>Report test accuracy, 5-fold cross-validated accuracy, and the majority-class baseline.</li><li>Demonstrate leakage: fit a scaler on the full dataset before splitting and compare. Explain why the pipeline version is the honest one.</li></ol>
     <p><b>Answer in writing:</b></p><ul><li>In your own words, what is data leakage, and how does a Pipeline prevent it during cross-validation?</li></ul>
+  </div>
+  <div class="c604-task">
+    <h4><span>Task 6: SQL: build a modeling table from EHR tables</span><span class="c604-pts">15 pts</span></h4>
+    <p>Use the three synthetic EHR tables (<code>data/ehr_patients.csv</code>, <code>data/ehr_encounters.csv</code>, <code>data/ehr_labs.csv</code>) loaded into SQLite, as in Section 0 of the module.</p>
+    <ol><li>Write one query that returns one row per encounter with: patient age at admission, insurance, diagnosis group, length of stay, hemoglobin and creatinine (pivoted from the labs table), the number of admissions in the 180 days <b>before</b> the admission, and the 30-day readmission label.</li><li>Profile the creatinine units with a GROUP BY query and convert any results in umol/L to mg/dL (divide by 88.4) in your query.</li><li>Check your readmission labels against <code>data/readmissions.csv</code> (same encounters, same label).</li></ol>
+    <p><b>Answer in writing:</b></p><ul><li>Why must the prior-admissions feature use only earlier admissions, while the label may use later ones?</li></ul>
   </div>
   <h3>How to submit: Canvas</h3>
   <p>Submit online on <b>Canvas</b>: open the Module 4 assignment in the IAF 604 Canvas course and upload your files before the due date. In Colab, use <i>File &rarr; Download &rarr; Download .ipynb</i> to get the notebook file. Name it <code>LastName_FirstName_Module04.ipynb</code> (for example <code>Smith_Jordan_Module04.ipynb</code>) and keep any other file names given below.</p>
@@ -3425,11 +3655,12 @@ print("Data cleaning complete! Ready for ML modeling.")`);
   </ul>
   <h3>Grading rubric</h3>
   <div class="c604-tblwrap"><table><thead><tr><th>Task</th><th>Points</th><th>Full credit looks like</th></tr></thead><tbody>
-    <tr><td>1. Audit</td><td>15</td><td>Every problem type found with correct counts; clear audit table.</td></tr>
+    <tr><td>1. Audit</td><td>10</td><td>Every problem type found with correct counts; clear audit table.</td></tr>
     <tr><td>2. Cleaning</td><td>20</td><td>All fixes applied correctly without changing <code>raw</code>; correct before/after summary; thoughtful answer.</td></tr>
-    <tr><td>3. Missing values</td><td>20</td><td>Correct deletion count and three imputations compared numerically and visually; justified choices.</td></tr>
-    <tr><td>4. Scaling and encoding</td><td>20</td><td>Scalers compared on the outliers; correct encoders and explanation.</td></tr>
+    <tr><td>3. Missing values</td><td>15</td><td>Correct deletion count and three imputations compared numerically and visually; justified choices.</td></tr>
+    <tr><td>4. Scaling and encoding</td><td>15</td><td>Scalers compared on the outliers; correct encoders and explanation.</td></tr>
     <tr><td>5. Pipeline</td><td>25</td><td>Working leak-free pipeline, correct metrics against a baseline, clear leakage demonstration and explanation.</td></tr>
+    <tr><td>6. SQL extract</td><td>15</td><td>Correct joins, window functions and point-in-time feature; clear check against the course file.</td></tr>
     <tr><th>Total</th><th>100</th><th></th></tr>
   </tbody></table></div>
   <p><i>Write your own code and explanations. If you use an AI assistant or any outside source, say where and how in a short note at the end of your notebook.</i></p>

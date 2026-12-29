@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Module 14: Classic NLP II: Text Classification, Topics & Word Embeddings | IAF 604</title>
-  <meta name="description" content="IAF 604 Module 14: Naive Bayes and linear text classifiers, evaluation and error analysis, LDA and NMF topic models, LSA and word2vec embeddings." />
+  <title>Module 13B: Classic NLP II: Text Classification, Topics & Word Embeddings | IAF 604</title>
+  <meta name="description" content="IAF 604 Module 13B: Naive Bayes and linear text classifiers, evaluation and error analysis, LDA and NMF topic models, LSA and word2vec embeddings." />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
   <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/clipboard@2.0.11/dist/clipboard.min.js"></script>
@@ -122,24 +122,24 @@
     .theme-toggle { color: var(--text); }
     img.figure { max-width: 100%; border-radius: 12px; border: 1px solid var(--border); background: #fff; display: block; margin: 8px auto 20px; }
   </style>
-  <script src="js/course-nav.js?v=8" defer></script>
-  <link rel="stylesheet" href="css/course.css?v=8">
+  <script src="js/course-nav.js?v=9" defer></script>
+  <link rel="stylesheet" href="css/course.css?v=9">
 </head>
 <body data-theme="night">
 <!-- c604-nav:start -->
 <div class="c604-top c604-static" aria-label="Course navigation">
 <details class="c604-smenu"><summary class="c604-menubtn"><span class="c604-burger" aria-hidden="true"></span><span>Menu</span></summary>
-<nav aria-label="All course pages"><ul><li><a href="index.html">Course home</a></li><li><a href="Module1.html"><b>Module 1</b> Foundations: AI, ML, Tools, Python &amp; Cloud</a></li><li><a href="Module3.html"><b>Module 2</b> Statistics &amp; Sampling for ML</a><ul><li><a href="Module3_section1.html">1. Statistics as ML Foundation</a></li><li><a href="Module3_section2.html">2. Descriptive Statistics</a></li><li><a href="Module3_section3.html">3. A/B Testing</a></li><li><a href="Module3_section4.html">4. Outlier Detection</a></li><li><a href="Module3_section5.html">5. Sampling Techniques</a></li><li><a href="Module3_section6.html">6. Interactive Python Notebook</a></li><li><a href="Module3_section7.html">7. Sampling &amp; A/B Testing in Python</a></li><li><a href="Module3_section8.html">8. Case Study: E-commerce</a></li></ul></li><li><a href="LR.html"><b>Module 3</b> Linear Algebra &amp; Linear Regression</a></li><li><a href="Module4.html"><b>Module 4</b> Data Cleaning &amp; Preprocessing</a></li><li><a href="Module5.html"><b>Module 5</b> Supervised Learning: Regression</a></li><li><a href="Module6.html"><b>Module 6</b> Supervised Learning: Classification</a></li><li><a href="Module7.html"><b>Module 7</b> Unsupervised Learning: Clustering</a></li><li><a href="Module8.html"><b>Module 8</b> Feature Selection</a></li><li><a href="Module12.html"><b>Module 9</b> Feature Engineering</a></li><li><a href="Module9.html"><b>Module 10</b> Dimensionality Reduction</a></li><li><a href="Module10.html"><b>Module 11</b> Simple Neural Network</a></li><li><a href="PyTorch.html"><b>Module 12</b> PyTorch: Regression to Neural Networks</a></li><li><a href="NLP1.html"><b>Module 13</b> Classic NLP I: Text Preprocessing &amp; Representation</a></li><li><a href="NLP2.html" aria-current="page"><b>Module 14</b> Classic NLP II: Classification, Topics &amp; Embeddings</a></li><li><a href="Project01.html"><b>Final Project</b> Random Forest &amp; XGBoost</a></li></ul></nav></details>
-<a class="c604-brand" href="index.html">IAF 604</a><span class="c604-where"><b>Module 14</b><i>: Classic NLP II: Classification, Topics &amp; Embeddings</i></span>
+<nav aria-label="All course pages"><ul><li><a href="index.html">Course home</a></li><li><a href="Module1.html"><b>Module 1</b> Foundations: AI, ML, Tools, Python &amp; Cloud</a></li><li><a href="Module3.html"><b>Module 2</b> Statistics &amp; Sampling for ML</a><ul><li><a href="Module3_section1.html">1. Statistics as ML Foundation</a></li><li><a href="Module3_section2.html">2. Descriptive Statistics</a></li><li><a href="Module3_section3.html">3. A/B Testing</a></li><li><a href="Module3_section4.html">4. Outlier Detection</a></li><li><a href="Module3_section5.html">5. Sampling Techniques</a></li><li><a href="Module3_section6.html">6. Interactive Python Notebook</a></li><li><a href="Module3_section7.html">7. Sampling &amp; A/B Testing in Python</a></li><li><a href="Module3_section8.html">8. Case Study: E-commerce</a></li></ul></li><li><a href="LR.html"><b>Module 3</b> Linear Algebra &amp; Linear Regression</a></li><li><a href="Module4.html"><b>Module 4</b> Data Wrangling: SQL, Cleaning &amp; Preprocessing</a></li><li><a href="Module5.html"><b>Module 5</b> Supervised Learning: Regression</a></li><li><a href="Module6.html"><b>Module 6</b> Supervised Learning: Classification</a></li><li><a href="Evaluation.html"><b>Module 7</b> Model Evaluation, Validation &amp; Tuning</a></li><li><a href="Module12.html"><b>Module 8</b> Feature Engineering &amp; Selection</a><ul><li><a href="Module12.html">Part A: Feature Engineering</a></li><li><a href="Module8.html">Part B: Feature Selection</a></li></ul></li><li><a href="ResponsibleAI.html"><b>Module 9</b> Interpretability, Fairness &amp; Responsible AI</a></li><li><a href="Module7.html"><b>Module 10</b> Unsupervised Learning: Clustering &amp; Dimensionality Reduction</a><ul><li><a href="Module7.html">Part A: Clustering</a></li><li><a href="Module9.html">Part B: Dimensionality Reduction</a></li></ul></li><li><a href="TimeSeries.html"><b>Module 11</b> Time Series &amp; Forecasting</a></li><li><a href="Module10.html"><b>Module 12</b> Neural Networks &amp; PyTorch</a><ul><li><a href="Module10.html">Part A: A Simple Neural Network</a></li><li><a href="PyTorch.html">Part B: PyTorch: Regression to Neural Networks</a></li></ul></li><li><a href="NLP1.html"><b>Module 13</b> Text Analytics with Classic NLP</a><ul><li><a href="NLP1.html">Part A: Text Preprocessing &amp; Representation</a></li><li><a href="NLP2.html" aria-current="page">Part B: Text Classification, Topics &amp; Embeddings</a></li></ul></li><li><a href="MLOps.html"><b>Module 14</b> Deployment, MLOps &amp; Communicating Results</a></li><li><a href="Project01.html"><b>Final Project</b> End-to-End Clinical Prediction: Random Forest &amp; XGBoost</a></li></ul></nav></details>
+<a class="c604-brand" href="index.html">IAF 604</a><span class="c604-where"><b>Module 13B</b><i>: Text Classification, Topics &amp; Embeddings</i></span>
 </div>
 <div class="c604-spacer c604-static" aria-hidden="true"></div>
 <!-- c604-nav:end -->
 
-<aside class="c604-nb" aria-label="Notebook for this module"><span class="c604-nbtxt">Module 14 notebook:</span> <a href="https://colab.research.google.com/github/ali2449/604_ML/blob/main/notebooks/Module14_NLP_Classification_Topics_Embeddings.ipynb" target="_blank" rel="noopener"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open in Colab"></a> <a href="notebooks/Module14_NLP_Classification_Topics_Embeddings.ipynb" download="Module14_NLP_Classification_Topics_Embeddings.ipynb">Download .ipynb</a> <a href="https://github.com/ali2449/604_ML/blob/main/notebooks/Module14_NLP_Classification_Topics_Embeddings.ipynb" target="_blank" rel="noopener">View on GitHub</a> <a href="#python-lab">Python Lab &darr;</a> <a href="#assignment">Assignment &darr;</a></aside>
+<aside class="c604-nb" aria-label="Notebook for this module"><span class="c604-nbtxt">Module 13B notebook:</span> <a href="https://colab.research.google.com/github/ali2449/604_ML/blob/main/notebooks/Module13B_NLP_Classification_Topics_Embeddings.ipynb" target="_blank" rel="noopener"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open in Colab"></a> <a href="notebooks/Module13B_NLP_Classification_Topics_Embeddings.ipynb" download="Module13B_NLP_Classification_Topics_Embeddings.ipynb">Download .ipynb</a> <a href="https://github.com/ali2449/604_ML/blob/main/notebooks/Module13B_NLP_Classification_Topics_Embeddings.ipynb" target="_blank" rel="noopener">View on GitHub</a> <a href="#python-lab">Python Lab &darr;</a> <a href="#assignment">Assignment &darr;</a></aside>
 <div class="theme-toggle-container"><button class="theme-toggle" id="themeToggle" aria-label="Switch between night and day mode"><span class="label">Night Mode</span></button></div>
 <div class="container">
   <header>
-    <h1>🗂️ Module 14: Classic NLP II: Text Classification, Topics &amp; Word Embeddings</h1>
+    <h1>🗂️ Module 13B: Classic NLP II: Text Classification, Topics &amp; Word Embeddings</h1>
     <h2>Training models on text, finding themes, and giving words meaning</h2>
     <div class="badge"><i class="fas fa-robot"></i> Naive Bayes | Logistic Regression | Linear SVM | Evaluation | Error Analysis | LDA &amp; NMF | LSA | word2vec</div>
     <p><strong>🎯 Learning objectives:</strong> build leak-free text classification pipelines, explain how Naive Bayes scores a document, compare and tune linear models, read their errors and weights, discover topics without labels, and see how word embeddings capture meaning that bag-of-words misses.</p>
@@ -159,7 +159,7 @@
 <div id="pipeline" class="module-content active">
   <div class="panel section">
     <h3><i class="fas fa-diagram-project"></i> 1.1 Text classification</h3>
-    <p><strong>Text classification</strong> assigns a label to a document: positive or negative review, spam or not, which department a ticket belongs to, whether a note mentions a condition. It is supervised learning (Module 6) with one extra step at the front: turning text into features (Module 13).</p>
+    <p><strong>Text classification</strong> assigns a label to a document: positive or negative review, spam or not, which department a ticket belongs to, whether a note mentions a condition. It is supervised learning (Module 6) with one extra step at the front: turning text into features (Module 13A).</p>
     <div class="pipeline">
       <span class="step">Reviews (text)</span><span class="arrow">→</span>
       <span class="step">Train / test split</span><span class="arrow">→</span>
@@ -168,7 +168,7 @@
       <span class="step">Evaluate on test</span>
     </div>
     <div class="info-box">Put the vectorizer and the model in one scikit-learn <code>Pipeline</code>. Then <code>cross_val_score</code> and <code>GridSearchCV</code> refit the vocabulary and idf inside every fold, so no information from validation folds leaks into training. Text is high-dimensional, so leakage here inflates scores quickly.</div>
-    <p>We keep using the 2,000 movie reviews from <a href="NLP1.html">Module 13</a> (<a href="movie_reviews.csv" download>movie_reviews.csv</a>). The classes are balanced (1,000 each), so accuracy is a fair headline metric; we still report precision, recall and F1.</p>
+    <p>We keep using the 2,000 movie reviews from <a href="NLP1.html">Module 13A</a> (<a href="movie_reviews.csv" download>movie_reviews.csv</a>). The classes are balanced (1,000 each), so accuracy is a fair headline metric; we still report precision, recall and F1.</p>
   </div>
   <div class="panel section">
     <h3><i class="fas fa-table"></i> 1.2 The models in this module</h3>
@@ -414,10 +414,10 @@ Test accuracy:    0.892</pre>
 <div id="topics" class="module-content">
   <div class="panel section">
     <h3><i class="fas fa-layer-group"></i> 5.1 Topic modeling: themes without labels</h3>
-    <p><strong>Topic modeling</strong> is unsupervised learning for text (compare clustering in Module 7). It assumes each document is a <em>mixture</em> of a few topics, and each topic is a distribution over words. The output is a list of top words per topic, which a person then names.</p>
+    <p><strong>Topic modeling</strong> is unsupervised learning for text (compare clustering in Module 10A). It assumes each document is a <em>mixture</em> of a few topics, and each topic is a distribution over words. The output is a list of top words per topic, which a person then names.</p>
     <div class="concept-grid">
       <div class="concept-card"><h5>LDA (Latent Dirichlet Allocation)</h5><p>A probabilistic model of how documents are generated. Works on raw <strong>counts</strong>. Gives each document a topic probability vector that sums to 1.</p></div>
-      <div class="concept-card"><h5>NMF (Non-negative Matrix Factorization)</h5><p>Factorizes the TF-IDF matrix as \(X \approx W H\) with non-negative parts (compare PCA in Module 10). \(W\) holds document-topic weights, \(H\) holds topic-word weights. Often gives crisper topics on short corpora.</p></div>
+      <div class="concept-card"><h5>NMF (Non-negative Matrix Factorization)</h5><p>Factorizes the TF-IDF matrix as \(X \approx W H\) with non-negative parts (compare PCA in Module 10B). \(W\) holds document-topic weights, \(H\) holds topic-word weights. Often gives crisper topics on short corpora.</p></div>
     </div>
 <h4>Eight topics with LDA and with NMF</h4>
 <div class="code-container">
@@ -507,7 +507,7 @@ Review 0 topic mix (LDA): [0.   0.   0.   0.71 0.19 0.1  0.   0.  ]</pre>
 
   <div class="panel section">
     <h3><i class="fas fa-compress"></i> 6.2 Latent Semantic Analysis (LSA)</h3>
-    <p>LSA is the oldest embedding method and needs nothing new: run truncated SVD (Module 10's dimensionality reduction for sparse matrices) on the TF-IDF matrix. It gives every document <em>and</em> every word a 100-dimensional vector.</p>
+    <p>LSA is the oldest embedding method and needs nothing new: run truncated SVD (Module 10B's dimensionality reduction for sparse matrices) on the TF-IDF matrix. It gives every document <em>and</em> every word a 100-dimensional vector.</p>
 <h4>LSA document and word vectors with TruncatedSVD</h4>
 <div class="code-container">
   <button class="copy-btn" data-clipboard-target="#code6">Copy</button>
@@ -554,7 +554,7 @@ boring   -&gt; worst (0.60), dull (0.53), sucks (0.52), stupid (0.50), dud (0.47
 
   <div class="panel section">
     <h3><i class="fas fa-brain"></i> 6.3 word2vec: embeddings from a small neural network</h3>
-    <p><strong>word2vec</strong> (Mikolov et al., 2013) trains a shallow neural network, like the one in Module 11, to predict a word's neighbours (skip-gram) or a word from its neighbours (CBOW). The trained hidden-layer weights are the word vectors. The <code>gensim</code> library trains it in a few lines; install it with <code>pip install gensim</code> (in Colab, <code>!pip install gensim</code>).</p>
+    <p><strong>word2vec</strong> (Mikolov et al., 2013) trains a shallow neural network, like the one in Module 12A, to predict a word's neighbours (skip-gram) or a word from its neighbours (CBOW). The trained hidden-layer weights are the word vectors. The <code>gensim</code> library trains it in a few lines; install it with <code>pip install gensim</code> (in Colab, <code>!pip install gensim</code>).</p>
 <h4>Training word2vec on the movie reviews</h4>
 <div class="code-container">
   <button class="copy-btn" data-clipboard-target="#code7">Copy</button>
@@ -718,7 +718,7 @@ k = 12
   </div>
 </div>
 
-  <footer><p>🗂️ Module 14: Classic NLP II: Text Classification, Topics &amp; Word Embeddings · IAF 604 · UNC Greensboro</p></footer>
+  <footer><p>🗂️ Module 13B: Classic NLP II: Text Classification, Topics &amp; Word Embeddings · IAF 604 · UNC Greensboro</p></footer>
 </div>
 <script>
 
@@ -784,8 +784,8 @@ k = 12
 </script>
 <!-- c604-kc:start -->
 <div class="c604-quiz c604-static" id="knowledge-check" role="region" aria-labelledby="c604-kc-title">
-<details class="c604-kcwrap"><summary class="c604-kcsum"><h2 id="c604-kc-title">Check your knowledge: Module 14</h2><span class="c604-kcscore">8 questions</span><span class="c604-kchint" aria-hidden="true"></span></summary><div class="c604-kcbody">
-<p>8 questions on Classic NLP II: Classification, Topics &amp; Embeddings. Work out your answer, then open Show answer to check it. These add to the quiz earlier on this page.</p>
+<details class="c604-kcwrap"><summary class="c604-kcsum"><h2 id="c604-kc-title">Check your knowledge: Module 13B</h2><span class="c604-kcscore">8 questions</span><span class="c604-kchint" aria-hidden="true"></span></summary><div class="c604-kcbody">
+<p>8 questions on Text Classification, Topics &amp; Embeddings. Work out your answer, then open Show answer to check it. These add to the quiz earlier on this page.</p>
 <ol class="c604-qlist">
 <li class="c604-q"><p class="c604-qtext">Q1. P(spam) = 0.4, P(&quot;free&quot; | spam) = 0.5 and P(&quot;free&quot; | ham) = 0.1. What is P(spam | &quot;free&quot;)? (Two decimals.)</p><details><summary>Show answer</summary><p><b>Answer: 0.769.</b> Numerator 0.4 × 0.5 = 0.2. Evidence 0.2 + 0.6 × 0.1 = 0.26. Posterior 0.2 / 0.26 ≈ 0.77.</p></details></li>
 <li class="c604-q"><p class="c604-qtext">Q2. With add-one smoothing, a word never seen in a class (count 0) whose class has 100 word tokens, with a vocabulary of 50 words, gets what probability? (Four decimals.)</p><details><summary>Show answer</summary><p><b>Answer: 0.00667.</b> (0 + 1) / (100 + 50) = 1/150 ≈ 0.0067.</p></details></li>
@@ -800,16 +800,16 @@ k = 12
 </div>
 <!-- c604-kc:end -->
 <!-- c604-lab:start -->
-<section class="c604-lab" id="python-lab" data-lab="labs/m14.json" aria-labelledby="python-lab-title">
+<section class="c604-lab" id="python-lab" data-lab="labs/m13b.json" aria-labelledby="python-lab-title">
   <h2 id="python-lab-title">Python Lab: run this module's code in your browser</h2>
   <p>Pick a sample, edit it and press <b>Run</b> (or Ctrl+Enter). Python, NumPy, pandas, scikit-learn and matplotlib run right here in the page; nothing to install. The first run downloads Python, which takes 10 to 30 seconds. The last sample in the list is the starter code for this module's assignment.</p>
   <noscript><p class="c604-note">The Python Lab needs JavaScript. You can run the same code in this module's Colab notebook.</p></noscript>
 </section>
 <section class="c604-asg" id="assignment" aria-labelledby="assignment-title">
-  <h2 id="assignment-title">Module 14 Assignment: Sentiment Classification, Topics and Word Meaning</h2>
-  <div class="c604-meta"><span><b>Points:</b> 100</span><span><b>Due:</b> [Instructor: add the due date]</span><span><b>Estimated time:</b> 5 to 6 hours</span><span><b>Dataset:</b> <code>movie_reviews.csv</code></span></div>
+  <h2 id="assignment-title">Module 13B Assignment: Sentiment Classification, Topics and Word Meaning</h2>
+  <div class="c604-meta"><span><b>Points:</b> 100 (Part B; Parts A and B count equally toward the Module 13 assignment grade)</span><span><b>Due:</b> [Instructor: add the due date]</span><span><b>Estimated time:</b> 5 to 6 hours</span><span><b>Dataset:</b> <code>movie_reviews.csv</code></span></div>
   <p>You will build and tune a sentiment classifier, find out why it makes the mistakes it makes, discover what reviewers write about with topic models, and learn word vectors from co-occurrence.</p>
-  <div class="c604-links"><b>Starter notebook:</b> <a href="https://colab.research.google.com/github/ali2449/604_ML/blob/main/assignments/Module14_Assignment.ipynb" target="_blank" rel="noopener"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open the assignment in Colab"></a> <a href="assignments/Module14_Assignment.ipynb" download="Module14_Assignment.ipynb">Download .ipynb</a> <a href="https://github.com/ali2449/604_ML/blob/main/assignments/Module14_Assignment.ipynb" target="_blank" rel="noopener">View on GitHub</a> <a href="#python-lab">Try the starter code in the Python Lab</a></div>
+  <div class="c604-links"><b>Starter notebook:</b> <a href="https://colab.research.google.com/github/ali2449/604_ML/blob/main/assignments/Module13B_Assignment.ipynb" target="_blank" rel="noopener"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open the assignment in Colab"></a> <a href="assignments/Module13B_Assignment.ipynb" download="Module13B_Assignment.ipynb">Download .ipynb</a> <a href="https://github.com/ali2449/604_ML/blob/main/assignments/Module13B_Assignment.ipynb" target="_blank" rel="noopener">View on GitHub</a> <a href="#python-lab">Try the starter code in the Python Lab</a></div>
   <h3>Learning objectives</h3>
   <ul>
     <li>Build text classification pipelines with Naive Bayes, logistic regression and linear SVM.</li>
@@ -852,10 +852,10 @@ k = 12
     <p><b>Answer in writing:</b></p><ul><li>Which topic model gave more interpretable topics here, and how did you decide? What do the LSA neighbors capture well, and where do they go wrong?</li></ul>
   </div>
   <h3>How to submit: Canvas</h3>
-  <p>Submit online on <b>Canvas</b>: open the Module 14 assignment in the IAF 604 Canvas course and upload your files before the due date. In Colab, use <i>File &rarr; Download &rarr; Download .ipynb</i> to get the notebook file. Name it <code>LastName_FirstName_Module14.ipynb</code> (for example <code>Smith_Jordan_Module14.ipynb</code>) and keep any other file names given below.</p>
+  <p>Submit online on <b>Canvas</b>: open the Module 13B assignment in the IAF 604 Canvas course and upload your files before the due date. In Colab, use <i>File &rarr; Download &rarr; Download .ipynb</i> to get the notebook file. Name it <code>LastName_FirstName_Module13B.ipynb</code> (for example <code>Smith_Jordan_Module13B.ipynb</code>) and keep any other file names given below.</p>
   <p><b>Upload:</b></p>
   <ul>
-    <li>Your completed notebook, renamed <code>LastName_FirstName_Module14.ipynb</code>, run from top to bottom with all outputs showing.</li>
+    <li>Your completed notebook, renamed <code>LastName_FirstName_Module13B.ipynb</code>, run from top to bottom with all outputs showing.</li>
     <li>The comparison table, test results, error-category table and topic labels.</li>
     <li>All written answers in the <b>Your answer</b> cells.</li>
   </ul>

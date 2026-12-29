@@ -4,8 +4,8 @@ SPEC = dict(
     nb_name="Module04_Assignment.ipynb",
     title="Clean and Prepare Customer Churn Data",
     points=100,
-    est_time="4 to 5 hours",
-    datasets=[("data/m04_messy_customers.csv",
+    est_time="5 to 6 hours",
+    datasets=[("data/ehr_patients.csv", "Synthetic EHR patients table for the SQL task (Task 6)."), ("data/ehr_encounters.csv", "Synthetic EHR encounters (hospital stays) for Task 6."), ("data/ehr_labs.csv", "Synthetic EHR lab results for Task 6."), ("data/m04_messy_customers.csv",
                "615 synthetic customer records with typos, inconsistent categories, three date formats, missing values, duplicates and impossible values. Target: <code>churned</code>.")],
     overview="Real data arrives messy. You will audit this customer file, fix every problem you find, compare ways to fill missing values, "
              "and build a preprocessing pipeline that feeds a churn model without leaking test data into training.",
@@ -14,6 +14,7 @@ SPEC = dict(
         "Clean text categories and parse mixed date formats.",
         "Choose between deletion and imputation strategies and measure their effect.",
         "Apply the right scaler and encoder to each column inside a leak-free scikit-learn pipeline.",
+        "Pull a point-in-time-correct modeling table from relational EHR tables with SQL.",
     ],
     setup_code='''import numpy as np
 import pandas as pd
@@ -30,7 +31,7 @@ raw = pd.read_csv(BASE_URL + "data/m04_messy_customers.csv")
 print(raw.shape)
 raw.head()''',
     tasks=[
-        dict(title="Data quality audit", points=15,
+        dict(title="Data quality audit", points=10,
              text="Write a short audit before changing anything.",
              items=["Report the data type of every column and whether it is the type it should be.",
                     "Count and percent missing per column.",
@@ -76,7 +77,7 @@ raw.head()''',
 # 2.5 Before vs after summary
 # TODO''',
              questions=["Which cleaning decision required the most judgment, and what would you ask the data owner to confirm?"]),
-        dict(title="Compare missing-value strategies", points=20,
+        dict(title="Compare missing-value strategies", points=15,
              text="Work with <code>age</code>, <code>income</code> and <code>monthly_spend</code>.",
              items=["Report how many rows you would lose with listwise deletion.",
                     "Impute with the mean, the median and KNN (k = 5). For <code>income</code>, compare the mean, median and standard deviation of the result to the observed (non-missing) values.",
@@ -92,7 +93,7 @@ raw.head()''',
 # 3.3 Plot income distributions
 # TODO''',
              questions=["Which strategy would you use for each of the three columns, and why?"]),
-        dict(title="Scaling and encoding", points=20,
+        dict(title="Scaling and encoding", points=15,
              text="Prepare features for modeling.",
              items=["Apply <code>StandardScaler</code>, <code>MinMaxScaler</code> and <code>RobustScaler</code> to <code>income</code> and show how each handles the extreme values.",
                     "One-hot encode <code>city</code> and ordinal-encode <code>plan</code> (Basic &lt; Standard &lt; Premium). Show the resulting columns.",
@@ -127,6 +128,27 @@ model = None  # TODO
 # 5.4 Leakage demonstration
 # TODO''',
              questions=["In your own words, what is data leakage, and how does a Pipeline prevent it during cross-validation?"]),
+        dict(title="SQL: build a modeling table from EHR tables", points=15,
+             text="Use the three synthetic EHR tables (<code>data/ehr_patients.csv</code>, <code>data/ehr_encounters.csv</code>, <code>data/ehr_labs.csv</code>) loaded into SQLite, as in Section 0 of the module.",
+             items=["Write one query that returns one row per encounter with: patient age at admission, insurance, diagnosis group, length of stay, hemoglobin and creatinine (pivoted from the labs table), the number of admissions in the 180 days <b>before</b> the admission, and the 30-day readmission label.",
+                    "Profile the creatinine units with a GROUP BY query and convert any results in umol/L to mg/dL (divide by 88.4) in your query.",
+                    "Check your readmission labels against <code>data/readmissions.csv</code> (same encounters, same label)."],
+             code='''import sqlite3
+con = sqlite3.connect(":memory:")
+for name in ["patients", "encounters", "labs"]:
+    pd.read_csv(BASE_URL + f"data/ehr_{name}.csv").to_sql(name, con, index=False)
+
+# 6.1 One query for the modeling table
+sql = """
+-- TODO
+"""
+
+# 6.2 Unit profile and conversion
+# TODO
+
+# 6.3 Check against data/readmissions.csv
+# TODO''',
+             questions=["Why must the prior-admissions feature use only earlier admissions, while the label may use later ones?"]),
     ],
     deliverables=[
         "Your completed <code>Module04_Assignment.ipynb</code>, run from top to bottom with all outputs showing.",
@@ -134,10 +156,11 @@ model = None  # TODO
         "Your cleaned DataFrame saved as <code>customers_clean.csv</code> (add one line at the end of Task 2 to save it) and uploaded to Canvas with the notebook.",
     ],
     rubric=[
-        ("1. Audit", 15, "Every problem type found with correct counts; clear audit table."),
+        ("1. Audit", 10, "Every problem type found with correct counts; clear audit table."),
         ("2. Cleaning", 20, "All fixes applied correctly without changing <code>raw</code>; correct before/after summary; thoughtful answer."),
-        ("3. Missing values", 20, "Correct deletion count and three imputations compared numerically and visually; justified choices."),
-        ("4. Scaling and encoding", 20, "Scalers compared on the outliers; correct encoders and explanation."),
+        ("3. Missing values", 15, "Correct deletion count and three imputations compared numerically and visually; justified choices."),
+        ("4. Scaling and encoding", 15, "Scalers compared on the outliers; correct encoders and explanation."),
         ("5. Pipeline", 25, "Working leak-free pipeline, correct metrics against a baseline, clear leakage demonstration and explanation."),
+        ("6. SQL extract", 15, "Correct joins, window functions and point-in-time feature; clear check against the course file."),
     ],
 )

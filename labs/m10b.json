@@ -1,0 +1,59 @@
+{
+ "module": "m10b",
+ "samples": [
+  {
+   "id": "curse",
+   "title": "1. The curse of dimensionality: distances stop meaning much",
+   "file": "01_curse.py",
+   "code": "import numpy as np\nimport matplotlib.pyplot as plt\n\nrng = np.random.default_rng(0)\ndims = [2, 10, 50, 100, 500, 1000]\nratios = []\nfor d in dims:\n    X = rng.uniform(size=(500, d))\n    dist = np.linalg.norm(X[1:] - X[0], axis=1)        # distances from one point to all others\n    ratios.append(dist.max() / dist.min())\n    print(f\"d={d:>5}: nearest {dist.min():6.2f}, farthest {dist.max():6.2f}, ratio {ratios[-1]:6.2f}\")\n\nplt.plot(dims, ratios, \"o-\"); plt.xscale(\"log\")\nplt.xlabel(\"number of dimensions\"); plt.ylabel(\"farthest / nearest distance\")\nplt.title(\"In high dimensions every point is about equally far away\"); plt.show()\n"
+  },
+  {
+   "id": "pca",
+   "title": "2. PCA: explained variance and a 2-D view",
+   "file": "02_pca.py",
+   "code": "import numpy as np\nimport pandas as pd\nimport matplotlib.pyplot as plt\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.decomposition import PCA\n\nBASE_URL = \"https://raw.githubusercontent.com/ali2449/604_ML/main/\"\ndf = pd.read_csv(BASE_URL + \"breast_cancer_wisconsin.csv\")\nX = StandardScaler().fit_transform(df.drop(columns=[\"id\", \"diagnosis\"]))\ny = (df[\"diagnosis\"] == \"Malignant\").astype(int)\n\npca = PCA().fit(X)\ncum = np.cumsum(pca.explained_variance_ratio_)\nprint(\"Variance explained by PC1, PC2, PC3:\", pca.explained_variance_ratio_[:3].round(3))\nprint(\"Components needed for 90% / 95% of variance:\", np.argmax(cum >= 0.90) + 1, \"/\", np.argmax(cum >= 0.95) + 1)\n\nZ = pca.transform(X)[:, :2]\nfig, ax = plt.subplots(1, 2, figsize=(11, 4))\nax[0].bar(range(1, 11), pca.explained_variance_ratio_[:10]); ax[0].plot(range(1, 11), cum[:10], \"ro-\")\nax[0].set_title(\"Scree plot\"); ax[0].set_xlabel(\"component\")\nax[1].scatter(Z[:, 0], Z[:, 1], c=y, cmap=\"coolwarm\", s=10)\nax[1].set_title(\"30 features squeezed into 2\"); ax[1].set_xlabel(\"PC1\"); ax[1].set_ylabel(\"PC2\")\nplt.tight_layout(); plt.show()\n"
+  },
+  {
+   "id": "pca_by_hand",
+   "title": "3. PCA by hand: covariance matrix and eigenvectors",
+   "file": "03_pca_by_hand.py",
+   "code": "import numpy as np\nfrom sklearn.decomposition import PCA\n\nrng = np.random.default_rng(1)\nx = rng.normal(0, 3, 200)\nX = np.column_stack([x, 0.8 * x + rng.normal(0, 1, 200)])   # two correlated features\nXc = X - X.mean(axis=0)\n\ncov = Xc.T @ Xc / (len(X) - 1)\neigvals, eigvecs = np.linalg.eigh(cov)\norder = np.argsort(eigvals)[::-1]\neigvals, eigvecs = eigvals[order], eigvecs[:, order]\nprint(\"Covariance matrix:\\n\", cov.round(3))\nprint(\"Eigenvalues:\", eigvals.round(3), \"-> explained ratio\", (eigvals / eigvals.sum()).round(3))\nprint(\"First eigenvector (direction of most variance):\", eigvecs[:, 0].round(3))\n\nsk = PCA().fit(X)\nprint(\"\\nscikit-learn ratio:\", sk.explained_variance_ratio_.round(3))\nprint(\"scikit-learn PC1:  \", sk.components_[0].round(3), \"(the sign may be flipped; that is fine)\")\n"
+  },
+  {
+   "id": "pca_pipeline",
+   "title": "4. PCA before a classifier: how many components do we need?",
+   "file": "04_pca_pipeline.py",
+   "code": "import pandas as pd\nimport matplotlib.pyplot as plt\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.decomposition import PCA\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.model_selection import cross_val_score\n\nBASE_URL = \"https://raw.githubusercontent.com/ali2449/604_ML/main/\"\ndf = pd.read_csv(BASE_URL + \"breast_cancer_wisconsin.csv\")\nX = df.drop(columns=[\"id\", \"diagnosis\"])\ny = (df[\"diagnosis\"] == \"Malignant\").astype(int)\n\nks = [1, 2, 3, 5, 8, 10, 15, 20, 30]\nscores = [cross_val_score(make_pipeline(StandardScaler(), PCA(n_components=k), LogisticRegression(max_iter=5000)),\n                          X, y, cv=5).mean() for k in ks]\nfor k, s in zip(ks, scores):\n    print(f\"{k:>2} components -> CV accuracy {s:.3f}\")\nplt.plot(ks, scores, \"o-\"); plt.xlabel(\"PCA components\"); plt.ylabel(\"CV accuracy\")\nplt.title(\"A few components carry almost all the signal\"); plt.show()\n"
+  },
+  {
+   "id": "tsne",
+   "title": "5. t-SNE: a non-linear map of handwritten digits (about 20 seconds)",
+   "file": "05_tsne.py",
+   "code": "import matplotlib.pyplot as plt\nfrom sklearn.datasets import load_digits\nfrom sklearn.decomposition import PCA\nfrom sklearn.manifold import TSNE\n\ndigits = load_digits()\nX, y = digits.data[:800], digits.target[:800]        # 800 images of 8x8 pixels = 64 features\n\npca2 = PCA(n_components=2).fit_transform(X)\ntsne2 = TSNE(n_components=2, perplexity=30, init=\"pca\", random_state=0).fit_transform(X)\n\nfig, ax = plt.subplots(1, 2, figsize=(11, 4.5))\nfor a, Z, title in [(ax[0], pca2, \"PCA (linear)\"), (ax[1], tsne2, \"t-SNE (non-linear)\")]:\n    sc = a.scatter(Z[:, 0], Z[:, 1], c=y, cmap=\"tab10\", s=8)\n    a.set_title(title); a.set_xticks([]); a.set_yticks([])\nfig.colorbar(sc, ax=ax, label=\"digit\")\nplt.show()\nprint(\"t-SNE separates the digits far better, but its axes and distances between clusters have no meaning.\")\nprint(\"UMAP (umap-learn) is not available in the browser; use the Colab notebook for it.\")\n"
+  },
+  {
+   "id": "kernel_pca",
+   "title": "6. Kernel PCA: unrolling curved structure",
+   "file": "06_kernel_pca.py",
+   "code": "import matplotlib.pyplot as plt\nfrom sklearn.datasets import make_circles\nfrom sklearn.decomposition import PCA, KernelPCA\n\nX, y = make_circles(n_samples=400, factor=0.4, noise=0.05, random_state=0)\nlin = PCA(n_components=2).fit_transform(X)\nkpca = KernelPCA(n_components=2, kernel=\"rbf\", gamma=5).fit_transform(X)\n\nfig, ax = plt.subplots(1, 3, figsize=(12, 3.6))\nfor a, Z, t in [(ax[0], X, \"original\"), (ax[1], lin, \"linear PCA\"), (ax[2], kpca, \"RBF kernel PCA\")]:\n    a.scatter(Z[:, 0], Z[:, 1], c=y, cmap=\"coolwarm\", s=10); a.set_title(t)\nplt.tight_layout(); plt.show()\nprint(\"After kernel PCA, the first component alone separates the inner and outer circle.\")\n"
+  },
+  {
+   "id": "reconstruction",
+   "title": "7. Compression: PCA versus a small autoencoder (MLP)",
+   "file": "07_reconstruction.py",
+   "code": "import numpy as np\nimport matplotlib.pyplot as plt\nfrom sklearn.datasets import load_digits\nfrom sklearn.decomposition import PCA\nfrom sklearn.neural_network import MLPRegressor\nfrom sklearn.preprocessing import MinMaxScaler\n\nX = MinMaxScaler().fit_transform(load_digits().data)\nk = 8                                                    # compress 64 pixels to 8 numbers\n\npca = PCA(n_components=k).fit(X)\nX_pca = pca.inverse_transform(pca.transform(X))\n\nae = MLPRegressor(hidden_layer_sizes=(32, k, 32), activation=\"relu\", max_iter=300, random_state=0).fit(X, X)\nX_ae = ae.predict(X)\n\nprint(f\"Reconstruction error (MSE) with {k} numbers: PCA {np.mean((X - X_pca) ** 2):.4f}, autoencoder {np.mean((X - X_ae) ** 2):.4f}\")\nprint(\"A small, briefly trained autoencoder does not beat PCA here; non-linear compression pays off with more data and training.\")\nfig, ax = plt.subplots(3, 6, figsize=(8, 4.2))\nfor j in range(6):\n    for i, (img, lab) in enumerate([(X, \"original\"), (X_pca, \"PCA\"), (X_ae, \"autoencoder\")]):\n        ax[i, j].imshow(img[j].reshape(8, 8), cmap=\"gray_r\"); ax[i, j].axis(\"off\")\n        if j == 0: ax[i, j].set_title(lab, fontsize=9, loc=\"left\")\nplt.tight_layout(); plt.show()\n"
+  },
+  {
+   "id": "scratch",
+   "title": "Blank scratch pad: write your own code",
+   "file": "scratch.py",
+   "code": "# Write any Python here and press Run.\n# Course data files you can load with pd.read_csv(BASE_URL + \"<file name>\"):\n#   housing_sample_dataset.csv, breast_cancer_wisconsin.csv, movie_reviews.csv,\n#   data/m02_ab_test_ecommerce.csv, data/m04_messy_customers.csv,\n#   data/m07_customers.csv, data/m09_trips.csv\nBASE_URL = \"https://raw.githubusercontent.com/ali2449/604_ML/main/\"\n\nprint(\"Hello from Python in the browser!\")\n"
+  },
+  {
+   "id": "assignment",
+   "title": "Module 10B assignment starter code",
+   "file": "assignment10b_starter.py",
+   "code": "# Starter code for the Module 10B assignment.\n# Fill in every TODO, run it, then copy your work into the assignment notebook.\n# (Edits are saved in this browser only. Your submission is the notebook.)\n\nimport time\nimport numpy as np\nimport pandas as pd\nimport matplotlib.pyplot as plt\nfrom sklearn.datasets import load_digits\nfrom sklearn.model_selection import train_test_split, cross_val_score\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.decomposition import PCA, KernelPCA\nfrom sklearn.manifold import TSNE\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.neighbors import KNeighborsClassifier\nfrom sklearn.feature_selection import SelectKBest, f_classif\n\ndigits = load_digits()\nX, y = digits.data, digits.target\nprint(X.shape, \"pixel values 0 to 16\")\nfig, ax = plt.subplots(1, 10, figsize=(10, 1.3))\nfor i in range(10):\n    ax[i].imshow(X[i].reshape(8, 8), cmap=\"gray_r\"); ax[i].axis(\"off\"); ax[i].set_title(y[i])\nplt.show()\n\n\n# ============================================================\n# Task 1: PCA from scratch (20 pts)\n# ============================================================\n# 1.1 Center, covariance, eigen-decomposition\nXc = None      # TODO\ncov = None     # TODO\neigvals, eigvecs = None, None  # TODO: np.linalg.eigh(cov), then sort in descending order\n\n# 1.2 Explained variance ratio and 2-D projection\nratio = None   # TODO\nZ_manual = None  # TODO\n\n# 1.3 Compare with scikit-learn\n# TODO\n\n\n# ============================================================\n# Task 2: How many components? (20 pts)\n# ============================================================\n# 2.1 Cumulative variance\n# TODO\n\n# 2.2 Reconstructions\n# TODO: pca.inverse_transform(pca.transform(X))\n\n# 2.3 Accuracy vs number of components\nX_train, X_test, y_train, y_test = None, None, None, None  # TODO\n# TODO\n\n\n# ============================================================\n# Task 3: Map the digits in 2-D (25 pts)\n# ============================================================\n# 3.1 PCA, kernel PCA, t-SNE (time each)\n# TODO\n\n# 3.2 t-SNE perplexity 5, 30, 50\n# TODO\n\n\n# ============================================================\n# Task 4: Selection versus extraction (20 pts)\n# ============================================================\n# 4.1 Select 20 pixels and show the mask\n# TODO\n\n# 4.2 Compare accuracy: all pixels, 20 selected, 20 PCA components\n# TODO\n\n# 4.3 Training time\n# TODO\n"
+  }
+ ]
+}

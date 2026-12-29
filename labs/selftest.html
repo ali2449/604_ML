@@ -14,20 +14,26 @@
 <body>
 <h1>Python Lab self-test</h1>
 <p>Instructor tool. Runs every module's lab samples in the browser and checks that each module page loads its editor.
-Options in the address: <code>?m=1,2,3</code> picks modules, <code>&amp;slow=1</code> also runs the slow samples, <code>&amp;pages=0</code> skips the page check.</p>
+Options in the address: <code>?m=m01,m08a,m15</code> picks pages (numbers like <code>?m=1,2</code> also work), <code>&amp;slow=1</code> also runs the slow samples, <code>&amp;pages=0</code> skips the page check.</p>
 <p id="state">Starting…</p>
 <pre id="summary"></pre>
 <script>
 (function () {
   var q = new URLSearchParams(location.search);
-  var mods = (q.get("m") || "1,2,3,4,5,6,7,8,9,10,11,12,13,14,15").split(",").map(Number);
+  var ALL = "m01,m02,m03,m04,m05,m06,m07,m08a,m08b,m09,m10a,m10b,m11,m12a,m12b,m13a,m13b,m14,m15";
+  var mods = (q.get("m") || ALL).split(",").map(function (k) {
+    k = k.trim().toLowerCase();
+    if (/^\d+[ab]?$/.test(k)) k = "m" + (parseInt(k, 10) < 10 ? "0" : "") + k;
+    return k;
+  });
   var runSlow = q.get("slow") === "1", checkPages = q.get("pages") !== "0";
-  var PAGES = {1:"Module1.html",2:"Module3.html",3:"LR.html",4:"Module4.html",5:"Module5.html",6:"Module6.html",7:"Module7.html",
-               8:"Module8.html",9:"Module12.html",10:"Module9.html",11:"Module10.html",12:"PyTorch.html",13:"NLP1.html",14:"NLP2.html",15:"Project01.html"};
+  var PAGES = {m01:"Module1.html",m02:"Module3.html",m03:"LR.html",m04:"Module4.html",m05:"Module5.html",m06:"Module6.html",
+               m07:"Evaluation.html",m08a:"Module12.html",m08b:"Module8.html",m09:"ResponsibleAI.html",m10a:"Module7.html",
+               m10b:"Module9.html",m11:"TimeSeries.html",m12a:"Module10.html",m12b:"PyTorch.html",m13a:"NLP1.html",
+               m13b:"NLP2.html",m14:"MLOps.html",m15:"Project01.html"};
   var sum = document.getElementById("summary"), st = document.getElementById("state");
   var counts = { ok: 0, bad: 0, skip: 0 };
   function log(line) { sum.textContent += line + "\n"; }
-  function pad(n) { return (n < 10 ? "0" : "") + n; }
 
   var base = new URL("../", location.href).href;
   var worker = new Worker(base + "js/pylab-worker.js?v=3", { type: "module" });
@@ -80,12 +86,12 @@ Options in the address: <code>?m=1,2,3</code> picks modules, <code>&amp;slow=1</
     var r = await waitReady();
     log("Python " + (r.version || "") + " ready in " + ((performance.now() - t0) / 1000).toFixed(1) + " s");
     for (var i = 0; i < mods.length; i++) {
-      var n = mods[i], tag = "m" + pad(n);
+      var tag = mods[i];
       if (checkPages) {
-        st.textContent = "Checking page " + PAGES[n] + "…";
-        var p = await checkPage(PAGES[n]);
-        var pageOk = p.ide && p.monaco && p.samples > 0 && (p.assignment || n === 15);
-        log((pageOk ? "PAGE OK  " : "PAGE BAD ") + tag + " " + PAGES[n] + " editor=" + p.monaco + " samples=" + p.samples + " assignment=" + p.assignment);
+        st.textContent = "Checking page " + PAGES[tag] + "…";
+        var p = await checkPage(PAGES[tag]);
+        var pageOk = p.ide && p.monaco && p.samples > 0 && (p.assignment || tag === "m15");
+        log((pageOk ? "PAGE OK  " : "PAGE BAD ") + tag + " " + PAGES[tag] + " editor=" + p.monaco + " samples=" + p.samples + " assignment=" + p.assignment);
         counts[pageOk ? "ok" : "bad"]++;
       }
       var data = await (await fetch(base + "labs/" + tag + ".json", { cache: "no-cache" })).json();

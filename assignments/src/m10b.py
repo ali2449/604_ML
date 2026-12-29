@@ -1,7 +1,8 @@
 SPEC = dict(
     num=10,
+    part="B",
     file="Module9.html",
-    nb_name="Module10_Assignment.ipynb",
+    nb_name="Module10B_Assignment.ipynb",
     title="Compress, Visualize and Classify Handwritten Digits",
     points=100,
     est_time="4 to 5 hours",
@@ -100,7 +101,7 @@ X_train, X_test, y_train, y_test = None, None, None, None  # TODO
                         "Name one real dataset from your field or job where dimensionality reduction would help, and say which method you would try first."]),
     ],
     deliverables=[
-        "Your completed <code>Module10_Assignment.ipynb</code>, run from top to bottom with all outputs showing.",
+        "Your completed <code>Module10B_Assignment.ipynb</code>, run from top to bottom with all outputs showing.",
         "All written answers in the <b>Your answer</b> cells.",
         "Labeled figures: eigenvector image, cumulative variance, reconstructions, 2-D maps, pixel mask.",
     ],

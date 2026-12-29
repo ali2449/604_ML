@@ -4,29 +4,48 @@
      browser (localStorage key "iaf604-progress-v1"); nothing is sent anywhere.
    - Knowledge checks: questions come from js/quiz-bank.js.
    - Previous/next links at the bottom of each page.
-   Styles live in css/course.css. Add a new page by adding it to MODULES (or SECTIONS) below. */
+   Styles live in css/course.css. Add a new page by adding it to MODULES (or SECTIONS) below,
+   then run tools/build_nav.py. */
 (function () {
   "use strict";
   if (window.__c604nav) return;
   window.__c604nav = true;
 
+  // One entry per page. Two-part modules (8, 10, 12, 13) have one entry per part, with the same "mod" number.
   var MODULES = [
-    { id: "m01", file: "Module1.html", label: "Module 1", title: "Foundations: AI, ML, Tools, Python & Cloud", nb: "Module01_Foundations_AI_ML_Python.ipynb" },
-    { id: "m02", file: "Module3.html", label: "Module 2", title: "Statistics & Sampling for ML", nb: "Module02_Statistics_Sampling.ipynb" },
-    { id: "m03", file: "LR.html", label: "Module 3", title: "Linear Algebra & Linear Regression", nb: "Module03_Linear_Algebra_Regression.ipynb" },
-    { id: "m04", file: "Module4.html", label: "Module 4", title: "Data Cleaning & Preprocessing", nb: "Module04_Data_Cleaning_Preprocessing.ipynb" },
-    { id: "m05", file: "Module5.html", label: "Module 5", title: "Supervised Learning: Regression", nb: "Module05_Regression.ipynb" },
-    { id: "m06", file: "Module6.html", label: "Module 6", title: "Supervised Learning: Classification", nb: "Module06_Classification.ipynb" },
-    { id: "m07", file: "Module7.html", label: "Module 7", title: "Unsupervised Learning: Clustering", nb: "Module07_Clustering.ipynb" },
-    { id: "m08", file: "Module8.html", label: "Module 8", title: "Feature Selection", nb: "Module08_Feature_Selection.ipynb" },
-    { id: "m09", file: "Module12.html", label: "Module 9", title: "Feature Engineering", nb: "Module09_Feature_Engineering.ipynb" },
-    { id: "m10", file: "Module9.html", label: "Module 10", title: "Dimensionality Reduction", nb: "Module10_Dimensionality_Reduction.ipynb" },
-    { id: "m11", file: "Module10.html", label: "Module 11", title: "Simple Neural Network", nb: "Module11_Simple_Neural_Network.ipynb" },
-    { id: "m12", file: "PyTorch.html", label: "Module 12", title: "PyTorch: Regression to Neural Networks", nb: "Module12_PyTorch.ipynb" },
-    { id: "m13", file: "NLP1.html", label: "Module 13", title: "Classic NLP I: Text Preprocessing & Representation", nb: "Module13_NLP_Text_Preprocessing.ipynb" },
-    { id: "m14", file: "NLP2.html", label: "Module 14", title: "Classic NLP II: Classification, Topics & Embeddings", nb: "Module14_NLP_Classification_Topics_Embeddings.ipynb" },
-    { id: "m15", file: "Project01.html", label: "Final Project", title: "Random Forest & XGBoost", nb: "Final_Project_RF_XGBoost_Starter.ipynb", noQuiz: true }
+    { id: "m01", file: "Module1.html", label: "Module 1", title: "Foundations: AI, ML, Tools, Python & Cloud", mod: 1, nb: "Module01_Foundations_AI_ML_Python.ipynb" },
+    { id: "m02", file: "Module3.html", label: "Module 2", title: "Statistics & Sampling for ML", mod: 2, nb: "Module02_Statistics_Sampling.ipynb" },
+    { id: "m03", file: "LR.html", label: "Module 3", title: "Linear Algebra & Linear Regression", mod: 3, nb: "Module03_Linear_Algebra_Regression.ipynb" },
+    { id: "m04", file: "Module4.html", label: "Module 4", title: "Data Wrangling: SQL, Cleaning & Preprocessing", mod: 4, nb: "Module04_Data_Cleaning_Preprocessing.ipynb" },
+    { id: "m05", file: "Module5.html", label: "Module 5", title: "Supervised Learning: Regression", mod: 5, nb: "Module05_Regression.ipynb" },
+    { id: "m06", file: "Module6.html", label: "Module 6", title: "Supervised Learning: Classification", mod: 6, nb: "Module06_Classification.ipynb" },
+    { id: "m07", file: "Evaluation.html", label: "Module 7", title: "Model Evaluation, Validation & Tuning", mod: 7, nb: "Module07_Model_Evaluation_Tuning.ipynb" },
+    { id: "m08a", file: "Module12.html", label: "Module 8A", title: "Feature Engineering", mod: 8, part: "A", nb: "Module08A_Feature_Engineering.ipynb" },
+    { id: "m08b", file: "Module8.html", label: "Module 8B", title: "Feature Selection", mod: 8, part: "B", nb: "Module08B_Feature_Selection.ipynb" },
+    { id: "m09", file: "ResponsibleAI.html", label: "Module 9", title: "Interpretability, Fairness & Responsible AI", mod: 9, nb: "Module09_Interpretability_Fairness.ipynb" },
+    { id: "m10a", file: "Module7.html", label: "Module 10A", title: "Clustering", mod: 10, part: "A", nb: "Module10A_Clustering.ipynb" },
+    { id: "m10b", file: "Module9.html", label: "Module 10B", title: "Dimensionality Reduction", mod: 10, part: "B", nb: "Module10B_Dimensionality_Reduction.ipynb" },
+    { id: "m11", file: "TimeSeries.html", label: "Module 11", title: "Time Series & Forecasting", mod: 11, nb: "Module11_Time_Series_Forecasting.ipynb" },
+    { id: "m12a", file: "Module10.html", label: "Module 12A", title: "A Simple Neural Network", mod: 12, part: "A", nb: "Module12A_Simple_Neural_Network.ipynb" },
+    { id: "m12b", file: "PyTorch.html", label: "Module 12B", title: "PyTorch: Regression to Neural Networks", mod: 12, part: "B", nb: "Module12B_PyTorch.ipynb" },
+    { id: "m13a", file: "NLP1.html", label: "Module 13A", title: "Text Preprocessing & Representation", mod: 13, part: "A", nb: "Module13A_NLP_Text_Preprocessing.ipynb" },
+    { id: "m13b", file: "NLP2.html", label: "Module 13B", title: "Text Classification, Topics & Embeddings", mod: 13, part: "B", nb: "Module13B_NLP_Classification_Topics_Embeddings.ipynb" },
+    { id: "m14", file: "MLOps.html", label: "Module 14", title: "Deployment, MLOps & Communicating Results", mod: 14, nb: "Module14_Deployment_MLOps_Communication.ipynb" },
+    { id: "m15", file: "Project01.html", label: "Final Project", title: "End-to-End Clinical Prediction: Random Forest & XGBoost", mod: 15, nb: "Final_Project_RF_XGBoost_Starter.ipynb", noQuiz: true }
   ];
+  // Titles of the two-part modules (one-page modules use their page title).
+  var GROUP_TITLES = { 8: "Feature Engineering & Selection", 10: "Unsupervised Learning: Clustering & Dimensionality Reduction",
+    12: "Neural Networks & PyTorch", 13: "Text Analytics with Classic NLP" };
+  var GROUPS = [];
+  MODULES.forEach(function (m) {
+    var g = GROUPS.length ? GROUPS[GROUPS.length - 1] : null;
+    if (!g || g.mod !== m.mod) {
+      g = { mod: m.mod, label: m.mod === 15 ? "Final Project" : "Module " + m.mod, title: GROUP_TITLES[m.mod] || m.title, pages: [], first: m };
+      GROUPS.push(g);
+    }
+    g.pages.push(m);
+    m.group = g;
+  });
   var SECTIONS = [
     "Statistics as ML Foundation",
     "Descriptive Statistics",
@@ -39,7 +58,7 @@
   ];
   var SEC_FILES = SECTIONS.map(function (_, i) { return "Module3_section" + (i + 1) + ".html"; });
   var KEY = "iaf604-progress-v1";
-  var HAS_OWN_QUIZ = { m08: 1, m09: 1, m10: 1, m13: 1, m14: 1 };
+  var HAS_OWN_QUIZ = { m08a: 1, m08b: 1, m10b: 1, m13a: 1, m13b: 1 };
 
   /* ---------- where are we ---------- */
   var me = document.currentScript;
@@ -75,20 +94,32 @@
     for (var k in q.a) if (q.a[k] && q.a[k].ok) ok++;
     return ok;
   }
-  function pagesOf(m) { return m.id === "m02" ? [m.file].concat(SEC_FILES) : [m.file]; }
-  function modPct(m) {
-    var pages = pagesOf(m), d = 0;
+  function pagesOf(g) {
+    var out = [];
+    g.pages.forEach(function (m) { out.push(m.file); if (m.id === "m02") out = out.concat(SEC_FILES); });
+    return out;
+  }
+  // Progress of a module (a group of one or two pages): half pages marked complete, half knowledge-check answers.
+  function modPct(g) {
+    var pages = pagesOf(g), d = 0;
     pages.forEach(function (f) { if (store.done[f]) d++; });
     var pagePart = d / pages.length;
-    if (m.noQuiz) return pagePart;
+    if (g.first.noQuiz) return pagePart;
+    var qs = 0;
+    g.pages.forEach(function (m) { var q = store.quiz[m.id]; qs += q && q.n ? Math.min(1, quizOk(m.id) / q.n) : 0; });
+    return pagePart * 0.5 + (qs / g.pages.length) * 0.5;
+  }
+  function pagePct(m) {
+    var pages = m.id === "m02" ? [m.file].concat(SEC_FILES) : [m.file], d = 0;
+    pages.forEach(function (f) { if (store.done[f]) d++; });
+    if (m.noQuiz) return d / pages.length;
     var q = store.quiz[m.id];
-    var quizPart = q && q.n ? Math.min(1, quizOk(m.id) / q.n) : 0;
-    return pagePart * 0.5 + quizPart * 0.5;
+    return (d / pages.length) * 0.5 + (q && q.n ? Math.min(1, quizOk(m.id) / q.n) : 0) * 0.5;
   }
   function overall() {
     var s = 0, full = 0;
-    MODULES.forEach(function (m) { var p = modPct(m); s += p; if (p >= 0.999) full++; });
-    return { pct: s / MODULES.length, full: full };
+    GROUPS.forEach(function (g) { var p = modPct(g); s += p; if (p >= 0.999) full++; });
+    return { pct: s / GROUPS.length, full: full };
   }
   function pc(x) { return Math.round(x * 100) + "%"; }
 
@@ -167,7 +198,7 @@
     var o = overall();
     setBar(dBar, o.pct);
     dPctTxt.textContent = pc(o.pct);
-    dSub.textContent = o.full + " of " + MODULES.length + " modules complete. A module is complete when its page is marked done and every knowledge-check question is answered correctly.";
+    dSub.textContent = o.full + " of " + GROUPS.length + " modules complete (14 modules and the final project). A module is complete when its pages are marked done and every knowledge-check question is answered correctly.";
   });
 
   var nav = el("nav", { "aria-label": "All course pages" });
@@ -175,19 +206,37 @@
   var homeA = el("a", { href: "index.html" }, [el("span", { cls: "c604-ml" }, [el("b", { text: "Start here" }), el("span", { text: "Course home" })])]);
   if (isHome) homeA.setAttribute("aria-current", "page");
   list.appendChild(el("li", null, [homeA]));
-  MODULES.forEach(function (m) {
+  GROUPS.forEach(function (g) {
+    var m = g.first;
     var st = el("span", { cls: "c604-st" });
-    var a = el("a", { href: m.file }, [el("span", { cls: "c604-ml" }, [el("b", { text: m.label }), el("span", { text: m.title })]), st]);
-    if (m.file === file) a.setAttribute("aria-current", "page");
+    var a = el("a", { href: m.file }, [el("span", { cls: "c604-ml" }, [el("b", { text: g.label }), el("span", { text: g.title })]), st]);
+    if (g.pages.length === 1 && m.file === file) a.setAttribute("aria-current", "page");
     var li = el("li", null, [a]);
     var mb = bar();
     updaters.push(function () {
-      var p = modPct(m);
+      var p = modPct(g);
       st.textContent = "";
       if (p >= 0.999) st.appendChild(el("span", { cls: "c604-ok", text: "✓ Done" }));
       else { setBar(mb, p); st.appendChild(mb); st.appendChild(el("span", { text: pc(p) })); }
-      a.setAttribute("aria-label", m.label + ": " + m.title + ", " + (p >= 0.999 ? "complete" : pc(p) + " complete"));
+      a.setAttribute("aria-label", g.label + ": " + g.title + ", " + (p >= 0.999 ? "complete" : pc(p) + " complete"));
     });
+    if (g.pages.length > 1) {
+      var psub = el("ul", { cls: "c604-sub", "aria-label": g.label + " parts" });
+      g.pages.forEach(function (pg) {
+        var mark = el("span", { cls: "c604-st" });
+        var pa = el("a", { href: pg.file }, [el("span", { cls: "c604-ml" }, [el("span", { text: "Part " + pg.part + ": " + pg.title })]), mark]);
+        if (pg.file === file) pa.setAttribute("aria-current", "page");
+        updaters.push(function () {
+          var p = pagePct(pg);
+          mark.textContent = "";
+          if (p >= 0.999) mark.appendChild(el("span", { cls: "c604-ok", text: "✓" }));
+          else if (p > 0) mark.appendChild(el("span", { text: pc(p) }));
+          pa.setAttribute("aria-label", pg.label + ": " + pg.title + ", " + (p >= 0.999 ? "complete" : pc(p) + " complete"));
+        });
+        psub.appendChild(el("li", null, [pa]));
+      });
+      li.appendChild(psub);
+    }
     if (m.id === "m02") {
       var sub = el("ul", { cls: "c604-sub", "aria-label": "Module 2 sections" });
       SECTIONS.forEach(function (t, i) {
@@ -289,16 +338,16 @@
     updaters.push(function () {
       var o = overall();
       setBar(hBar, o.pct);
-      hTxt.textContent = pc(o.pct) + " · " + o.full + " of " + MODULES.length + " modules complete";
+      hTxt.textContent = pc(o.pct) + " · " + o.full + " of " + GROUPS.length + " modules complete";
       hNote.textContent = noteText();
     });
-    MODULES.forEach(function (m) {
-      var card = document.querySelector('ol.modules a[href="' + m.file + '"]');
+    GROUPS.forEach(function (g) {
+      var card = document.querySelector('ol.modules a.c604-card[href="' + g.first.file + '"]') || document.querySelector('ol.modules a[href="' + g.first.file + '"]');
       if (!card) return;
       var cb = bar(), ct = el("span");
       card.appendChild(el("span", { cls: "c604-cardprog" }, [cb, ct]));
       updaters.push(function () {
-        var p = modPct(m);
+        var p = modPct(g);
         setBar(cb, p);
         ct.textContent = p >= 0.999 ? "✓ Complete" : (p > 0 ? pc(p) + " done" : "Not started");
       });
@@ -350,7 +399,7 @@
       el("span", { cls: "c604-small", text: cur.noQuiz ? "Mark it complete to update your course progress." : (secNo ? "Mark it complete to update your Module 2 progress. The Module 2 knowledge check is on the overview page." : "Mark it complete, then check what you learned with the questions below.") })
     ]),
     doneBtn,
-    el("div", { cls: "c604-mp" }, [el("span", { text: cur.label + " progress" }), mpBar, mpTxt])
+    el("div", { cls: "c604-mp" }, [el("span", { text: cur.group.label + " progress" }), mpBar, mpTxt])
   ]);
   doneBtn.addEventListener("click", function () {
     if (store.done[file]) delete store.done[file]; else store.done[file] = Date.now();
@@ -361,7 +410,7 @@
     doneBtn.textContent = d ? "✓ Completed (tap to undo)" : "Mark as complete";
     doneBtn.setAttribute("aria-pressed", d ? "true" : "false");
     doneBtn.classList.toggle("c604-on", d);
-    var p = modPct(cur);
+    var p = modPct(cur.group);
     setBar(mpBar, p);
     mpTxt.textContent = pc(p);
   });

@@ -1,7 +1,8 @@
 SPEC = dict(
     num=13,
+    part="A",
     file="NLP1.html",
-    nb_name="Module13_Assignment.ipynb",
+    nb_name="Module13A_Assignment.ipynb",
     title="Build a Text Preprocessing Pipeline and a Review Search Engine",
     points=100,
     est_time="4 to 5 hours",
@@ -114,7 +115,7 @@ def more_like_this(i, k=5):
              questions=["Where does your search engine fail? Give an example query and explain the limitation of word-count methods it exposes."]),
     ],
     deliverables=[
-        "Your completed <code>Module13_Assignment.ipynb</code>, run from top to bottom with all outputs showing.",
+        "Your completed <code>Module13A_Assignment.ipynb</code>, run from top to bottom with all outputs showing.",
         "The vocabulary-size table, the TF-IDF check, and search results for three queries.",
         "All written answers in the <b>Your answer</b> cells.",
     ],

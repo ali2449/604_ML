@@ -1,4 +1,5 @@
-/* IAF 604 knowledge-check questions, one list per module (m01 = Module 1 ... m14 = Module 14).
+/* IAF 604 knowledge-check questions, one list per page (m01 = Module 1 ... m14 = Module 14; two-part modules have
+   m08a/m08b, m10a/m10b, m12a/m12b and m13a/m13b).
    Multiple choice: { q: question, o: [options], a: index of the right option, e: explanation }
    Numeric:         { q: question, n: right answer, tol: allowed difference, e: explanation }
    Rendered by js/course-nav.js in the "Check your knowledge" box on each module page. */
@@ -29,7 +30,10 @@ window.C604_QUIZ = {
       n: 14, tol: 0, e: "range(4) gives 0, 1, 2, 3. Their squares are 0, 1, 4, 9, and 0 + 1 + 4 + 9 = 14." },
     { q: "What does the cloud add for ML that a single laptop usually cannot?",
       o: ["A nicer code editor", "Scalable compute such as GPUs, large storage and managed services to train and deploy models", "Automatic correct answers", "A way to skip data cleaning"],
-      a: 1, e: "Cloud platforms rent compute, storage and managed ML/MLOps services on demand, which matters once data or models outgrow one machine." }
+      a: 1, e: "Cloud platforms rent compute, storage and managed ML/MLOps services on demand, which matters once data or models outgrow one machine." },
+    { q: "A model predicts 30-day readmission at discharge. Which feature should NOT be used?",
+      o: ["Number of medications at discharge", "Length of stay", "Number of ED visits in the 30 days after discharge", "Admissions in the prior year"],
+      a: 2, e: "ED visits after discharge are not known at prediction time. Using them is target leakage: great test scores, useless in practice." }
   ],
 
   m02: [
@@ -168,6 +172,64 @@ window.C604_QUIZ = {
   ],
 
   m07: [
+    { q: "A readmission model reaches 84% accuracy on data where 16% of discharges are readmitted. What can you conclude?",
+      o: ["The model is excellent", "Nothing yet: predicting 'no' for everyone already gives 84% accuracy", "The model is calibrated", "The model has no leakage"],
+      a: 1, e: "With 16% prevalence, the do-nothing baseline is 84% accurate. Compare with the baseline and use PR-AUC, precision and recall instead." },
+    { q: "Patients appear several times in a discharge dataset. Which split keeps the test score honest about new patients?",
+      o: ["A random split of rows", "A split grouped by patient, so each patient is only in train or only in test", "Sorting by patient ID and taking the first 80%", "Stratifying on the readmission label only"],
+      a: 1, e: "A grouped split (GroupKFold, StratifiedGroupKFold, GroupShuffleSplit) stops the model from scoring well by recognizing patients it saw in training." },
+    { q: "A feature is each patient's readmission rate computed over all of their stays. Why does a correct grouped or time-based split not fix the problem?",
+      o: ["Because the split is too small", "Because the feature itself contains the label (target leakage); only building it from data before the prediction time fixes it", "Because grouped splits are only for regression", "It does fix it"],
+      a: 1, e: "Target leakage lives inside the feature. Rebuild features point-in-time: only information recorded before discharge." },
+    { q: "Why should scaling and imputation be inside the Pipeline that you cross-validate?",
+      o: ["It runs faster", "So they are fitted on the training folds only, which keeps the CV score free of preprocessing leakage", "Because StandardScaler cannot be used alone", "So the model needs fewer features"],
+      a: 1, e: "Any step that learns from data (means, medians, categories, selected features) must be learned without seeing the validation fold." },
+    { q: "Of 1,000 discharges, 160 are readmitted. A model flags 200 patients and 80 of them are readmitted. What is its precision?",
+      n: 0.4, tol: 0.001, e: "Precision = TP / flagged = 80 / 200 = 0.40." },
+    { q: "Same model: 160 readmissions, 80 of them flagged. What is the recall?",
+      n: 0.5, tol: 0.001, e: "Recall = TP / all positives = 80 / 160 = 0.50." },
+    { q: "What does a random (no-skill) model score on PR-AUC (average precision)?",
+      o: ["0.5", "0", "About the prevalence of the positive class", "1"],
+      a: 2, e: "A random ranking has precision equal to the base rate at every recall level, so its PR-AUC is about the prevalence (0.16 here)." },
+    { q: "A model trained with class_weight='balanced' has the same AUC as the plain model but predicts an average risk of 0.43 when the real rate is 0.16. What is wrong?",
+      o: ["Nothing", "Its ranking is worse", "Its probabilities are miscalibrated (too high), so they cannot be read as risks or compared with a cost threshold", "It is overfitting"],
+      a: 2, e: "Class weights shift probabilities. AUC only measures ranking. Recalibrate (CalibratedClassifierCV) or train without weights and move the threshold." },
+    { q: "A program costs $400 per patient and prevents 25% of readmissions that cost $12,000. Above what calibrated risk does enrolling a patient pay off?",
+      n: 0.133, tol: 0.002, e: "Benefit = p × 0.25 × 12,000 = 3,000p. Enroll when 3,000p > 400, so p > 400 / 3,000 ≈ 0.133." },
+    { q: "The bootstrap 95% CI for the AUC difference between two models is −0.013 to 0.037. What should you do?",
+      o: ["Pick the model with the higher AUC: it is better", "Treat them as tied on this test set and prefer the simpler, easier-to-explain model", "Retune on the test set until the interval excludes 0", "Report only the higher AUC"],
+      a: 1, e: "The interval includes 0, so the data cannot tell them apart. Simpler models are cheaper to explain, run and monitor." }
+  ],
+
+  m09: [
+    { q: "A logistic regression coefficient on a standardized feature is 0.30. What is the odds ratio for a one-standard-deviation increase?",
+      n: 1.35, tol: 0.01, e: "Odds ratio = e^0.30 ≈ 1.35: the odds are multiplied by 1.35." },
+    { q: "A patient's risk is 0.20 (odds 0.25). An odds ratio of 1.35 applies. What is the new risk? (Three decimals.)",
+      n: 0.252, tol: 0.002, e: "New odds = 0.25 × 1.35 = 0.3375; risk = 0.3375 / 1.3375 ≈ 0.252." },
+    { q: "How is permutation importance computed?",
+      o: ["From the number of times a tree splits on the feature", "By shuffling one feature in held-out data and measuring how much the score drops", "By removing the feature and retraining", "From the size of the coefficient"],
+      a: 1, e: "Shuffling breaks the feature's link to the outcome. A big drop on held-out data means the model relies on that feature." },
+    { q: "Two features are strongly correlated. What can permutation importance show for each of them?",
+      o: ["Both look very important", "Both can look unimportant, because when one is shuffled the other still carries the signal", "It always splits the importance exactly in half", "It cannot be computed"],
+      a: 1, e: "Correlated features substitute for each other, so shuffling one at a time costs little. Group them or interpret with care." },
+    { q: "Three patients have risks 0.10, 0.20 and 0.30. Setting everyone's hemoglobin to 9 gives 0.16, 0.29 and 0.41. What is the partial dependence value at 9? (Three decimals.)",
+      n: 0.287, tol: 0.002, e: "Average of the three predictions: (0.16 + 0.29 + 0.41) / 3 ≈ 0.287." },
+    { q: "Scores: no features 0.10; anemia only 0.18; heart failure only 0.20; both 0.34. What is the Shapley value of anemia?",
+      n: 0.11, tol: 0.001, e: "Anemia first adds 0.08; anemia second adds 0.34 − 0.20 = 0.14. Average = 0.11." },
+    { q: "Which statement about SHAP values is true?",
+      o: ["They show causal effects of each feature", "Baseline plus the sum of a patient's SHAP values equals the model's output for that patient", "They are the same as permutation importance", "They only work for linear models"],
+      a: 1, e: "SHAP values are additive explanations of the model's output. They explain the model, not causes in the world." },
+    { q: "Group A: 100 patients, 20 readmitted. The model flags 25, of whom 15 are readmitted. What is group A's true positive rate?",
+      n: 0.75, tol: 0.001, e: "TPR = flagged and readmitted / readmitted = 15 / 20 = 0.75." },
+    { q: "Race is not a feature in a model. Why can its predictions still differ by race?",
+      o: ["They cannot", "Other features such as area deprivation or insurance act as proxies, base rates differ, and data quality or the label may differ by group", "Because scikit-learn adds race automatically", "Only because of random noise"],
+      a: 1, e: "Proxies, different base rates, missing data and label bias all pass group differences into predictions. Audit with group metrics." },
+    { q: "What did Obermeyer et al. (2019) find about a widely used health algorithm?",
+      o: ["It used race directly", "It predicted health-care costs as a stand-in for health needs, which under-estimated the needs of Black patients", "It was perfectly fair", "It used too few features"],
+      a: 1, e: "Less had historically been spent on Black patients with the same illness, so cost was a biased label. Choosing what you predict is a fairness decision." }
+  ],
+
+  m10a: [
     { q: "How does clustering differ from classification?",
       o: ["Clustering needs more labels", "Clustering has no labels; it groups similar points on its own", "Clustering only works on text", "There is no difference"],
       a: 1, e: "Clustering is unsupervised: it discovers structure without a target column." },
@@ -195,7 +257,7 @@ window.C604_QUIZ = {
       a: 1, e: "DBSCAN uses one ε for all clusters. HDBSCAN builds a hierarchy over densities and keeps the most stable clusters." }
   ],
 
-  m08: [
+  m08b: [
     { q: "What does VarianceThreshold remove?",
       o: ["Features that are constant or nearly constant", "Features with high variance", "Rows with missing values", "Features correlated with the target"],
       a: 0, e: "A feature that barely changes carries almost no information. This filter needs no target." },
@@ -221,7 +283,7 @@ window.C604_QUIZ = {
       a: 0, e: "It scores each feature on its own with a statistical test and keeps the top k, without training the final model." }
   ],
 
-  m09: [
+  m08a: [
     { q: "PolynomialFeatures(degree=2, include_bias=False) is applied to 3 features. How many columns come out?",
       n: 9, tol: 0, e: "3 original + 3 squares + 3 pairwise products (ab, ac, bc) = 9." },
     { q: "Hour of day is encoded as cos(2π × hour / 24). What is the value for hour = 12?",
@@ -244,7 +306,7 @@ window.C604_QUIZ = {
       a: 1, e: "The model stays linear in its coefficients but can bend along x. Trees find such curves on their own; linear models need the help." }
   ],
 
-  m10: [
+  m10b: [
     { q: "PCA gives eigenvalues 5, 3, 1 and 1. What share of the variance does the first component explain?",
       n: 0.5, tol: 0.001, e: "5 / (5 + 3 + 1 + 1) = 5 / 10 = 0.5." },
     { q: "With those eigenvalues (5, 3, 1, 1), how many components do you need to keep at least 80% of the variance?",
@@ -269,6 +331,36 @@ window.C604_QUIZ = {
   ],
 
   m11: [
+    { q: "Why must you not use ordinary shuffled K-fold cross-validation on a time series forecast?",
+      o: ["It is too slow", "Shuffled folds train on days after the ones they test on, so the score uses the future", "K-fold only works for classification", "It gives too few folds"],
+      a: 1, e: "Use TimeSeriesSplit or a rolling-origin backtest: always train on the past and validate on the next block." },
+    { q: "Actual visits 200, 180, 220; forecasts 190, 190, 200. What is the MAE? (One decimal.)",
+      n: 13.3, tol: 0.05, e: "Errors 10, −10, 20; MAE = (10 + 10 + 20) / 3 = 13.3." },
+    { q: "Same numbers. What is the RMSE? (One decimal.)",
+      n: 14.1, tol: 0.05, e: "RMSE = √((100 + 100 + 400) / 3) = √200 ≈ 14.1." },
+    { q: "A forecast has MASE 0.9. What does that mean?",
+      o: ["It is 90% accurate", "Its MAE is 90% of the MAE of the seasonal naive benchmark, so it is about 10% better", "It is worse than the naive forecast", "It explains 90% of the variance"],
+      a: 1, e: "MASE scales the MAE by a simple benchmark's MAE. Below 1 means better than the benchmark." },
+    { q: "What is the seasonal naive forecast for next Monday, made from daily data with a weekly season?",
+      o: ["Yesterday's value", "Last Monday's value", "The average of all days", "Zero"],
+      a: 1, e: "Seasonal naive repeats the value from one season earlier: the same weekday last week." },
+    { q: "Simple exponential smoothing with α = 0.3: the level is 200 and 230 visits are observed. What is the new level?",
+      n: 209, tol: 0.01, e: "0.3 × 230 + 0.7 × 200 = 69 + 140 = 209." },
+    { q: "You forecast 14 days ahead with an ML model. Which feature causes leakage?",
+      o: ["Visits 14 days earlier", "Day of week", "Yesterday's visits (lag 1)", "A holiday flag"],
+      a: 2, e: "Fourteen days ahead, yesterday's value is unknown for most target days. Lags must be at least as long as the horizon." },
+    { q: "Why use sin and cos of the day of the year as features?",
+      o: ["To make the model faster", "To encode the yearly cycle smoothly, so December 31 is next to January 1", "To remove the trend", "They replace lag features"],
+      a: 1, e: "Fourier terms describe a smooth yearly wave; a plain day number would put Dec 31 and Jan 1 far apart." },
+    { q: "An 80% prediction interval contains the actual value on 61 of 92 test days. What is its coverage, and what does it suggest?",
+      o: ["66%: the interval is too narrow", "80%: as promised", "92%: too wide", "Coverage cannot be computed"],
+      a: 0, e: "61 / 92 ≈ 66%, well below 80%: the interval underestimates uncertainty, often because the test period has unusual events." },
+    { q: "STL with period 7 splits daily visits into which parts?",
+      o: ["Mean, median and mode", "Trend, weekly seasonal and remainder", "Train, validation and test", "Lags 1 to 7"],
+      a: 1, e: "STL decomposes a series into trend + seasonal (here weekly) + remainder (noise)." }
+  ],
+
+  m12a: [
     { q: "What is ReLU(−2.5)?",
       n: 0, tol: 0.001, e: "ReLU(z) = max(0, z), so any negative input becomes 0." },
     { q: "A neuron has weights [0.5, −1], bias 0.5 and input [2, 1]. What is z = w·x + b?",
@@ -294,7 +386,7 @@ window.C604_QUIZ = {
       a: 1, e: "Multiplying many small sigmoid slopes makes early layers learn very slowly. ReLU's slope is 1 for positive inputs." }
   ],
 
-  m12: [
+  m12b: [
     { q: "What does loss.backward() do in PyTorch?",
       o: ["Updates the weights", "Computes gradients and stores them in each parameter's .grad", "Resets the model", "Loads the data"],
       a: 1, e: "Autograd fills .grad. The optimizer's step() then uses those gradients to update the weights." },
@@ -318,7 +410,7 @@ window.C604_QUIZ = {
       n: 1.95, tol: 0.001, e: "w ← w − lr × grad = 2 − 0.1 × 0.5 = 1.95." }
   ],
 
-  m13: [
+  m13a: [
     { q: "The sentence \"the movie was not good\" has 5 tokens. How many word bigrams does it have?",
       n: 4, tol: 0, e: "n tokens give n − 1 bigrams: the movie, movie was, was not, not good." },
     { q: "Using idf = log10(N / df), a term appears in 2 of 10 documents. What is its idf? (Two decimals.)",
@@ -341,7 +433,7 @@ window.C604_QUIZ = {
       a: 1, e: "That long tail is why vocabularies are huge, most words are rare and pruning rare terms barely hurts." }
   ],
 
-  m14: [
+  m13b: [
     { q: "P(spam) = 0.4, P(\"free\" | spam) = 0.5 and P(\"free\" | ham) = 0.1. What is P(spam | \"free\")? (Two decimals.)",
       n: 0.769, tol: 0.01, e: "Numerator 0.4 × 0.5 = 0.2. Evidence 0.2 + 0.6 × 0.1 = 0.26. Posterior 0.2 / 0.26 ≈ 0.77." },
     { q: "With add-one smoothing, a word never seen in a class (count 0) whose class has 100 word tokens, with a vocabulary of 50 words, gets what probability? (Four decimals.)",
@@ -364,5 +456,37 @@ window.C604_QUIZ = {
     { q: "What idea is word2vec built on?",
       o: ["Words that appear in similar contexts get similar vectors", "Each word gets a random vector", "Words are sorted alphabetically", "Only word length matters"],
       a: 0, e: "Predicting a word from its neighbors (or the reverse) gives vectors where related words sit close together, enabling analogies like king − man + woman ≈ queen." }
+  ],
+
+  m14: [
+    { q: "A readmission model scores yesterday's discharges every morning and writes a ranked list for the care team. What kind of deployment is this?",
+      o: ["Real-time API scoring", "Batch scoring", "Federated learning", "Online training"],
+      a: 1, e: "A scheduled job that scores a group of records at once is batch scoring, the most common pattern for worklists and outreach." },
+    { q: "Why save the whole scikit-learn Pipeline instead of only the fitted model?",
+      o: ["It is smaller", "So production runs exactly the preprocessing that was validated, avoiding training/serving skew", "Because joblib cannot save models", "To hide the code"],
+      a: 1, e: "Re-coding imputation, scaling and encoding elsewhere is a classic source of silent errors." },
+    { q: "Which item does NOT belong in a model's saved metadata?",
+      o: ["Training data dates and a data fingerprint", "Package versions", "The database password used to pull the data", "The threshold and training metrics"],
+      a: 2, e: "Secrets never go in code, metadata or Git. Use a secrets manager or environment variables." },
+    { q: "Training shares in three bins are 0.3, 0.4, 0.3; this month's are 0.2, 0.4, 0.4. What is the PSI? (Three decimals.)",
+      n: 0.070, tol: 0.003, e: "(0.2−0.3)·ln(0.2/0.3) + 0 + (0.4−0.3)·ln(0.4/0.3) = 0.041 + 0.029 ≈ 0.070, which is stable (below 0.1)." },
+    { q: "In July, creatinine PSI jumps to 0.8 because one lab started reporting µmol/L instead of mg/dL. What kind of problem is it, and where is the fix?",
+      o: ["Concept drift; retrain the model", "Data drift from a data-quality change; fix the units in the ingestion pipeline and add a test", "Label delay; wait 30 days", "Overfitting; add regularization"],
+      a: 1, e: "The patients did not change, the data did. Fix it where the data enter, and add a validation rule so it is caught next time." },
+    { q: "A new heart failure clinic lowers readmissions, so heart failure patients are now readmitted less often than the model predicts. What is this called?",
+      o: ["Data leakage", "Concept drift", "Label leakage", "Class imbalance"],
+      a: 1, e: "The relationship between inputs and outcome changed. Recalibrate or retrain on recent data and explain the change to users." },
+    { q: "Why can you not compute the readmission model's AUC for yesterday's discharges today?",
+      o: ["AUC needs at least a year of data", "The label (readmitted within 30 days) is known only 30 days later", "AUC cannot be computed on new data", "The model has no probabilities"],
+      a: 1, e: "Label delay: monitor inputs and outputs daily, and performance once labels arrive." },
+    { q: "Which test checks a clinical assumption rather than only the code?",
+      o: ["The model file loads", "Scores are between 0 and 1", "More comorbidity never lowers the predicted risk", "The output has one row per input"],
+      a: 2, e: "Tests of expected direction catch models that learned something implausible, for example after a data error." },
+    { q: "Which opening line is best for a one-page summary to hospital leadership?",
+      o: ["Our logistic regression achieved a ROC-AUC of 0.76 with a Brier score of 0.12", "The risk list lets the care team reach almost 3 times as many future readmissions per call; we recommend making it standard", "We used scikit-learn 1.6 and pandas 2.2", "Here are 14 charts of our results"],
+      a: 1, e: "Bottom line up front, in the audience's units, with a recommendation. Technical metrics go in the appendix." },
+    { q: "What is a champion-challenger comparison?",
+      o: ["Two analysts compete for a promotion", "A retrained model (challenger) is compared with the current model (champion) on the same recent data before it replaces it", "Comparing two hospitals", "A fairness test"],
+      a: 1, e: "Never replace a production model without showing on the same data that the new version is better and safe." }
   ]
 };

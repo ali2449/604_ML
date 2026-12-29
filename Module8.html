@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Module 8: Feature Selection — Full Course Module with DataFrame Comparisons</title>
+  <title>Module 8B: Feature Selection — Full Course Module with DataFrame Comparisons</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
@@ -95,24 +95,24 @@
     .badge-success { background: var(--success); color: #000; padding: 4px 8px; border-radius: 20px; font-size: 12px; }
     .badge-danger { background: var(--danger); color: white; padding: 4px 8px; border-radius: 20px; font-size: 12px; }
   </style>
-  <script src="js/course-nav.js?v=8" defer></script>
-  <link rel="stylesheet" href="css/course.css?v=8">
+  <script src="js/course-nav.js?v=9" defer></script>
+  <link rel="stylesheet" href="css/course.css?v=9">
 </head>
 <body data-theme="night">
 <!-- c604-nav:start -->
 <div class="c604-top c604-static" aria-label="Course navigation">
 <details class="c604-smenu"><summary class="c604-menubtn"><span class="c604-burger" aria-hidden="true"></span><span>Menu</span></summary>
-<nav aria-label="All course pages"><ul><li><a href="index.html">Course home</a></li><li><a href="Module1.html"><b>Module 1</b> Foundations: AI, ML, Tools, Python &amp; Cloud</a></li><li><a href="Module3.html"><b>Module 2</b> Statistics &amp; Sampling for ML</a><ul><li><a href="Module3_section1.html">1. Statistics as ML Foundation</a></li><li><a href="Module3_section2.html">2. Descriptive Statistics</a></li><li><a href="Module3_section3.html">3. A/B Testing</a></li><li><a href="Module3_section4.html">4. Outlier Detection</a></li><li><a href="Module3_section5.html">5. Sampling Techniques</a></li><li><a href="Module3_section6.html">6. Interactive Python Notebook</a></li><li><a href="Module3_section7.html">7. Sampling &amp; A/B Testing in Python</a></li><li><a href="Module3_section8.html">8. Case Study: E-commerce</a></li></ul></li><li><a href="LR.html"><b>Module 3</b> Linear Algebra &amp; Linear Regression</a></li><li><a href="Module4.html"><b>Module 4</b> Data Cleaning &amp; Preprocessing</a></li><li><a href="Module5.html"><b>Module 5</b> Supervised Learning: Regression</a></li><li><a href="Module6.html"><b>Module 6</b> Supervised Learning: Classification</a></li><li><a href="Module7.html"><b>Module 7</b> Unsupervised Learning: Clustering</a></li><li><a href="Module8.html" aria-current="page"><b>Module 8</b> Feature Selection</a></li><li><a href="Module12.html"><b>Module 9</b> Feature Engineering</a></li><li><a href="Module9.html"><b>Module 10</b> Dimensionality Reduction</a></li><li><a href="Module10.html"><b>Module 11</b> Simple Neural Network</a></li><li><a href="PyTorch.html"><b>Module 12</b> PyTorch: Regression to Neural Networks</a></li><li><a href="NLP1.html"><b>Module 13</b> Classic NLP I: Text Preprocessing &amp; Representation</a></li><li><a href="NLP2.html"><b>Module 14</b> Classic NLP II: Classification, Topics &amp; Embeddings</a></li><li><a href="Project01.html"><b>Final Project</b> Random Forest &amp; XGBoost</a></li></ul></nav></details>
-<a class="c604-brand" href="index.html">IAF 604</a><span class="c604-where"><b>Module 8</b><i>: Feature Selection</i></span>
+<nav aria-label="All course pages"><ul><li><a href="index.html">Course home</a></li><li><a href="Module1.html"><b>Module 1</b> Foundations: AI, ML, Tools, Python &amp; Cloud</a></li><li><a href="Module3.html"><b>Module 2</b> Statistics &amp; Sampling for ML</a><ul><li><a href="Module3_section1.html">1. Statistics as ML Foundation</a></li><li><a href="Module3_section2.html">2. Descriptive Statistics</a></li><li><a href="Module3_section3.html">3. A/B Testing</a></li><li><a href="Module3_section4.html">4. Outlier Detection</a></li><li><a href="Module3_section5.html">5. Sampling Techniques</a></li><li><a href="Module3_section6.html">6. Interactive Python Notebook</a></li><li><a href="Module3_section7.html">7. Sampling &amp; A/B Testing in Python</a></li><li><a href="Module3_section8.html">8. Case Study: E-commerce</a></li></ul></li><li><a href="LR.html"><b>Module 3</b> Linear Algebra &amp; Linear Regression</a></li><li><a href="Module4.html"><b>Module 4</b> Data Wrangling: SQL, Cleaning &amp; Preprocessing</a></li><li><a href="Module5.html"><b>Module 5</b> Supervised Learning: Regression</a></li><li><a href="Module6.html"><b>Module 6</b> Supervised Learning: Classification</a></li><li><a href="Evaluation.html"><b>Module 7</b> Model Evaluation, Validation &amp; Tuning</a></li><li><a href="Module12.html"><b>Module 8</b> Feature Engineering &amp; Selection</a><ul><li><a href="Module12.html">Part A: Feature Engineering</a></li><li><a href="Module8.html" aria-current="page">Part B: Feature Selection</a></li></ul></li><li><a href="ResponsibleAI.html"><b>Module 9</b> Interpretability, Fairness &amp; Responsible AI</a></li><li><a href="Module7.html"><b>Module 10</b> Unsupervised Learning: Clustering &amp; Dimensionality Reduction</a><ul><li><a href="Module7.html">Part A: Clustering</a></li><li><a href="Module9.html">Part B: Dimensionality Reduction</a></li></ul></li><li><a href="TimeSeries.html"><b>Module 11</b> Time Series &amp; Forecasting</a></li><li><a href="Module10.html"><b>Module 12</b> Neural Networks &amp; PyTorch</a><ul><li><a href="Module10.html">Part A: A Simple Neural Network</a></li><li><a href="PyTorch.html">Part B: PyTorch: Regression to Neural Networks</a></li></ul></li><li><a href="NLP1.html"><b>Module 13</b> Text Analytics with Classic NLP</a><ul><li><a href="NLP1.html">Part A: Text Preprocessing &amp; Representation</a></li><li><a href="NLP2.html">Part B: Text Classification, Topics &amp; Embeddings</a></li></ul></li><li><a href="MLOps.html"><b>Module 14</b> Deployment, MLOps &amp; Communicating Results</a></li><li><a href="Project01.html"><b>Final Project</b> End-to-End Clinical Prediction: Random Forest &amp; XGBoost</a></li></ul></nav></details>
+<a class="c604-brand" href="index.html">IAF 604</a><span class="c604-where"><b>Module 8B</b><i>: Feature Selection</i></span>
 </div>
 <div class="c604-spacer c604-static" aria-hidden="true"></div>
 <!-- c604-nav:end -->
 
-<aside class="c604-nb" aria-label="Notebook for this module"><span class="c604-nbtxt">Module 8 notebook:</span> <a href="https://colab.research.google.com/github/ali2449/604_ML/blob/main/notebooks/Module08_Feature_Selection.ipynb" target="_blank" rel="noopener"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open in Colab"></a> <a href="notebooks/Module08_Feature_Selection.ipynb" download="Module08_Feature_Selection.ipynb">Download .ipynb</a> <a href="https://github.com/ali2449/604_ML/blob/main/notebooks/Module08_Feature_Selection.ipynb" target="_blank" rel="noopener">View on GitHub</a> <a href="#python-lab">Python Lab &darr;</a> <a href="#assignment">Assignment &darr;</a></aside>
+<aside class="c604-nb" aria-label="Notebook for this module"><span class="c604-nbtxt">Module 8B notebook:</span> <a href="https://colab.research.google.com/github/ali2449/604_ML/blob/main/notebooks/Module08B_Feature_Selection.ipynb" target="_blank" rel="noopener"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open in Colab"></a> <a href="notebooks/Module08B_Feature_Selection.ipynb" download="Module08B_Feature_Selection.ipynb">Download .ipynb</a> <a href="https://github.com/ali2449/604_ML/blob/main/notebooks/Module08B_Feature_Selection.ipynb" target="_blank" rel="noopener">View on GitHub</a> <a href="#python-lab">Python Lab &darr;</a> <a href="#assignment">Assignment &darr;</a></aside>
 <div class="theme-toggle-container"><button class="theme-toggle" id="themeToggle"><span class="label">Night Mode</span></button></div>
 <div class="container">
   <header>
-    <h1>🧠 Module 8: Feature Selection</h1>
+    <h1>🧠 Module 8B: Feature Selection</h1>
     <h2>Choosing the Right Features — Filter, Wrapper, Embedded Methods</h2>
     <div class="badge"><i class="fas fa-filter"></i> Variance | Correlation | Chi2 | RFE | Lasso | Tree Importance</div>
     <p style="margin-top: 15px;"><strong>🎯 Learning Objectives:</strong> Understand why feature selection matters, master filter/wrapper/embedded methods, avoid data leakage, and apply selection in real ML workflows.</p>
@@ -3397,7 +3397,7 @@ print(<span class="string">"\n✅ Model saved to 'production_model.pkl'"</span>)
     <h3><i class="fas fa-book"></i> 7.9 Module Summary: What You've Learned</h3>
     
     <div class="performance-box">
-      <strong>📚 Congratulations! You've completed Module 8: Feature Selection.</strong>
+      <strong>📚 Congratulations! You've completed Module 8B: Feature Selection.</strong>
       <p style="margin-top: 10px;">You should now be able to:</p>
       <ul>
         <li>✅ Understand WHY feature selection improves model performance</li>
@@ -3480,8 +3480,8 @@ print(<span class="string">"\n✅ Model saved to 'production_model.pkl'"</span>)
 
   <!-- Next Module Banner -->
   <div class="next-module-banner" style="background: linear-gradient(135deg, var(--success), var(--primary)); padding: 20px 24px; border-radius: var(--radius); margin-top: 20px; text-align: center;">
-    <span><i class="fas fa-arrow-right"></i> <strong>Coming Next: Module 9 — Feature Engineering</strong></span>
-    <p style="margin-top: 8px;">Creating interaction features, polynomial features, binning, domain-specific transformations, and automated feature engineering.</p>
+    <span><i class="fas fa-arrow-right"></i> <strong>Coming Next: Module 9 — Interpretability, Fairness &amp; Responsible AI</strong></span>
+    <p style="margin-top: 8px;">Explaining what a model has learned (coefficients, permutation importance, partial dependence, SHAP), checking it for fairness across patient groups, and documenting it responsibly. Feature engineering, the other half of Module 8, is <a href="Module12.html">Part A</a>.</p>
   </div>
 </div>
 
@@ -3515,7 +3515,7 @@ calcButton?.addEventListener('click', updateQuizScore);
 updateQuizScore();
 </script>
 
-  <footer><p>📊 Module 8: Feature Selection — Filter, Wrapper, Embedded | Build simpler, faster, more interpretable models</p></footer>
+  <footer><p>📊 Module 8B: Feature Selection — Filter, Wrapper, Embedded | Build simpler, faster, more interpretable models</p></footer>
 </div>
 
 <script>
@@ -3542,7 +3542,7 @@ updateQuizScore();
 </script>
 <!-- c604-kc:start -->
 <div class="c604-quiz c604-static" id="knowledge-check" role="region" aria-labelledby="c604-kc-title">
-<details class="c604-kcwrap"><summary class="c604-kcsum"><h2 id="c604-kc-title">Check your knowledge: Module 8</h2><span class="c604-kcscore">8 questions</span><span class="c604-kchint" aria-hidden="true"></span></summary><div class="c604-kcbody">
+<details class="c604-kcwrap"><summary class="c604-kcsum"><h2 id="c604-kc-title">Check your knowledge: Module 8B</h2><span class="c604-kcscore">8 questions</span><span class="c604-kchint" aria-hidden="true"></span></summary><div class="c604-kcbody">
 <p>8 questions on Feature Selection. Work out your answer, then open Show answer to check it. These add to the quiz earlier on this page.</p>
 <ol class="c604-qlist">
 <li class="c604-q"><p class="c604-qtext">Q1. What does VarianceThreshold remove?</p><ol class="c604-sopts"><li>A) Features that are constant or nearly constant</li><li>B) Features with high variance</li><li>C) Rows with missing values</li><li>D) Features correlated with the target</li></ol><details><summary>Show answer</summary><p><b>Answer: A) Features that are constant or nearly constant.</b> A feature that barely changes carries almost no information. This filter needs no target.</p></details></li>
@@ -3558,16 +3558,16 @@ updateQuizScore();
 </div>
 <!-- c604-kc:end -->
 <!-- c604-lab:start -->
-<section class="c604-lab" id="python-lab" data-lab="labs/m08.json" aria-labelledby="python-lab-title">
+<section class="c604-lab" id="python-lab" data-lab="labs/m08b.json" aria-labelledby="python-lab-title">
   <h2 id="python-lab-title">Python Lab: run this module's code in your browser</h2>
   <p>Pick a sample, edit it and press <b>Run</b> (or Ctrl+Enter). Python, NumPy, pandas, scikit-learn and matplotlib run right here in the page; nothing to install. The first run downloads Python, which takes 10 to 30 seconds. The last sample in the list is the starter code for this module's assignment.</p>
   <noscript><p class="c604-note">The Python Lab needs JavaScript. You can run the same code in this module's Colab notebook.</p></noscript>
 </section>
 <section class="c604-asg" id="assignment" aria-labelledby="assignment-title">
-  <h2 id="assignment-title">Module 8 Assignment: Find the Features That Matter (and Drop the Noise)</h2>
-  <div class="c604-meta"><span><b>Points:</b> 100</span><span><b>Due:</b> [Instructor: add the due date]</span><span><b>Estimated time:</b> 4 to 5 hours</span><span><b>Dataset:</b> <code>housing_sample_dataset.csv</code></span></div>
+  <h2 id="assignment-title">Module 8B Assignment: Find the Features That Matter (and Drop the Noise)</h2>
+  <div class="c604-meta"><span><b>Points:</b> 100 (Part B; Parts A and B count equally toward the Module 8 assignment grade)</span><span><b>Due:</b> [Instructor: add the due date]</span><span><b>Estimated time:</b> 4 to 5 hours</span><span><b>Dataset:</b> <code>housing_sample_dataset.csv</code></span></div>
   <p>A good feature-selection method keeps the informative columns and throws away the junk. Because we planted 25 pure-noise columns, you can grade each method yourself: how many real features did it keep, and how many noise features did it let through?</p>
-  <div class="c604-links"><b>Starter notebook:</b> <a href="https://colab.research.google.com/github/ali2449/604_ML/blob/main/assignments/Module08_Assignment.ipynb" target="_blank" rel="noopener"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open the assignment in Colab"></a> <a href="assignments/Module08_Assignment.ipynb" download="Module08_Assignment.ipynb">Download .ipynb</a> <a href="https://github.com/ali2449/604_ML/blob/main/assignments/Module08_Assignment.ipynb" target="_blank" rel="noopener">View on GitHub</a> <a href="#python-lab">Try the starter code in the Python Lab</a></div>
+  <div class="c604-links"><b>Starter notebook:</b> <a href="https://colab.research.google.com/github/ali2449/604_ML/blob/main/assignments/Module08B_Assignment.ipynb" target="_blank" rel="noopener"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open the assignment in Colab"></a> <a href="assignments/Module08B_Assignment.ipynb" download="Module08B_Assignment.ipynb">Download .ipynb</a> <a href="https://github.com/ali2449/604_ML/blob/main/assignments/Module08B_Assignment.ipynb" target="_blank" rel="noopener">View on GitHub</a> <a href="#python-lab">Try the starter code in the Python Lab</a></div>
   <h3>Learning objectives</h3>
   <ul>
     <li>Apply filter methods (correlation, univariate F-test, mutual information).</li>
@@ -3610,10 +3610,10 @@ updateQuizScore();
     <p><b>Answer in writing:</b></p><ul><li>Write a recommendation (100 to 150 words): which features to keep and why, and what you gain and risk by dropping the rest.</li></ul>
   </div>
   <h3>How to submit: Canvas</h3>
-  <p>Submit online on <b>Canvas</b>: open the Module 8 assignment in the IAF 604 Canvas course and upload your files before the due date. In Colab, use <i>File &rarr; Download &rarr; Download .ipynb</i> to get the notebook file. Name it <code>LastName_FirstName_Module08.ipynb</code> (for example <code>Smith_Jordan_Module08.ipynb</code>) and keep any other file names given below.</p>
+  <p>Submit online on <b>Canvas</b>: open the Module 8B assignment in the IAF 604 Canvas course and upload your files before the due date. In Colab, use <i>File &rarr; Download &rarr; Download .ipynb</i> to get the notebook file. Name it <code>LastName_FirstName_Module08B.ipynb</code> (for example <code>Smith_Jordan_Module08B.ipynb</code>) and keep any other file names given below.</p>
   <p><b>Upload:</b></p>
   <ul>
-    <li>Your completed notebook, renamed <code>LastName_FirstName_Module08.ipynb</code>, run from top to bottom with all outputs showing.</li>
+    <li>Your completed notebook, renamed <code>LastName_FirstName_Module08B.ipynb</code>, run from top to bottom with all outputs showing.</li>
     <li>The method comparison table (Task 4.4) and the recommendation.</li>
     <li>Labeled plots: RFECV curve and importance charts.</li>
   </ul>

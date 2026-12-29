@@ -1,7 +1,8 @@
 SPEC = dict(
-    num=9,
+    num=8,
+    part="A",
     file="Module12.html",
-    nb_name="Module09_Assignment.ipynb",
+    nb_name="Module08A_Assignment.ipynb",
     title="Engineer Features to Predict Ride Fares",
     points=100,
     est_time="4 to 5 hours",
@@ -104,7 +105,7 @@ train_fe = add_geo_features(train) if train is not None else None
              questions=["Summarize what you learned: which feature group mattered most, and how much did feature engineering improve MAE in dollars?"]),
     ],
     deliverables=[
-        "Your completed <code>Module09_Assignment.ipynb</code>, run from top to bottom with all outputs showing.",
+        "Your completed <code>Module08A_Assignment.ipynb</code>, run from top to bottom with all outputs showing.",
         "The ablation table and all written answers.",
         "Labeled charts: fare vs distance, fare per mile by hour and weekday.",
     ],

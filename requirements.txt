@@ -1,6 +1,6 @@
 # IAF 604 course environment (Python 3.10+)
 # Tested Dec 2026 with: numpy 2.5, pandas 3.1, scikit-learn 1.10, matplotlib 3.11,
-# statsmodels 0.15, xgboost 3.5, imbalanced-learn 0.14, umap-learn 0.6,
+# statsmodels 0.15, xgboost 3.5, shap 0.54, imbalanced-learn 0.14, umap-learn 0.6,
 # nltk 3.10, gensim 4.4
 numpy>=1.26
 pandas>=2.2
@@ -15,12 +15,13 @@ umap-learn>=0.5
 category_encoders>=2.6
 scikit-posthocs>=0.9
 joblib>=1.3
+shap>=0.45
 nltk>=3.8
 jupyter
 
-# Module 12 (PyTorch): install the build for your machine from pytorch.org,
+# Module 12B (PyTorch): install the build for your machine from pytorch.org,
 # or use Google Colab, which already includes it.
 # torch>=2.2
 
-# Module 14 (word2vec example):
+# Module 13B (word2vec example):
 # gensim>=4.3

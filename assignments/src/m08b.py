@@ -1,7 +1,8 @@
 SPEC = dict(
     num=8,
+    part="B",
     file="Module8.html",
-    nb_name="Module08_Assignment.ipynb",
+    nb_name="Module08B_Assignment.ipynb",
     title="Find the Features That Matter (and Drop the Noise)",
     points=100,
     est_time="4 to 5 hours",
@@ -112,7 +113,7 @@ print(f"took {time.time() - t0:.1f} s")'''),
              questions=["Write a recommendation (100 to 150 words): which features to keep and why, and what you gain and risk by dropping the rest."]),
     ],
     deliverables=[
-        "Your completed <code>Module08_Assignment.ipynb</code>, run from top to bottom with all outputs showing.",
+        "Your completed <code>Module08B_Assignment.ipynb</code>, run from top to bottom with all outputs showing.",
         "The method comparison table (Task 4.4) and the recommendation.",
         "Labeled plots: RFECV curve and importance charts.",
     ],

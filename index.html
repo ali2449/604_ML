@@ -36,6 +36,7 @@
     .desc { display: block; color: var(--muted); font-size: .93rem; margin-top: 6px; }
     .project > a { border-color: var(--accent2) !important; }
     .project .num { color: var(--accent2); }
+    .intro { color: var(--muted); max-width: 900px; margin-bottom: 14px; }
     details { margin: 8px 4px 0; }
     details summary { cursor: pointer; color: var(--muted); font-size: .93rem; }
     details ol { margin: 6px 0 0 22px; font-size: .93rem; }
@@ -45,13 +46,13 @@
     code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; }
     footer { text-align: center; color: var(--muted); font-size: .9rem; padding: 24px 20px 40px; border-top: 1px solid var(--border); }
   </style>
-  <link rel="stylesheet" href="css/course.css?v=8">
+  <link rel="stylesheet" href="css/course.css?v=9">
 </head>
 <body>
 <!-- c604-nav:start -->
 <div class="c604-top c604-static" aria-label="Course navigation">
 <details class="c604-smenu"><summary class="c604-menubtn"><span class="c604-burger" aria-hidden="true"></span><span>Menu</span></summary>
-<nav aria-label="All course pages"><ul><li><a href="index.html" aria-current="page">Course home</a></li><li><a href="Module1.html"><b>Module 1</b> Foundations: AI, ML, Tools, Python &amp; Cloud</a></li><li><a href="Module3.html"><b>Module 2</b> Statistics &amp; Sampling for ML</a><ul><li><a href="Module3_section1.html">1. Statistics as ML Foundation</a></li><li><a href="Module3_section2.html">2. Descriptive Statistics</a></li><li><a href="Module3_section3.html">3. A/B Testing</a></li><li><a href="Module3_section4.html">4. Outlier Detection</a></li><li><a href="Module3_section5.html">5. Sampling Techniques</a></li><li><a href="Module3_section6.html">6. Interactive Python Notebook</a></li><li><a href="Module3_section7.html">7. Sampling &amp; A/B Testing in Python</a></li><li><a href="Module3_section8.html">8. Case Study: E-commerce</a></li></ul></li><li><a href="LR.html"><b>Module 3</b> Linear Algebra &amp; Linear Regression</a></li><li><a href="Module4.html"><b>Module 4</b> Data Cleaning &amp; Preprocessing</a></li><li><a href="Module5.html"><b>Module 5</b> Supervised Learning: Regression</a></li><li><a href="Module6.html"><b>Module 6</b> Supervised Learning: Classification</a></li><li><a href="Module7.html"><b>Module 7</b> Unsupervised Learning: Clustering</a></li><li><a href="Module8.html"><b>Module 8</b> Feature Selection</a></li><li><a href="Module12.html"><b>Module 9</b> Feature Engineering</a></li><li><a href="Module9.html"><b>Module 10</b> Dimensionality Reduction</a></li><li><a href="Module10.html"><b>Module 11</b> Simple Neural Network</a></li><li><a href="PyTorch.html"><b>Module 12</b> PyTorch: Regression to Neural Networks</a></li><li><a href="NLP1.html"><b>Module 13</b> Classic NLP I: Text Preprocessing &amp; Representation</a></li><li><a href="NLP2.html"><b>Module 14</b> Classic NLP II: Classification, Topics &amp; Embeddings</a></li><li><a href="Project01.html"><b>Final Project</b> Random Forest &amp; XGBoost</a></li></ul></nav></details>
+<nav aria-label="All course pages"><ul><li><a href="index.html" aria-current="page">Course home</a></li><li><a href="Module1.html"><b>Module 1</b> Foundations: AI, ML, Tools, Python &amp; Cloud</a></li><li><a href="Module3.html"><b>Module 2</b> Statistics &amp; Sampling for ML</a><ul><li><a href="Module3_section1.html">1. Statistics as ML Foundation</a></li><li><a href="Module3_section2.html">2. Descriptive Statistics</a></li><li><a href="Module3_section3.html">3. A/B Testing</a></li><li><a href="Module3_section4.html">4. Outlier Detection</a></li><li><a href="Module3_section5.html">5. Sampling Techniques</a></li><li><a href="Module3_section6.html">6. Interactive Python Notebook</a></li><li><a href="Module3_section7.html">7. Sampling &amp; A/B Testing in Python</a></li><li><a href="Module3_section8.html">8. Case Study: E-commerce</a></li></ul></li><li><a href="LR.html"><b>Module 3</b> Linear Algebra &amp; Linear Regression</a></li><li><a href="Module4.html"><b>Module 4</b> Data Wrangling: SQL, Cleaning &amp; Preprocessing</a></li><li><a href="Module5.html"><b>Module 5</b> Supervised Learning: Regression</a></li><li><a href="Module6.html"><b>Module 6</b> Supervised Learning: Classification</a></li><li><a href="Evaluation.html"><b>Module 7</b> Model Evaluation, Validation &amp; Tuning</a></li><li><a href="Module12.html"><b>Module 8</b> Feature Engineering &amp; Selection</a><ul><li><a href="Module12.html">Part A: Feature Engineering</a></li><li><a href="Module8.html">Part B: Feature Selection</a></li></ul></li><li><a href="ResponsibleAI.html"><b>Module 9</b> Interpretability, Fairness &amp; Responsible AI</a></li><li><a href="Module7.html"><b>Module 10</b> Unsupervised Learning: Clustering &amp; Dimensionality Reduction</a><ul><li><a href="Module7.html">Part A: Clustering</a></li><li><a href="Module9.html">Part B: Dimensionality Reduction</a></li></ul></li><li><a href="TimeSeries.html"><b>Module 11</b> Time Series &amp; Forecasting</a></li><li><a href="Module10.html"><b>Module 12</b> Neural Networks &amp; PyTorch</a><ul><li><a href="Module10.html">Part A: A Simple Neural Network</a></li><li><a href="PyTorch.html">Part B: PyTorch: Regression to Neural Networks</a></li></ul></li><li><a href="NLP1.html"><b>Module 13</b> Text Analytics with Classic NLP</a><ul><li><a href="NLP1.html">Part A: Text Preprocessing &amp; Representation</a></li><li><a href="NLP2.html">Part B: Text Classification, Topics &amp; Embeddings</a></li></ul></li><li><a href="MLOps.html"><b>Module 14</b> Deployment, MLOps &amp; Communicating Results</a></li><li><a href="Project01.html"><b>Final Project</b> End-to-End Clinical Prediction: Random Forest &amp; XGBoost</a></li></ul></nav></details>
 <a class="c604-brand" href="index.html">IAF 604</a><span class="c604-where"><b>Course home</b></span>
 </div>
 <div class="c604-spacer c604-static" aria-hidden="true"></div>
@@ -65,10 +66,10 @@
 
   <main id="main">
     <h2>Modules</h2>
+    <p class="intro">Fourteen weekly modules and a final project. The course follows the work of an analytics scientist in a health system or any data-driven organization: frame the question, get and clean the data, build and evaluate models honestly, explain them, check them for fairness, and put them into use. Modules 8, 10, 12 and 13 have two parts.</p>
     <ol class="modules">
-      <li><a href="Module1.html"><span class="num">Module 1</span><span class="title">Foundations: AI, ML, Tools, Python &amp; Cloud</span><span class="desc">From AI to the ML mindset, Python and Colab.</span></a></li>
-      <li>
-        <a href="Module3.html"><span class="num">Module 2</span><span class="title">Statistics &amp; Sampling for ML</span><span class="desc">Descriptive statistics, A/B testing, outliers and sampling, in 8 sections.</span></a>
+      <li><a class="c604-card" href="Module1.html"><span class="num">Module 1</span><span class="title">Foundations: AI, ML, Tools, Python &amp; Cloud</span><span class="desc">From AI to the ML mindset, the project workflow, Python, Colab and Git.</span></a></li>
+      <li><a class="c604-card" href="Module3.html"><span class="num">Module 2</span><span class="title">Statistics &amp; Sampling for ML</span><span class="desc">Descriptive statistics, A/B testing, outliers and sampling, in 8 sections.</span></a>
         <details>
           <summary>Module 2 sections</summary>
           <ol>
@@ -83,20 +84,54 @@
           </ol>
         </details>
       </li>
-      <li><a href="LR.html"><span class="num">Module 3</span><span class="title">Linear Algebra &amp; Linear Regression</span><span class="desc">Vectors, matrices and the math behind regression.</span></a></li>
-      <li><a href="Module4.html"><span class="num">Module 4</span><span class="title">Data Cleaning &amp; Preprocessing</span><span class="desc">Missing values, encoding and scaling with pandas and scikit-learn.</span></a></li>
-      <li><a href="Module5.html"><span class="num">Module 5</span><span class="title">Supervised Learning: Regression</span><span class="desc">Linear models to ensembles and XGBoost.</span></a></li>
-      <li><a href="Module6.html"><span class="num">Module 6</span><span class="title">Supervised Learning: Classification</span><span class="desc">Logistic regression, trees, SVMs, boosting and evaluation.</span></a></li>
-      <li><a href="Module7.html"><span class="num">Module 7</span><span class="title">Unsupervised Learning: Clustering</span><span class="desc">K-means, hierarchical, DBSCAN and HDBSCAN.</span></a></li>
-      <li><a href="Module8.html"><span class="num">Module 8</span><span class="title">Feature Selection</span><span class="desc">Filter, wrapper and embedded methods.</span></a></li>
-      <li><a href="Module12.html"><span class="num">Module 9</span><span class="title">Feature Engineering</span><span class="desc">Interactions, polynomials, binning and domain features.</span></a></li>
-      <li><a href="Module9.html"><span class="num">Module 10</span><span class="title">Dimensionality Reduction</span><span class="desc">PCA, t-SNE, UMAP and autoencoders.</span></a></li>
-      <li><a href="Module10.html"><span class="num">Module 11</span><span class="title">Simple Neural Network</span><span class="desc">From logistic regression to a 2-3-1 network.</span></a></li>
-      <li><a href="PyTorch.html"><span class="num">Module 12</span><span class="title">PyTorch: Regression to Neural Networks</span><span class="desc">Linear and logistic regression, then neural nets, in PyTorch.</span></a></li>
-      <li><a href="NLP1.html"><span class="num">Module 13</span><span class="title">Classic NLP I: Text Preprocessing &amp; Representation</span><span class="desc">Tokenization, stopwords, stemming, n-grams, bag of words and TF-IDF.</span></a></li>
-      <li><a href="NLP2.html"><span class="num">Module 14</span><span class="title">Classic NLP II: Classification, Topics &amp; Embeddings</span><span class="desc">Naive Bayes and linear models for text, LDA and NMF topics, LSA and word2vec.</span></a></li>
-      <li class="project"><a href="Project01.html"><span class="num">Final Project</span><span class="title">Random Forest &amp; XGBoost</span><span class="desc">Tune and compare two ensemble models on real breast cancer diagnosis data, with a video walkthrough.</span></a></li>
+      <li><a class="c604-card" href="LR.html"><span class="num">Module 3</span><span class="title">Linear Algebra &amp; Linear Regression</span><span class="desc">Vectors, matrices and the math behind regression.</span></a></li>
+      <li><a class="c604-card" href="Module4.html"><span class="num">Module 4</span><span class="title">Data Wrangling: SQL, Cleaning &amp; Preprocessing</span><span class="desc">Query EHR-style tables with SQL, then handle missing values, encoding and scaling.</span></a></li>
+      <li><a class="c604-card" href="Module5.html"><span class="num">Module 5</span><span class="title">Supervised Learning: Regression</span><span class="desc">Linear models to ensembles and XGBoost.</span></a></li>
+      <li><a class="c604-card" href="Module6.html"><span class="num">Module 6</span><span class="title">Supervised Learning: Classification</span><span class="desc">Logistic regression, trees, SVMs, boosting and metrics.</span></a></li>
+      <li><a class="c604-card" href="Evaluation.html"><span class="num">Module 7</span><span class="title">Model Evaluation, Validation &amp; Tuning</span><span class="desc">Leakage, grouped and time splits, tuning, PR-AUC, calibration, cost-based thresholds.</span></a></li>
+      <li><a class="c604-card" href="Module12.html"><span class="num">Module 8</span><span class="title">Feature Engineering &amp; Selection</span><span class="desc">Part A builds features; Part B keeps the ones that matter.</span></a>
+        <details>
+          <summary>Module 8 parts</summary>
+          <ol>
+            <li><a href="Module12.html">Part A: Feature Engineering</a></li>
+            <li><a href="Module8.html">Part B: Feature Selection</a></li>
+          </ol>
+        </details>
+      </li>
+      <li><a class="c604-card" href="ResponsibleAI.html"><span class="num">Module 9</span><span class="title">Interpretability, Fairness &amp; Responsible AI</span><span class="desc">Permutation importance, partial dependence, SHAP, fairness metrics and model cards.</span></a></li>
+      <li><a class="c604-card" href="Module7.html"><span class="num">Module 10</span><span class="title">Unsupervised Learning</span><span class="desc">Part A clusters patients or customers; Part B reduces dimensions.</span></a>
+        <details>
+          <summary>Module 10 parts</summary>
+          <ol>
+            <li><a href="Module7.html">Part A: Clustering</a></li>
+            <li><a href="Module9.html">Part B: Dimensionality Reduction</a></li>
+          </ol>
+        </details>
+      </li>
+      <li><a class="c604-card" href="TimeSeries.html"><span class="num">Module 11</span><span class="title">Time Series &amp; Forecasting</span><span class="desc">Forecast emergency department visits: baselines, smoothing, ML with lags, backtesting.</span></a></li>
+      <li><a class="c604-card" href="Module10.html"><span class="num">Module 12</span><span class="title">Neural Networks &amp; PyTorch</span><span class="desc">Part A builds a network by hand; Part B trains networks in PyTorch.</span></a>
+        <details>
+          <summary>Module 12 parts</summary>
+          <ol>
+            <li><a href="Module10.html">Part A: A Simple Neural Network</a></li>
+            <li><a href="PyTorch.html">Part B: PyTorch: Regression to Neural Networks</a></li>
+          </ol>
+        </details>
+      </li>
+      <li><a class="c604-card" href="NLP1.html"><span class="num">Module 13</span><span class="title">Text Analytics with Classic NLP</span><span class="desc">Part A turns text into features; Part B classifies text and finds topics.</span></a>
+        <details>
+          <summary>Module 13 parts</summary>
+          <ol>
+            <li><a href="NLP1.html">Part A: Text Preprocessing &amp; Representation</a></li>
+            <li><a href="NLP2.html">Part B: Text Classification, Topics &amp; Embeddings</a></li>
+          </ol>
+        </details>
+      </li>
+      <li><a class="c604-card" href="MLOps.html"><span class="num">Module 14</span><span class="title">Deployment, MLOps &amp; Communicating Results</span><span class="desc">Package, serve and monitor a model, document it, and present results to decision-makers.</span></a></li>
+      <li class="project"><a class="c604-card" href="Project01.html"><span class="num">Final Project</span><span class="title">End-to-End Clinical Prediction</span><span class="desc">Tune and compare Random Forest and XGBoost on breast cancer diagnosis data, then choose a threshold, explain the model and present it.</span></a></li>
     </ol>
+
+    <p class="intro" style="margin-top:14px">See <a href="course-map.html">the course map</a> for the week-by-week plan and what changed in this version.</p>
 
     <h2>Getting set up</h2>
     <div class="setup">
@@ -106,11 +141,11 @@
         <li>Download <a href="requirements.txt">requirements.txt</a>.</li>
         <li>Run <code>pip install -r requirements.txt</code> in a new virtual environment.</li>
       </ol>
-      <p style="margin-top:10px">Datasets: <a href="housing_sample_dataset.csv" download>housing_sample_dataset.csv</a> (practice), <a href="movie_reviews.csv" download>movie_reviews.csv</a> (Modules 13 and 14) and <a href="breast_cancer_wisconsin.csv" download>breast_cancer_wisconsin.csv</a> (final project).</p>
+      <p style="margin-top:10px">Datasets: <a href="housing_sample_dataset.csv" download>housing_sample_dataset.csv</a> (practice), <a href="movie_reviews.csv" download>movie_reviews.csv</a> (Module 13), the synthetic hospital data in <a href="https://github.com/ali2449/604_ML/tree/main/data">data/</a> (Modules 4, 7, 9, 11 and 14) and <a href="breast_cancer_wisconsin.csv" download>breast_cancer_wisconsin.csv</a> (final project).</p>
     </div>
   </main>
 
   <footer>IAF 604: Machine Learning &amp; Predictive Analytics · UNC Greensboro</footer>
-  <script src="js/course-nav.js?v=8" defer></script>
+  <script src="js/course-nav.js?v=9" defer></script>
 </body>
 </html>

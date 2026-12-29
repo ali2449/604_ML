@@ -1,6 +1,6 @@
 # title: 5. PyTorch linear regression (read here, run in Colab)
 # PyTorch does not run in the browser. Edit this code here, then copy it into the
-# Module 12 Colab notebook (link at the top of the page) to run it.
+# Module 12B Colab notebook (link at the top of the page) to run it.
 import torch
 import torch.nn as nn
 

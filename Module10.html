@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
-    <title>Module 11: Simple Neural Network | From Logistic Regression to Deep Learning</title>
+    <title>Module 12A: Simple Neural Network | From Logistic Regression to Deep Learning</title>
     <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" id="MathJax-script" async></script>
     <style>
         * {
@@ -207,24 +207,24 @@
             flex-wrap: wrap;
         }
     </style>
-  <script src="js/course-nav.js?v=8" defer></script>
-  <link rel="stylesheet" href="css/course.css?v=8">
+  <script src="js/course-nav.js?v=9" defer></script>
+  <link rel="stylesheet" href="css/course.css?v=9">
 </head>
 <body>
 <!-- c604-nav:start -->
 <div class="c604-top c604-static" aria-label="Course navigation">
 <details class="c604-smenu"><summary class="c604-menubtn"><span class="c604-burger" aria-hidden="true"></span><span>Menu</span></summary>
-<nav aria-label="All course pages"><ul><li><a href="index.html">Course home</a></li><li><a href="Module1.html"><b>Module 1</b> Foundations: AI, ML, Tools, Python &amp; Cloud</a></li><li><a href="Module3.html"><b>Module 2</b> Statistics &amp; Sampling for ML</a><ul><li><a href="Module3_section1.html">1. Statistics as ML Foundation</a></li><li><a href="Module3_section2.html">2. Descriptive Statistics</a></li><li><a href="Module3_section3.html">3. A/B Testing</a></li><li><a href="Module3_section4.html">4. Outlier Detection</a></li><li><a href="Module3_section5.html">5. Sampling Techniques</a></li><li><a href="Module3_section6.html">6. Interactive Python Notebook</a></li><li><a href="Module3_section7.html">7. Sampling &amp; A/B Testing in Python</a></li><li><a href="Module3_section8.html">8. Case Study: E-commerce</a></li></ul></li><li><a href="LR.html"><b>Module 3</b> Linear Algebra &amp; Linear Regression</a></li><li><a href="Module4.html"><b>Module 4</b> Data Cleaning &amp; Preprocessing</a></li><li><a href="Module5.html"><b>Module 5</b> Supervised Learning: Regression</a></li><li><a href="Module6.html"><b>Module 6</b> Supervised Learning: Classification</a></li><li><a href="Module7.html"><b>Module 7</b> Unsupervised Learning: Clustering</a></li><li><a href="Module8.html"><b>Module 8</b> Feature Selection</a></li><li><a href="Module12.html"><b>Module 9</b> Feature Engineering</a></li><li><a href="Module9.html"><b>Module 10</b> Dimensionality Reduction</a></li><li><a href="Module10.html" aria-current="page"><b>Module 11</b> Simple Neural Network</a></li><li><a href="PyTorch.html"><b>Module 12</b> PyTorch: Regression to Neural Networks</a></li><li><a href="NLP1.html"><b>Module 13</b> Classic NLP I: Text Preprocessing &amp; Representation</a></li><li><a href="NLP2.html"><b>Module 14</b> Classic NLP II: Classification, Topics &amp; Embeddings</a></li><li><a href="Project01.html"><b>Final Project</b> Random Forest &amp; XGBoost</a></li></ul></nav></details>
-<a class="c604-brand" href="index.html">IAF 604</a><span class="c604-where"><b>Module 11</b><i>: Simple Neural Network</i></span>
+<nav aria-label="All course pages"><ul><li><a href="index.html">Course home</a></li><li><a href="Module1.html"><b>Module 1</b> Foundations: AI, ML, Tools, Python &amp; Cloud</a></li><li><a href="Module3.html"><b>Module 2</b> Statistics &amp; Sampling for ML</a><ul><li><a href="Module3_section1.html">1. Statistics as ML Foundation</a></li><li><a href="Module3_section2.html">2. Descriptive Statistics</a></li><li><a href="Module3_section3.html">3. A/B Testing</a></li><li><a href="Module3_section4.html">4. Outlier Detection</a></li><li><a href="Module3_section5.html">5. Sampling Techniques</a></li><li><a href="Module3_section6.html">6. Interactive Python Notebook</a></li><li><a href="Module3_section7.html">7. Sampling &amp; A/B Testing in Python</a></li><li><a href="Module3_section8.html">8. Case Study: E-commerce</a></li></ul></li><li><a href="LR.html"><b>Module 3</b> Linear Algebra &amp; Linear Regression</a></li><li><a href="Module4.html"><b>Module 4</b> Data Wrangling: SQL, Cleaning &amp; Preprocessing</a></li><li><a href="Module5.html"><b>Module 5</b> Supervised Learning: Regression</a></li><li><a href="Module6.html"><b>Module 6</b> Supervised Learning: Classification</a></li><li><a href="Evaluation.html"><b>Module 7</b> Model Evaluation, Validation &amp; Tuning</a></li><li><a href="Module12.html"><b>Module 8</b> Feature Engineering &amp; Selection</a><ul><li><a href="Module12.html">Part A: Feature Engineering</a></li><li><a href="Module8.html">Part B: Feature Selection</a></li></ul></li><li><a href="ResponsibleAI.html"><b>Module 9</b> Interpretability, Fairness &amp; Responsible AI</a></li><li><a href="Module7.html"><b>Module 10</b> Unsupervised Learning: Clustering &amp; Dimensionality Reduction</a><ul><li><a href="Module7.html">Part A: Clustering</a></li><li><a href="Module9.html">Part B: Dimensionality Reduction</a></li></ul></li><li><a href="TimeSeries.html"><b>Module 11</b> Time Series &amp; Forecasting</a></li><li><a href="Module10.html"><b>Module 12</b> Neural Networks &amp; PyTorch</a><ul><li><a href="Module10.html" aria-current="page">Part A: A Simple Neural Network</a></li><li><a href="PyTorch.html">Part B: PyTorch: Regression to Neural Networks</a></li></ul></li><li><a href="NLP1.html"><b>Module 13</b> Text Analytics with Classic NLP</a><ul><li><a href="NLP1.html">Part A: Text Preprocessing &amp; Representation</a></li><li><a href="NLP2.html">Part B: Text Classification, Topics &amp; Embeddings</a></li></ul></li><li><a href="MLOps.html"><b>Module 14</b> Deployment, MLOps &amp; Communicating Results</a></li><li><a href="Project01.html"><b>Final Project</b> End-to-End Clinical Prediction: Random Forest &amp; XGBoost</a></li></ul></nav></details>
+<a class="c604-brand" href="index.html">IAF 604</a><span class="c604-where"><b>Module 12A</b><i>: A Simple Neural Network</i></span>
 </div>
 <div class="c604-spacer c604-static" aria-hidden="true"></div>
 <!-- c604-nav:end -->
 
-<aside class="c604-nb" aria-label="Notebook for this module"><span class="c604-nbtxt">Module 11 notebook:</span> <a href="https://colab.research.google.com/github/ali2449/604_ML/blob/main/notebooks/Module11_Simple_Neural_Network.ipynb" target="_blank" rel="noopener"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open in Colab"></a> <a href="notebooks/Module11_Simple_Neural_Network.ipynb" download="Module11_Simple_Neural_Network.ipynb">Download .ipynb</a> <a href="https://github.com/ali2449/604_ML/blob/main/notebooks/Module11_Simple_Neural_Network.ipynb" target="_blank" rel="noopener">View on GitHub</a> <a href="#python-lab">Python Lab &darr;</a> <a href="#assignment">Assignment &darr;</a></aside>
+<aside class="c604-nb" aria-label="Notebook for this module"><span class="c604-nbtxt">Module 12A notebook:</span> <a href="https://colab.research.google.com/github/ali2449/604_ML/blob/main/notebooks/Module12A_Simple_Neural_Network.ipynb" target="_blank" rel="noopener"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open in Colab"></a> <a href="notebooks/Module12A_Simple_Neural_Network.ipynb" download="Module12A_Simple_Neural_Network.ipynb">Download .ipynb</a> <a href="https://github.com/ali2449/604_ML/blob/main/notebooks/Module12A_Simple_Neural_Network.ipynb" target="_blank" rel="noopener">View on GitHub</a> <a href="#python-lab">Python Lab &darr;</a> <a href="#assignment">Assignment &darr;</a></aside>
 <div class="container">
     <div class="theme-toggle" id="themeToggle" aria-label="Switch between dark and light mode">🌓 Dark/Light</div>
     
-    <h1>🧠 Module 11: Simple Neural Network</h1>
+    <h1>🧠 Module 12A: Simple Neural Network</h1>
     <p><em>From Logistic Regression to Deep Learning – a complete interactive guide</em></p>
     
     <!-- Introduction section -->
@@ -445,7 +445,7 @@
         </table>
     </div>
 
-    <footer>Module 11: Simple Neural Network – From Logistic Regression to Deep Learning | Interactive & Complete</footer>
+    <footer>Module 12A: Simple Neural Network – From Logistic Regression to Deep Learning | Interactive & Complete</footer>
 </div>
 
 <script>
@@ -826,8 +826,8 @@
 </script>
 <!-- c604-kc:start -->
 <div class="c604-quiz c604-static" id="knowledge-check" role="region" aria-labelledby="c604-kc-title">
-<details class="c604-kcwrap"><summary class="c604-kcsum"><h2 id="c604-kc-title">Check your knowledge: Module 11</h2><span class="c604-kcscore">9 questions</span><span class="c604-kchint" aria-hidden="true"></span></summary><div class="c604-kcbody">
-<p>9 questions on Simple Neural Network. Work out your answer, then open Show answer to check it.</p>
+<details class="c604-kcwrap"><summary class="c604-kcsum"><h2 id="c604-kc-title">Check your knowledge: Module 12A</h2><span class="c604-kcscore">9 questions</span><span class="c604-kchint" aria-hidden="true"></span></summary><div class="c604-kcbody">
+<p>9 questions on A Simple Neural Network. Work out your answer, then open Show answer to check it.</p>
 <ol class="c604-qlist">
 <li class="c604-q"><p class="c604-qtext">Q1. What is ReLU(−2.5)?</p><details><summary>Show answer</summary><p><b>Answer: 0.</b> ReLU(z) = max(0, z), so any negative input becomes 0.</p></details></li>
 <li class="c604-q"><p class="c604-qtext">Q2. A neuron has weights [0.5, −1], bias 0.5 and input [2, 1]. What is z = w·x + b?</p><details><summary>Show answer</summary><p><b>Answer: 0.5.</b> 0.5×2 + (−1)×1 + 0.5 = 1 − 1 + 0.5 = 0.5.</p></details></li>
@@ -843,16 +843,16 @@
 </div>
 <!-- c604-kc:end -->
 <!-- c604-lab:start -->
-<section class="c604-lab" id="python-lab" data-lab="labs/m11.json" aria-labelledby="python-lab-title">
+<section class="c604-lab" id="python-lab" data-lab="labs/m12a.json" aria-labelledby="python-lab-title">
   <h2 id="python-lab-title">Python Lab: run this module's code in your browser</h2>
   <p>Pick a sample, edit it and press <b>Run</b> (or Ctrl+Enter). Python, NumPy, pandas, scikit-learn and matplotlib run right here in the page; nothing to install. The first run downloads Python, which takes 10 to 30 seconds. The last sample in the list is the starter code for this module's assignment.</p>
   <noscript><p class="c604-note">The Python Lab needs JavaScript. You can run the same code in this module's Colab notebook.</p></noscript>
 </section>
 <section class="c604-asg" id="assignment" aria-labelledby="assignment-title">
-  <h2 id="assignment-title">Module 11 Assignment: Build a Neural Network from Scratch</h2>
-  <div class="c604-meta"><span><b>Points:</b> 100</span><span><b>Due:</b> [Instructor: add the due date]</span><span><b>Estimated time:</b> 5 to 6 hours</span><span><b>Dataset:</b> <code>make_moons and the breast cancer data</code></span></div>
+  <h2 id="assignment-title">Module 12A Assignment: Build a Neural Network from Scratch</h2>
+  <div class="c604-meta"><span><b>Points:</b> 100 (Part A; Parts A and B count equally toward the Module 12 assignment grade)</span><span><b>Due:</b> [Instructor: add the due date]</span><span><b>Estimated time:</b> 5 to 6 hours</span><span><b>Dataset:</b> <code>make_moons and the breast cancer data</code></span></div>
   <p>You will write a small neural network with NumPy: the forward pass, the loss, backpropagation and gradient descent. Then you will check your gradients, study how hidden units, learning rate and activation change what the network learns, and compare it with scikit-learn's MLP.</p>
-  <div class="c604-links"><b>Starter notebook:</b> <a href="https://colab.research.google.com/github/ali2449/604_ML/blob/main/assignments/Module11_Assignment.ipynb" target="_blank" rel="noopener"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open the assignment in Colab"></a> <a href="assignments/Module11_Assignment.ipynb" download="Module11_Assignment.ipynb">Download .ipynb</a> <a href="https://github.com/ali2449/604_ML/blob/main/assignments/Module11_Assignment.ipynb" target="_blank" rel="noopener">View on GitHub</a> <a href="#python-lab">Try the starter code in the Python Lab</a></div>
+  <div class="c604-links"><b>Starter notebook:</b> <a href="https://colab.research.google.com/github/ali2449/604_ML/blob/main/assignments/Module12A_Assignment.ipynb" target="_blank" rel="noopener"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open the assignment in Colab"></a> <a href="assignments/Module12A_Assignment.ipynb" download="Module12A_Assignment.ipynb">Download .ipynb</a> <a href="https://github.com/ali2449/604_ML/blob/main/assignments/Module12A_Assignment.ipynb" target="_blank" rel="noopener">View on GitHub</a> <a href="#python-lab">Try the starter code in the Python Lab</a></div>
   <h3>Learning objectives</h3>
   <ul>
     <li>Explain a neuron as logistic regression and a network as layers of them.</li>
@@ -895,10 +895,10 @@
     <p><b>Answer in writing:</b></p><ul><li>For this tabular dataset, is the neural network worth its extra complexity? Justify with your numbers.</li></ul>
   </div>
   <h3>How to submit: Canvas</h3>
-  <p>Submit online on <b>Canvas</b>: open the Module 11 assignment in the IAF 604 Canvas course and upload your files before the due date. In Colab, use <i>File &rarr; Download &rarr; Download .ipynb</i> to get the notebook file. Name it <code>LastName_FirstName_Module11.ipynb</code> (for example <code>Smith_Jordan_Module11.ipynb</code>) and keep any other file names given below.</p>
+  <p>Submit online on <b>Canvas</b>: open the Module 12A assignment in the IAF 604 Canvas course and upload your files before the due date. In Colab, use <i>File &rarr; Download &rarr; Download .ipynb</i> to get the notebook file. Name it <code>LastName_FirstName_Module12A.ipynb</code> (for example <code>Smith_Jordan_Module12A.ipynb</code>) and keep any other file names given below.</p>
   <p><b>Upload:</b></p>
   <ul>
-    <li>Your completed notebook, renamed <code>LastName_FirstName_Module11.ipynb</code>, run from top to bottom with all outputs showing.</li>
+    <li>Your completed notebook, renamed <code>LastName_FirstName_Module12A.ipynb</code>, run from top to bottom with all outputs showing.</li>
     <li>Gradient-check output showing relative errors below 1e-6.</li>
     <li>Labeled figures: loss curves, decision boundaries, experiment comparisons.</li>
   </ul>

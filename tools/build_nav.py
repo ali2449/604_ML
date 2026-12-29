@@ -27,12 +27,24 @@ def esc(s):
 def read_modules():
     src = open(os.path.join(ROOT, "js", "course-nav.js"), encoding="utf-8").read()
     mods = []
-    for m in re.finditer(r'\{ id: "(m\d+)", file: "([^"]+)", label: "([^"]+)", title: "([^"]+)"([^}]*)\}', src):
-        mods.append({"id": m.group(1), "file": m.group(2), "label": m.group(3), "title": m.group(4), "noQuiz": "noQuiz: true" in m.group(5)})
+    for m in re.finditer(r'\{ id: "(m\d+[ab]?)", file: "([^"]+)", label: "([^"]+)", title: "([^"]+)"([^}]*)\}', src):
+        rest = m.group(5)
+        part = re.search(r'part: "([AB])"', rest)
+        mods.append({"id": m.group(1), "file": m.group(2), "label": m.group(3), "title": m.group(4),
+                     "mod": int(re.search(r"mod: (\d+)", rest).group(1)), "part": part.group(1) if part else None,
+                     "noQuiz": "noQuiz: true" in rest})
+    gt = re.search(r"var GROUP_TITLES = \{(.*?)\};", src, re.S).group(1)
+    group_titles = {int(k): v for k, v in re.findall(r'(\d+): "([^"]+)"', gt)}
     secs = re.search(r"var SECTIONS = \[(.*?)\];", src, re.S).group(1)
     sections = re.findall(r'"([^"]+)"', secs)
-    assert len(mods) == 15 and len(sections) == 8, (len(mods), len(sections))
-    return mods, sections
+    groups = []
+    for m in mods:
+        if not groups or groups[-1]["mod"] != m["mod"]:
+            groups.append({"mod": m["mod"], "label": "Final Project" if m["mod"] == 15 else "Module %d" % m["mod"],
+                           "title": group_titles.get(m["mod"], m["title"]), "pages": []})
+        groups[-1]["pages"].append(m)
+    assert len(groups) == 15 and len(sections) == 8, (len(groups), len(sections))
+    return mods, sections, groups
 
 
 def read_quiz():
@@ -40,7 +52,7 @@ def read_quiz():
     return json.loads(subprocess.check_output(["node", "-e", js]).decode("utf-8"))
 
 
-def nav_block(page, mods, sections, nl):
+def nav_block(page, mods, sections, groups, nl):
     sec_files = ["Module3_section%d.html" % (i + 1) for i in range(len(sections))]
     if page == "index.html":
         where = "<b>Course home</b>"
@@ -55,9 +67,13 @@ def nav_block(page, mods, sections, nl):
         return ' aria-current="page"' if f == page else ""
 
     items = ['<li><a href="index.html"%s>Course home</a></li>' % cur("index.html")]
-    for m in mods:
-        li = '<li><a href="%s"%s><b>%s</b> %s</a>' % (m["file"], cur(m["file"]), esc(m["label"]), esc(m["title"]))
-        if m["id"] == "m02":
+    for g in groups:
+        first = g["pages"][0]
+        single = len(g["pages"]) == 1
+        li = '<li><a href="%s"%s><b>%s</b> %s</a>' % (first["file"], cur(first["file"]) if single else "", esc(g["label"]), esc(g["title"]))
+        if not single:
+            li += "<ul>" + "".join('<li><a href="%s"%s>Part %s: %s</a></li>' % (p["file"], cur(p["file"]), p["part"], esc(p["title"])) for p in g["pages"]) + "</ul>"
+        if first["id"] == "m02":
             li += '<ul>' + "".join('<li><a href="%s"%s>%d. %s</a></li>' % (f, cur(f), i + 1, esc(t)) for i, (f, t) in enumerate(zip(sec_files, sections))) + "</ul>"
         items.append(li + "</li>")
     lines = [
@@ -74,7 +90,7 @@ def nav_block(page, mods, sections, nl):
 
 
 def kc_block(m, qs, nl):
-    own = m["id"] in ("m08", "m09", "m10", "m13", "m14")
+    own = m["id"] in ("m08a", "m08b", "m10b", "m13a", "m13b")
     out = [
         KC_START,
         '<div class="c604-quiz c604-static" id="knowledge-check" role="region" aria-labelledby="c604-kc-title">',
@@ -105,14 +121,17 @@ def put(raw, start, end, block, where_re, nl):
 
 
 def main():
-    mods, sections = read_modules()
+    mods, sections, groups = read_modules()
     quiz = read_quiz()
     pages = ["index.html"] + [m["file"] for m in mods] + ["Module3_section%d.html" % (i + 1) for i in range(len(sections))]
     for page in pages:
         path = os.path.join(ROOT, page)
+        if not os.path.exists(path):
+            print("skipped (no such page yet)", page)
+            continue
         raw = open(path, "rb").read().decode("utf-8")
         nl = "\r\n" if "\r\n" in raw else "\n"
-        raw = put(raw, NAV_START, NAV_END, nav_block(page, mods, sections, nl), r"<body[^>]*>", nl)
+        raw = put(raw, NAV_START, NAV_END, nav_block(page, mods, sections, groups, nl), r"<body[^>]*>", nl)
         m = next((m for m in mods if m["file"] == page), None)
         if m and not m["noQuiz"] and quiz.get(m["id"]):
             block = kc_block(m, quiz[m["id"]], nl)

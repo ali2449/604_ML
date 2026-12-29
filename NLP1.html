@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Module 13: Classic NLP I: Text Preprocessing & Representation | IAF 604</title>
-  <meta name="description" content="IAF 604 Module 13: tokenization, normalization, stopwords, stemming, lemmatization, n-grams, bag of words and TF-IDF." />
+  <title>Module 13A: Classic NLP I: Text Preprocessing & Representation | IAF 604</title>
+  <meta name="description" content="IAF 604 Module 13A: tokenization, normalization, stopwords, stemming, lemmatization, n-grams, bag of words and TF-IDF." />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
   <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/clipboard@2.0.11/dist/clipboard.min.js"></script>
@@ -122,24 +122,24 @@
     .theme-toggle { color: var(--text); }
     img.figure { max-width: 100%; border-radius: 12px; border: 1px solid var(--border); background: #fff; display: block; margin: 8px auto 20px; }
   </style>
-  <script src="js/course-nav.js?v=8" defer></script>
-  <link rel="stylesheet" href="css/course.css?v=8">
+  <script src="js/course-nav.js?v=9" defer></script>
+  <link rel="stylesheet" href="css/course.css?v=9">
 </head>
 <body data-theme="night">
 <!-- c604-nav:start -->
 <div class="c604-top c604-static" aria-label="Course navigation">
 <details class="c604-smenu"><summary class="c604-menubtn"><span class="c604-burger" aria-hidden="true"></span><span>Menu</span></summary>
-<nav aria-label="All course pages"><ul><li><a href="index.html">Course home</a></li><li><a href="Module1.html"><b>Module 1</b> Foundations: AI, ML, Tools, Python &amp; Cloud</a></li><li><a href="Module3.html"><b>Module 2</b> Statistics &amp; Sampling for ML</a><ul><li><a href="Module3_section1.html">1. Statistics as ML Foundation</a></li><li><a href="Module3_section2.html">2. Descriptive Statistics</a></li><li><a href="Module3_section3.html">3. A/B Testing</a></li><li><a href="Module3_section4.html">4. Outlier Detection</a></li><li><a href="Module3_section5.html">5. Sampling Techniques</a></li><li><a href="Module3_section6.html">6. Interactive Python Notebook</a></li><li><a href="Module3_section7.html">7. Sampling &amp; A/B Testing in Python</a></li><li><a href="Module3_section8.html">8. Case Study: E-commerce</a></li></ul></li><li><a href="LR.html"><b>Module 3</b> Linear Algebra &amp; Linear Regression</a></li><li><a href="Module4.html"><b>Module 4</b> Data Cleaning &amp; Preprocessing</a></li><li><a href="Module5.html"><b>Module 5</b> Supervised Learning: Regression</a></li><li><a href="Module6.html"><b>Module 6</b> Supervised Learning: Classification</a></li><li><a href="Module7.html"><b>Module 7</b> Unsupervised Learning: Clustering</a></li><li><a href="Module8.html"><b>Module 8</b> Feature Selection</a></li><li><a href="Module12.html"><b>Module 9</b> Feature Engineering</a></li><li><a href="Module9.html"><b>Module 10</b> Dimensionality Reduction</a></li><li><a href="Module10.html"><b>Module 11</b> Simple Neural Network</a></li><li><a href="PyTorch.html"><b>Module 12</b> PyTorch: Regression to Neural Networks</a></li><li><a href="NLP1.html" aria-current="page"><b>Module 13</b> Classic NLP I: Text Preprocessing &amp; Representation</a></li><li><a href="NLP2.html"><b>Module 14</b> Classic NLP II: Classification, Topics &amp; Embeddings</a></li><li><a href="Project01.html"><b>Final Project</b> Random Forest &amp; XGBoost</a></li></ul></nav></details>
-<a class="c604-brand" href="index.html">IAF 604</a><span class="c604-where"><b>Module 13</b><i>: Classic NLP I: Text Preprocessing &amp; Representation</i></span>
+<nav aria-label="All course pages"><ul><li><a href="index.html">Course home</a></li><li><a href="Module1.html"><b>Module 1</b> Foundations: AI, ML, Tools, Python &amp; Cloud</a></li><li><a href="Module3.html"><b>Module 2</b> Statistics &amp; Sampling for ML</a><ul><li><a href="Module3_section1.html">1. Statistics as ML Foundation</a></li><li><a href="Module3_section2.html">2. Descriptive Statistics</a></li><li><a href="Module3_section3.html">3. A/B Testing</a></li><li><a href="Module3_section4.html">4. Outlier Detection</a></li><li><a href="Module3_section5.html">5. Sampling Techniques</a></li><li><a href="Module3_section6.html">6. Interactive Python Notebook</a></li><li><a href="Module3_section7.html">7. Sampling &amp; A/B Testing in Python</a></li><li><a href="Module3_section8.html">8. Case Study: E-commerce</a></li></ul></li><li><a href="LR.html"><b>Module 3</b> Linear Algebra &amp; Linear Regression</a></li><li><a href="Module4.html"><b>Module 4</b> Data Wrangling: SQL, Cleaning &amp; Preprocessing</a></li><li><a href="Module5.html"><b>Module 5</b> Supervised Learning: Regression</a></li><li><a href="Module6.html"><b>Module 6</b> Supervised Learning: Classification</a></li><li><a href="Evaluation.html"><b>Module 7</b> Model Evaluation, Validation &amp; Tuning</a></li><li><a href="Module12.html"><b>Module 8</b> Feature Engineering &amp; Selection</a><ul><li><a href="Module12.html">Part A: Feature Engineering</a></li><li><a href="Module8.html">Part B: Feature Selection</a></li></ul></li><li><a href="ResponsibleAI.html"><b>Module 9</b> Interpretability, Fairness &amp; Responsible AI</a></li><li><a href="Module7.html"><b>Module 10</b> Unsupervised Learning: Clustering &amp; Dimensionality Reduction</a><ul><li><a href="Module7.html">Part A: Clustering</a></li><li><a href="Module9.html">Part B: Dimensionality Reduction</a></li></ul></li><li><a href="TimeSeries.html"><b>Module 11</b> Time Series &amp; Forecasting</a></li><li><a href="Module10.html"><b>Module 12</b> Neural Networks &amp; PyTorch</a><ul><li><a href="Module10.html">Part A: A Simple Neural Network</a></li><li><a href="PyTorch.html">Part B: PyTorch: Regression to Neural Networks</a></li></ul></li><li><a href="NLP1.html"><b>Module 13</b> Text Analytics with Classic NLP</a><ul><li><a href="NLP1.html" aria-current="page">Part A: Text Preprocessing &amp; Representation</a></li><li><a href="NLP2.html">Part B: Text Classification, Topics &amp; Embeddings</a></li></ul></li><li><a href="MLOps.html"><b>Module 14</b> Deployment, MLOps &amp; Communicating Results</a></li><li><a href="Project01.html"><b>Final Project</b> End-to-End Clinical Prediction: Random Forest &amp; XGBoost</a></li></ul></nav></details>
+<a class="c604-brand" href="index.html">IAF 604</a><span class="c604-where"><b>Module 13A</b><i>: Text Preprocessing &amp; Representation</i></span>
 </div>
 <div class="c604-spacer c604-static" aria-hidden="true"></div>
 <!-- c604-nav:end -->
 
-<aside class="c604-nb" aria-label="Notebook for this module"><span class="c604-nbtxt">Module 13 notebook:</span> <a href="https://colab.research.google.com/github/ali2449/604_ML/blob/main/notebooks/Module13_NLP_Text_Preprocessing.ipynb" target="_blank" rel="noopener"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open in Colab"></a> <a href="notebooks/Module13_NLP_Text_Preprocessing.ipynb" download="Module13_NLP_Text_Preprocessing.ipynb">Download .ipynb</a> <a href="https://github.com/ali2449/604_ML/blob/main/notebooks/Module13_NLP_Text_Preprocessing.ipynb" target="_blank" rel="noopener">View on GitHub</a> <a href="#python-lab">Python Lab &darr;</a> <a href="#assignment">Assignment &darr;</a></aside>
+<aside class="c604-nb" aria-label="Notebook for this module"><span class="c604-nbtxt">Module 13A notebook:</span> <a href="https://colab.research.google.com/github/ali2449/604_ML/blob/main/notebooks/Module13A_NLP_Text_Preprocessing.ipynb" target="_blank" rel="noopener"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open in Colab"></a> <a href="notebooks/Module13A_NLP_Text_Preprocessing.ipynb" download="Module13A_NLP_Text_Preprocessing.ipynb">Download .ipynb</a> <a href="https://github.com/ali2449/604_ML/blob/main/notebooks/Module13A_NLP_Text_Preprocessing.ipynb" target="_blank" rel="noopener">View on GitHub</a> <a href="#python-lab">Python Lab &darr;</a> <a href="#assignment">Assignment &darr;</a></aside>
 <div class="theme-toggle-container"><button class="theme-toggle" id="themeToggle" aria-label="Switch between night and day mode"><span class="label">Night Mode</span></button></div>
 <div class="container">
   <header>
-    <h1>📝 Module 13: Classic NLP I: Text Preprocessing &amp; Representation</h1>
+    <h1>📝 Module 13A: Classic NLP I: Text Preprocessing &amp; Representation</h1>
     <h2>From raw text to numbers a model can learn from</h2>
     <div class="badge"><i class="fas fa-language"></i> Tokenization | Normalization | Stopwords | Stemming &amp; Lemmatization | N-grams | Bag of Words | TF-IDF</div>
     <p><strong>🎯 Learning objectives:</strong> explain why text needs special preprocessing, build a cleaning pipeline in Python, turn documents into bag-of-words and TF-IDF matrices, measure document similarity, and see how each choice changes the vocabulary of a real dataset.</p>
@@ -170,7 +170,7 @@
       <span class="step">Remove stopwords</span><span class="arrow">→</span>
       <span class="step">Stem / lemmatize</span><span class="arrow">→</span>
       <span class="step">Vectorize (BoW, TF-IDF)</span><span class="arrow">→</span>
-      <span class="step">Model (Module 14)</span>
+      <span class="step">Model (Module 13B)</span>
     </div>
     <p>Every step is a <strong>choice</strong>, not a rule. Removing "not" can flip the meaning of a review; stemming can merge "university" and "universe". You will see these trade-offs on real data in Section 6.</p>
   </div>
@@ -186,7 +186,7 @@
   </div>
 
   <div class="panel section">
-    <h3><i class="fas fa-database"></i> 1.3 The dataset for Modules 13 and 14</h3>
+    <h3><i class="fas fa-database"></i> 1.3 The dataset for Modules 13A and 13B</h3>
     <p>We use the <strong>Movie Review Polarity dataset (v2.0)</strong> by Bo Pang and Lillian Lee (Cornell): 2,000 full-length movie reviews, 1,000 positive and 1,000 negative. It is a standard sentiment benchmark and ships with NLTK.</p>
     <p>📁 <strong>Download:</strong> <a href="movie_reviews.csv" download>movie_reviews.csv</a> (2,000 rows; columns <code>review_id</code>, <code>review</code>, <code>sentiment</code>). The code in both modules loads it from your folder if you downloaded it, or straight from the course site otherwise, so it also runs in Google Colab as is.</p>
     <div class="common-pitfall">The reviews were already <strong>lowercased and tokenized</strong> by the authors: everything is lowercase and punctuation is already split off with spaces, as in <code>plot : two teen couples go to a church party ,</code>. Real-world text is messier, so Sections 2 and 3 practice on raw sentences first.</div>
@@ -549,7 +549,7 @@ Query: &#x27;fever and cough&#x27;
   0.672  Fever, cough and sore throat
   0.265  Mild headache and fever for two days
   0.000  Severe chest pain radiating to the left arm</pre>
-    <div class="common-pitfall">TF-IDF matches <strong>words, not meaning</strong>. A query for "dyspnea" will not find "shortness of breath". Synonyms are why clinical NLP maps words to concept vocabularies, and why Module 14 introduces word embeddings.</div>
+    <div class="common-pitfall">TF-IDF matches <strong>words, not meaning</strong>. A query for "dyspnea" will not find "shortness of breath". Synonyms are why clinical NLP maps words to concept vocabularies, and why Module 13B introduces word embeddings.</div>
   </div>
 
   <div class="panel section">
@@ -673,7 +673,7 @@ rows = []
                  + stemmed     25299   99.00%
          stemmed, min_df=5      9477   97.47%
 unigrams+bigrams, min_df=5     45447   98.69%</pre>
-    <div class="performance-box">Stemming cuts the vocabulary by about a third, and <code>min_df=5</code> cuts it by another 60%. Fewer features means faster models and less overfitting, but each step can also merge or drop useful signals. Module 14 measures which settings actually help a classifier.</div>
+    <div class="performance-box">Stemming cuts the vocabulary by about a third, and <code>min_df=5</code> cuts it by another 60%. Fewer features means faster models and less overfitting, but each step can also merge or drop useful signals. Module 13B measures which settings actually help a classifier.</div>
   </div>
 
   <div class="panel section">
@@ -725,7 +725,7 @@ Review 1 starts: films adapted from comic books have had plenty of success , whe
 Its top TF-IDF terms: campbell, ghetto, moore, depp, hughes, graham, hell, london
 
 Most similar review (0.19): plot : during a 10-week span in london in the fall of 1888 , jack the ripper , a man whose identity was never uncovered ...</pre>
-    <div class="pro-tip">Even without a model, TF-IDF already separates the classes: "excellent", "perfect" and "best" lean positive; "worst", "boring" and "waste" lean negative. The top terms of a single review are mostly names (actors, places): that is TF-IDF doing its job, finding what is <em>specific</em> to one document. In Module 14 a classifier learns which terms matter for sentiment.</div>
+    <div class="pro-tip">Even without a model, TF-IDF already separates the classes: "excellent", "perfect" and "best" lean positive; "worst", "boring" and "waste" lean negative. The top terms of a single review are mostly names (actors, places): that is TF-IDF doing its job, finding what is <em>specific</em> to one document. In Module 13B a classifier learns which terms matter for sentiment.</div>
   </div>
 </div>
 
@@ -800,7 +800,7 @@ Vocabulary - mine: 16377 | default: 18597
 <div class="quiz-q" data-answer="A" data-explain="idf falls as document frequency rises. A term found in every document gets the minimum idf, because it does not help tell documents apart."><p><strong>Q3.</strong> In TF-IDF, which term gets the <strong>lowest</strong> idf?</p><label><input type="radio" name="q3" value="A"> A) A term that appears in every document</label><label><input type="radio" name="q3" value="B"> B) A term that appears in one document</label><label><input type="radio" name="q3" value="C"> C) A term that appears many times in one document</label><label><input type="radio" name="q3" value="D"> D) A misspelled term</label><div class="quiz-feedback" aria-live="polite"></div></div>
 <div class="quiz-q" data-answer="B" data-explain="The vocabulary and idf weights are learned parameters. Fit them on training data and only transform the test data; a Pipeline does this for you."><p><strong>Q4.</strong> Why should a vectorizer be fit on the training set only?</p><label><input type="radio" name="q4" value="A"> A) It is faster</label><label><input type="radio" name="q4" value="B"> B) Fitting on test data leaks information (vocabulary and idf) from the test set into training</label><label><input type="radio" name="q4" value="C"> C) Test data cannot be tokenized</label><label><input type="radio" name="q4" value="D"> D) scikit-learn requires it</label><div class="quiz-feedback" aria-live="polite"></div></div>
 <div class="quiz-q" data-answer="B" data-explain="Bigrams keep two-word order, so &quot;not good&quot; and &quot;good&quot; become different features."><p><strong>Q5.</strong> Why does adding bigrams help a bag-of-words sentiment model?</p><label><input type="radio" name="q5" value="A"> A) It removes stopwords</label><label><input type="radio" name="q5" value="B"> B) It keeps short phrases such as "not good" as their own features</label><label><input type="radio" name="q5" value="C"> C) It makes the matrix denser</label><label><input type="radio" name="q5" value="D"> D) It replaces TF-IDF</label><div class="quiz-feedback" aria-live="polite"></div></div>
-<div class="quiz-q" data-answer="B" data-explain="Bag-of-words methods only match identical tokens. Concept vocabularies or embeddings (Module 14) are needed for synonyms."><p><strong>Q6.</strong> A query for "heart attack" does not find a note that says "myocardial infarction". Why?</p><label><input type="radio" name="q6" value="A"> A) Cosine similarity was computed wrongly</label><label><input type="radio" name="q6" value="B"> B) TF-IDF matches exact terms and knows nothing about synonyms</label><label><input type="radio" name="q6" value="C"> C) The note is too long</label><label><input type="radio" name="q6" value="D"> D) The stopword list removed "heart"</label><div class="quiz-feedback" aria-live="polite"></div></div>  </div>
+<div class="quiz-q" data-answer="B" data-explain="Bag-of-words methods only match identical tokens. Concept vocabularies or embeddings (Module 13B) are needed for synonyms."><p><strong>Q6.</strong> A query for "heart attack" does not find a note that says "myocardial infarction". Why?</p><label><input type="radio" name="q6" value="A"> A) Cosine similarity was computed wrongly</label><label><input type="radio" name="q6" value="B"> B) TF-IDF matches exact terms and knows nothing about synonyms</label><label><input type="radio" name="q6" value="C"> C) The note is too long</label><label><input type="radio" name="q6" value="D"> D) The stopword list removed "heart"</label><div class="quiz-feedback" aria-live="polite"></div></div>  </div>
 
   <div class="panel section">
     <h3><i class="fas fa-list-check"></i> 7.3 Summary</h3>
@@ -811,11 +811,11 @@ Vocabulary - mine: 16377 | default: 18597
       <li>Bag of words counts terms and ignores order; n-grams bring back short phrases.</li>
       <li>TF-IDF down-weights words that appear everywhere; cosine similarity on TF-IDF vectors powers classic search.</li>
     </ul>
-    <p><strong>Next:</strong> <a href="NLP2.html">Module 14</a> trains classifiers on these features, then finds topics and learns word embeddings.</p>
+    <p><strong>Next:</strong> <a href="NLP2.html">Module 13B</a> trains classifiers on these features, then finds topics and learns word embeddings.</p>
   </div>
 </div>
 
-  <footer><p>📝 Module 13: Classic NLP I: Text Preprocessing &amp; Representation · IAF 604 · UNC Greensboro</p></footer>
+  <footer><p>📝 Module 13A: Classic NLP I: Text Preprocessing &amp; Representation · IAF 604 · UNC Greensboro</p></footer>
 </div>
 <script>
 
@@ -921,8 +921,8 @@ Vocabulary - mine: 16377 | default: 18597
 </script>
 <!-- c604-kc:start -->
 <div class="c604-quiz c604-static" id="knowledge-check" role="region" aria-labelledby="c604-kc-title">
-<details class="c604-kcwrap"><summary class="c604-kcsum"><h2 id="c604-kc-title">Check your knowledge: Module 13</h2><span class="c604-kcscore">8 questions</span><span class="c604-kchint" aria-hidden="true"></span></summary><div class="c604-kcbody">
-<p>8 questions on Classic NLP I: Text Preprocessing &amp; Representation. Work out your answer, then open Show answer to check it. These add to the quiz earlier on this page.</p>
+<details class="c604-kcwrap"><summary class="c604-kcsum"><h2 id="c604-kc-title">Check your knowledge: Module 13A</h2><span class="c604-kcscore">8 questions</span><span class="c604-kchint" aria-hidden="true"></span></summary><div class="c604-kcbody">
+<p>8 questions on Text Preprocessing &amp; Representation. Work out your answer, then open Show answer to check it. These add to the quiz earlier on this page.</p>
 <ol class="c604-qlist">
 <li class="c604-q"><p class="c604-qtext">Q1. The sentence &quot;the movie was not good&quot; has 5 tokens. How many word bigrams does it have?</p><details><summary>Show answer</summary><p><b>Answer: 4.</b> n tokens give n − 1 bigrams: the movie, movie was, was not, not good.</p></details></li>
 <li class="c604-q"><p class="c604-qtext">Q2. Using idf = log10(N / df), a term appears in 2 of 10 documents. What is its idf? (Two decimals.)</p><details><summary>Show answer</summary><p><b>Answer: 0.699.</b> log10(10 / 2) = log10(5) ≈ 0.70. scikit-learn uses a smoothed natural-log version, but the idea is the same.</p></details></li>
@@ -937,16 +937,16 @@ Vocabulary - mine: 16377 | default: 18597
 </div>
 <!-- c604-kc:end -->
 <!-- c604-lab:start -->
-<section class="c604-lab" id="python-lab" data-lab="labs/m13.json" aria-labelledby="python-lab-title">
+<section class="c604-lab" id="python-lab" data-lab="labs/m13a.json" aria-labelledby="python-lab-title">
   <h2 id="python-lab-title">Python Lab: run this module's code in your browser</h2>
   <p>Pick a sample, edit it and press <b>Run</b> (or Ctrl+Enter). Python, NumPy, pandas, scikit-learn and matplotlib run right here in the page; nothing to install. The first run downloads Python, which takes 10 to 30 seconds. The last sample in the list is the starter code for this module's assignment.</p>
   <noscript><p class="c604-note">The Python Lab needs JavaScript. You can run the same code in this module's Colab notebook.</p></noscript>
 </section>
 <section class="c604-asg" id="assignment" aria-labelledby="assignment-title">
-  <h2 id="assignment-title">Module 13 Assignment: Build a Text Preprocessing Pipeline and a Review Search Engine</h2>
-  <div class="c604-meta"><span><b>Points:</b> 100</span><span><b>Due:</b> [Instructor: add the due date]</span><span><b>Estimated time:</b> 4 to 5 hours</span><span><b>Dataset:</b> <code>movie_reviews.csv</code></span></div>
+  <h2 id="assignment-title">Module 13A Assignment: Build a Text Preprocessing Pipeline and a Review Search Engine</h2>
+  <div class="c604-meta"><span><b>Points:</b> 100 (Part A; Parts A and B count equally toward the Module 13 assignment grade)</span><span><b>Due:</b> [Instructor: add the due date]</span><span><b>Estimated time:</b> 4 to 5 hours</span><span><b>Dataset:</b> <code>movie_reviews.csv</code></span></div>
   <p>Before a model can learn from text, the text must become numbers. You will write your own preprocessing function, measure what each step does to the vocabulary, implement TF-IDF by hand, and build a small search engine over the reviews.</p>
-  <div class="c604-links"><b>Starter notebook:</b> <a href="https://colab.research.google.com/github/ali2449/604_ML/blob/main/assignments/Module13_Assignment.ipynb" target="_blank" rel="noopener"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open the assignment in Colab"></a> <a href="assignments/Module13_Assignment.ipynb" download="Module13_Assignment.ipynb">Download .ipynb</a> <a href="https://github.com/ali2449/604_ML/blob/main/assignments/Module13_Assignment.ipynb" target="_blank" rel="noopener">View on GitHub</a> <a href="#python-lab">Try the starter code in the Python Lab</a></div>
+  <div class="c604-links"><b>Starter notebook:</b> <a href="https://colab.research.google.com/github/ali2449/604_ML/blob/main/assignments/Module13A_Assignment.ipynb" target="_blank" rel="noopener"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open the assignment in Colab"></a> <a href="assignments/Module13A_Assignment.ipynb" download="Module13A_Assignment.ipynb">Download .ipynb</a> <a href="https://github.com/ali2449/604_ML/blob/main/assignments/Module13A_Assignment.ipynb" target="_blank" rel="noopener">View on GitHub</a> <a href="#python-lab">Try the starter code in the Python Lab</a></div>
   <h3>Learning objectives</h3>
   <ul>
     <li>Tokenize and normalize text, and handle stopwords and negation deliberately.</li>
@@ -988,10 +988,10 @@ Vocabulary - mine: 16377 | default: 18597
     <p><b>Answer in writing:</b></p><ul><li>Where does your search engine fail? Give an example query and explain the limitation of word-count methods it exposes.</li></ul>
   </div>
   <h3>How to submit: Canvas</h3>
-  <p>Submit online on <b>Canvas</b>: open the Module 13 assignment in the IAF 604 Canvas course and upload your files before the due date. In Colab, use <i>File &rarr; Download &rarr; Download .ipynb</i> to get the notebook file. Name it <code>LastName_FirstName_Module13.ipynb</code> (for example <code>Smith_Jordan_Module13.ipynb</code>) and keep any other file names given below.</p>
+  <p>Submit online on <b>Canvas</b>: open the Module 13A assignment in the IAF 604 Canvas course and upload your files before the due date. In Colab, use <i>File &rarr; Download &rarr; Download .ipynb</i> to get the notebook file. Name it <code>LastName_FirstName_Module13A.ipynb</code> (for example <code>Smith_Jordan_Module13A.ipynb</code>) and keep any other file names given below.</p>
   <p><b>Upload:</b></p>
   <ul>
-    <li>Your completed notebook, renamed <code>LastName_FirstName_Module13.ipynb</code>, run from top to bottom with all outputs showing.</li>
+    <li>Your completed notebook, renamed <code>LastName_FirstName_Module13A.ipynb</code>, run from top to bottom with all outputs showing.</li>
     <li>The vocabulary-size table, the TF-IDF check, and search results for three queries.</li>
     <li>All written answers in the <b>Your answer</b> cells.</li>
   </ul>

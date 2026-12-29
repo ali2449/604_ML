@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Module 7: Unsupervised Learning - Clustering (Revised)</title>
+  <title>Module 10A: Unsupervised Learning - Clustering (Revised)</title>
 
   <!-- Icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
@@ -332,20 +332,20 @@
     .metric-interpretation { color: var(--muted); }
 
   </style>
-  <script src="js/course-nav.js?v=8" defer></script>
-  <link rel="stylesheet" href="css/course.css?v=8">
+  <script src="js/course-nav.js?v=9" defer></script>
+  <link rel="stylesheet" href="css/course.css?v=9">
 </head>
 <body data-theme="night">
 <!-- c604-nav:start -->
 <div class="c604-top c604-static" aria-label="Course navigation">
 <details class="c604-smenu"><summary class="c604-menubtn"><span class="c604-burger" aria-hidden="true"></span><span>Menu</span></summary>
-<nav aria-label="All course pages"><ul><li><a href="index.html">Course home</a></li><li><a href="Module1.html"><b>Module 1</b> Foundations: AI, ML, Tools, Python &amp; Cloud</a></li><li><a href="Module3.html"><b>Module 2</b> Statistics &amp; Sampling for ML</a><ul><li><a href="Module3_section1.html">1. Statistics as ML Foundation</a></li><li><a href="Module3_section2.html">2. Descriptive Statistics</a></li><li><a href="Module3_section3.html">3. A/B Testing</a></li><li><a href="Module3_section4.html">4. Outlier Detection</a></li><li><a href="Module3_section5.html">5. Sampling Techniques</a></li><li><a href="Module3_section6.html">6. Interactive Python Notebook</a></li><li><a href="Module3_section7.html">7. Sampling &amp; A/B Testing in Python</a></li><li><a href="Module3_section8.html">8. Case Study: E-commerce</a></li></ul></li><li><a href="LR.html"><b>Module 3</b> Linear Algebra &amp; Linear Regression</a></li><li><a href="Module4.html"><b>Module 4</b> Data Cleaning &amp; Preprocessing</a></li><li><a href="Module5.html"><b>Module 5</b> Supervised Learning: Regression</a></li><li><a href="Module6.html"><b>Module 6</b> Supervised Learning: Classification</a></li><li><a href="Module7.html" aria-current="page"><b>Module 7</b> Unsupervised Learning: Clustering</a></li><li><a href="Module8.html"><b>Module 8</b> Feature Selection</a></li><li><a href="Module12.html"><b>Module 9</b> Feature Engineering</a></li><li><a href="Module9.html"><b>Module 10</b> Dimensionality Reduction</a></li><li><a href="Module10.html"><b>Module 11</b> Simple Neural Network</a></li><li><a href="PyTorch.html"><b>Module 12</b> PyTorch: Regression to Neural Networks</a></li><li><a href="NLP1.html"><b>Module 13</b> Classic NLP I: Text Preprocessing &amp; Representation</a></li><li><a href="NLP2.html"><b>Module 14</b> Classic NLP II: Classification, Topics &amp; Embeddings</a></li><li><a href="Project01.html"><b>Final Project</b> Random Forest &amp; XGBoost</a></li></ul></nav></details>
-<a class="c604-brand" href="index.html">IAF 604</a><span class="c604-where"><b>Module 7</b><i>: Unsupervised Learning: Clustering</i></span>
+<nav aria-label="All course pages"><ul><li><a href="index.html">Course home</a></li><li><a href="Module1.html"><b>Module 1</b> Foundations: AI, ML, Tools, Python &amp; Cloud</a></li><li><a href="Module3.html"><b>Module 2</b> Statistics &amp; Sampling for ML</a><ul><li><a href="Module3_section1.html">1. Statistics as ML Foundation</a></li><li><a href="Module3_section2.html">2. Descriptive Statistics</a></li><li><a href="Module3_section3.html">3. A/B Testing</a></li><li><a href="Module3_section4.html">4. Outlier Detection</a></li><li><a href="Module3_section5.html">5. Sampling Techniques</a></li><li><a href="Module3_section6.html">6. Interactive Python Notebook</a></li><li><a href="Module3_section7.html">7. Sampling &amp; A/B Testing in Python</a></li><li><a href="Module3_section8.html">8. Case Study: E-commerce</a></li></ul></li><li><a href="LR.html"><b>Module 3</b> Linear Algebra &amp; Linear Regression</a></li><li><a href="Module4.html"><b>Module 4</b> Data Wrangling: SQL, Cleaning &amp; Preprocessing</a></li><li><a href="Module5.html"><b>Module 5</b> Supervised Learning: Regression</a></li><li><a href="Module6.html"><b>Module 6</b> Supervised Learning: Classification</a></li><li><a href="Evaluation.html"><b>Module 7</b> Model Evaluation, Validation &amp; Tuning</a></li><li><a href="Module12.html"><b>Module 8</b> Feature Engineering &amp; Selection</a><ul><li><a href="Module12.html">Part A: Feature Engineering</a></li><li><a href="Module8.html">Part B: Feature Selection</a></li></ul></li><li><a href="ResponsibleAI.html"><b>Module 9</b> Interpretability, Fairness &amp; Responsible AI</a></li><li><a href="Module7.html"><b>Module 10</b> Unsupervised Learning: Clustering &amp; Dimensionality Reduction</a><ul><li><a href="Module7.html" aria-current="page">Part A: Clustering</a></li><li><a href="Module9.html">Part B: Dimensionality Reduction</a></li></ul></li><li><a href="TimeSeries.html"><b>Module 11</b> Time Series &amp; Forecasting</a></li><li><a href="Module10.html"><b>Module 12</b> Neural Networks &amp; PyTorch</a><ul><li><a href="Module10.html">Part A: A Simple Neural Network</a></li><li><a href="PyTorch.html">Part B: PyTorch: Regression to Neural Networks</a></li></ul></li><li><a href="NLP1.html"><b>Module 13</b> Text Analytics with Classic NLP</a><ul><li><a href="NLP1.html">Part A: Text Preprocessing &amp; Representation</a></li><li><a href="NLP2.html">Part B: Text Classification, Topics &amp; Embeddings</a></li></ul></li><li><a href="MLOps.html"><b>Module 14</b> Deployment, MLOps &amp; Communicating Results</a></li><li><a href="Project01.html"><b>Final Project</b> End-to-End Clinical Prediction: Random Forest &amp; XGBoost</a></li></ul></nav></details>
+<a class="c604-brand" href="index.html">IAF 604</a><span class="c604-where"><b>Module 10A</b><i>: Clustering</i></span>
 </div>
 <div class="c604-spacer c604-static" aria-hidden="true"></div>
 <!-- c604-nav:end -->
 
-<aside class="c604-nb" aria-label="Notebook for this module"><span class="c604-nbtxt">Module 7 notebook:</span> <a href="https://colab.research.google.com/github/ali2449/604_ML/blob/main/notebooks/Module07_Clustering.ipynb" target="_blank" rel="noopener"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open in Colab"></a> <a href="notebooks/Module07_Clustering.ipynb" download="Module07_Clustering.ipynb">Download .ipynb</a> <a href="https://github.com/ali2449/604_ML/blob/main/notebooks/Module07_Clustering.ipynb" target="_blank" rel="noopener">View on GitHub</a> <a href="#python-lab">Python Lab &darr;</a> <a href="#assignment">Assignment &darr;</a></aside>
+<aside class="c604-nb" aria-label="Notebook for this module"><span class="c604-nbtxt">Module 10A notebook:</span> <a href="https://colab.research.google.com/github/ali2449/604_ML/blob/main/notebooks/Module10A_Clustering.ipynb" target="_blank" rel="noopener"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open in Colab"></a> <a href="notebooks/Module10A_Clustering.ipynb" download="Module10A_Clustering.ipynb">Download .ipynb</a> <a href="https://github.com/ali2449/604_ML/blob/main/notebooks/Module10A_Clustering.ipynb" target="_blank" rel="noopener">View on GitHub</a> <a href="#python-lab">Python Lab &darr;</a> <a href="#assignment">Assignment &darr;</a></aside>
   <div class="theme-toggle-container">
     <button class="theme-toggle" id="themeToggle"><span class="label">Night Mode</span></button>
   </div>
@@ -353,7 +353,7 @@
   <div class="container">
     <header>
       <div class="course-info">
-        <h1>🔍 Module 7: Unsupervised Learning - Clustering</h1>
+        <h1>🔍 Module 10A: Unsupervised Learning - Clustering</h1>
         <h2>Finding Hidden Patterns in Unlabeled Data</h2>
         <div class="badge"><i class="fas fa-project-diagram"></i> K-Means | Hierarchical | DBSCAN | Evaluation Metrics</div>
         <p style="margin-top: 15px; color: var(--muted);">
@@ -4637,7 +4637,7 @@ print(<span class="string">"\n✅ Results saved to 'customer_segments.csv'"</spa
         <div style="background: linear-gradient(135deg, rgba(96,165,250,0.2), rgba(167,139,250,0.2)); padding: 25px; border-radius: var(--radius); text-align: center;">
           <p style="font-size: 1.2rem;">
             <i class="fas fa-star" style="color: var(--warning);"></i> 
-            <strong>You've completed Module 7: Clustering!</strong>
+            <strong>You've completed Module 10A: Clustering!</strong>
           </p>
           <p style="margin-top: 15px;">You now understand:</p>
           <div style="display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 15px;">
@@ -4655,7 +4655,7 @@ print(<span class="string">"\n✅ Results saved to 'customer_segments.csv'"</spa
     </div>
 
     <footer>
-      <p>📊 Module 7: Unsupervised Learning - Clustering | Find patterns without labels!</p>
+      <p>📊 Module 10A: Unsupervised Learning - Clustering | Find patterns without labels!</p>
       <p>© 2026 | IAF 604 | Practice, experiment, and discover hidden structures in your data</p>
     </footer>
   </div>
@@ -4666,8 +4666,8 @@ print(<span class="string">"\n✅ Results saved to 'customer_segments.csv'"</spa
 
 <!-- c604-kc:start -->
 <div class="c604-quiz c604-static" id="knowledge-check" role="region" aria-labelledby="c604-kc-title">
-<details class="c604-kcwrap"><summary class="c604-kcsum"><h2 id="c604-kc-title">Check your knowledge: Module 7</h2><span class="c604-kcscore">9 questions</span><span class="c604-kchint" aria-hidden="true"></span></summary><div class="c604-kcbody">
-<p>9 questions on Unsupervised Learning: Clustering. Work out your answer, then open Show answer to check it.</p>
+<details class="c604-kcwrap"><summary class="c604-kcsum"><h2 id="c604-kc-title">Check your knowledge: Module 10A</h2><span class="c604-kcscore">9 questions</span><span class="c604-kchint" aria-hidden="true"></span></summary><div class="c604-kcbody">
+<p>9 questions on Clustering. Work out your answer, then open Show answer to check it.</p>
 <ol class="c604-qlist">
 <li class="c604-q"><p class="c604-qtext">Q1. How does clustering differ from classification?</p><ol class="c604-sopts"><li>A) Clustering needs more labels</li><li>B) Clustering has no labels; it groups similar points on its own</li><li>C) Clustering only works on text</li><li>D) There is no difference</li></ol><details><summary>Show answer</summary><p><b>Answer: B) Clustering has no labels; it groups similar points on its own.</b> Clustering is unsupervised: it discovers structure without a target column.</p></details></li>
 <li class="c604-q"><p class="c604-qtext">Q2. Which data shape is hardest for k-means?</p><ol class="c604-sopts"><li>A) Round, similar-size blobs</li><li>B) Two interleaved half-moons</li><li>C) Well-separated groups</li><li>D) Three clusters of equal size</li></ol><details><summary>Show answer</summary><p><b>Answer: B) Two interleaved half-moons.</b> K-means assigns points to the nearest centroid, which favors round, similar-size clusters. Curved shapes suit DBSCAN or hierarchical clustering with single linkage.</p></details></li>
@@ -4683,16 +4683,16 @@ print(<span class="string">"\n✅ Results saved to 'customer_segments.csv'"</spa
 </div>
 <!-- c604-kc:end -->
 <!-- c604-lab:start -->
-<section class="c604-lab" id="python-lab" data-lab="labs/m07.json" aria-labelledby="python-lab-title">
+<section class="c604-lab" id="python-lab" data-lab="labs/m10a.json" aria-labelledby="python-lab-title">
   <h2 id="python-lab-title">Python Lab: run this module's code in your browser</h2>
   <p>Pick a sample, edit it and press <b>Run</b> (or Ctrl+Enter). Python, NumPy, pandas, scikit-learn and matplotlib run right here in the page; nothing to install. The first run downloads Python, which takes 10 to 30 seconds. The last sample in the list is the starter code for this module's assignment.</p>
   <noscript><p class="c604-note">The Python Lab needs JavaScript. You can run the same code in this module's Colab notebook.</p></noscript>
 </section>
 <section class="c604-asg" id="assignment" aria-labelledby="assignment-title">
-  <h2 id="assignment-title">Module 7 Assignment: Customer Segmentation with Clustering</h2>
-  <div class="c604-meta"><span><b>Points:</b> 100</span><span><b>Due:</b> [Instructor: add the due date]</span><span><b>Estimated time:</b> 4 to 5 hours</span><span><b>Dataset:</b> <code>data/m07_customers.csv</code></span></div>
+  <h2 id="assignment-title">Module 10A Assignment: Customer Segmentation with Clustering</h2>
+  <div class="c604-meta"><span><b>Points:</b> 100 (Part A; Parts A and B count equally toward the Module 10 assignment grade)</span><span><b>Due:</b> [Instructor: add the due date]</span><span><b>Estimated time:</b> 4 to 5 hours</span><span><b>Dataset:</b> <code>data/m07_customers.csv</code></span></div>
   <p>The marketing team wants customer segments it can target with different campaigns. There is no right answer to look up, so you will compare clustering methods with internal metrics and judgment, then turn the clusters into personas the team can use.</p>
-  <div class="c604-links"><b>Starter notebook:</b> <a href="https://colab.research.google.com/github/ali2449/604_ML/blob/main/assignments/Module07_Assignment.ipynb" target="_blank" rel="noopener"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open the assignment in Colab"></a> <a href="assignments/Module07_Assignment.ipynb" download="Module07_Assignment.ipynb">Download .ipynb</a> <a href="https://github.com/ali2449/604_ML/blob/main/assignments/Module07_Assignment.ipynb" target="_blank" rel="noopener">View on GitHub</a> <a href="#python-lab">Try the starter code in the Python Lab</a></div>
+  <div class="c604-links"><b>Starter notebook:</b> <a href="https://colab.research.google.com/github/ali2449/604_ML/blob/main/assignments/Module10A_Assignment.ipynb" target="_blank" rel="noopener"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open the assignment in Colab"></a> <a href="assignments/Module10A_Assignment.ipynb" download="Module10A_Assignment.ipynb">Download .ipynb</a> <a href="https://github.com/ali2449/604_ML/blob/main/assignments/Module10A_Assignment.ipynb" target="_blank" rel="noopener">View on GitHub</a> <a href="#python-lab">Try the starter code in the Python Lab</a></div>
   <h3>Learning objectives</h3>
   <ul>
     <li>Prepare data for distance-based clustering and explain why scaling matters.</li>
@@ -4736,10 +4736,10 @@ print(<span class="string">"\n✅ Results saved to 'customer_segments.csv'"</spa
     <p><b>Answer in writing:</b></p><ul><li>Are your segments stable enough to build a campaign on? What would you tell the marketing team about their limitations?</li></ul>
   </div>
   <h3>How to submit: Canvas</h3>
-  <p>Submit online on <b>Canvas</b>: open the Module 7 assignment in the IAF 604 Canvas course and upload your files before the due date. In Colab, use <i>File &rarr; Download &rarr; Download .ipynb</i> to get the notebook file. Name it <code>LastName_FirstName_Module07.ipynb</code> (for example <code>Smith_Jordan_Module07.ipynb</code>) and keep any other file names given below.</p>
+  <p>Submit online on <b>Canvas</b>: open the Module 10A assignment in the IAF 604 Canvas course and upload your files before the due date. In Colab, use <i>File &rarr; Download &rarr; Download .ipynb</i> to get the notebook file. Name it <code>LastName_FirstName_Module10A.ipynb</code> (for example <code>Smith_Jordan_Module10A.ipynb</code>) and keep any other file names given below.</p>
   <p><b>Upload:</b></p>
   <ul>
-    <li>Your completed notebook, renamed <code>LastName_FirstName_Module07.ipynb</code>, run from top to bottom with all outputs showing.</li>
+    <li>Your completed notebook, renamed <code>LastName_FirstName_Module10A.ipynb</code>, run from top to bottom with all outputs showing.</li>
     <li>The persona table and all written answers.</li>
     <li>Labeled plots: elbow and silhouette, silhouette plots, dendrogram, k-distance plot, profile chart.</li>
   </ul>
