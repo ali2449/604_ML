@@ -735,7 +735,7 @@
 </head>
 
 <body data-theme="night">
-<aside class="c604-nb" aria-label="Notebook for this module"><span class="c604-nbtxt">Module 5 notebook:</span> <a href="https://colab.research.google.com/github/ali2449/604_ML/blob/main/notebooks/Module05_Regression.ipynb" target="_blank" rel="noopener"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open in Colab"></a> <a href="notebooks/Module05_Regression.ipynb" download="Module05_Regression.ipynb">Download .ipynb</a> <a href="https://github.com/ali2449/604_ML/blob/main/notebooks/Module05_Regression.ipynb" target="_blank" rel="noopener">View on GitHub</a></aside>
+<aside class="c604-nb" aria-label="Notebook for this module"><span class="c604-nbtxt">Module 5 notebook:</span> <a href="https://colab.research.google.com/github/ali2449/604_ML/blob/main/notebooks/Module05_Regression.ipynb" target="_blank" rel="noopener"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open in Colab"></a> <a href="notebooks/Module05_Regression.ipynb" download="Module05_Regression.ipynb">Download .ipynb</a> <a href="https://github.com/ali2449/604_ML/blob/main/notebooks/Module05_Regression.ipynb" target="_blank" rel="noopener">View on GitHub</a> <a href="#python-lab">Python Lab &darr;</a> <a href="#assignment">Assignment &darr;</a></aside>
   <!-- Theme Toggle -->
   <div class="theme-toggle-container">
     <button class="theme-toggle" id="themeToggle" type="button" aria-label="Theme: Night Mode (click to toggle)">
@@ -3171,5 +3171,76 @@ scores = cross_val_score(model, X, y, cv=cv, scoring='r2')  <span class="comment
     window.generateComparisonData = generateComparisonData;
     window.downloadDataset = downloadDataset;
   </script>
+<!-- c604-lab:start -->
+<section class="c604-lab" id="python-lab" data-lab="labs/m05.json" aria-labelledby="python-lab-title">
+  <h2 id="python-lab-title">Python Lab: run this module's code in your browser</h2>
+  <p>Pick a sample, edit it and press <b>Run</b> (or Ctrl+Enter). Python, NumPy, pandas, scikit-learn and matplotlib run right here in the page; nothing to install. The first run downloads Python, which takes 10 to 30 seconds. The last sample in the list is the starter code for this module's assignment.</p>
+  <noscript><p class="c604-note">The Python Lab needs JavaScript. You can run the same code in this module's Colab notebook.</p></noscript>
+</section>
+<section class="c604-asg" id="assignment" aria-labelledby="assignment-title">
+  <h2 id="assignment-title">Module 5 Assignment: Predict House Prices: From Linear Models to Ensembles</h2>
+  <div class="c604-meta"><span><b>Points:</b> 100</span><span><b>Due:</b> [Instructor: add the due date]</span><span><b>Estimated time:</b> 5 to 6 hours</span><span><b>Dataset:</b> <code>housing_sample_dataset.csv</code></span></div>
+  <p>You are building a price-estimate tool for a real-estate firm. You will compare linear, polynomial, regularized, tree and ensemble regressors under one fair evaluation protocol, pick a final model, and explain its errors in business terms.</p>
+  <div class="c604-links"><b>Starter notebook:</b> <a href="https://colab.research.google.com/github/ali2449/604_ML/blob/main/assignments/Module05_Assignment.ipynb" target="_blank" rel="noopener"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open the assignment in Colab"></a> <a href="assignments/Module05_Assignment.ipynb" download="Module05_Assignment.ipynb">Download .ipynb</a> <a href="https://github.com/ali2449/604_ML/blob/main/assignments/Module05_Assignment.ipynb" target="_blank" rel="noopener">View on GitHub</a> <a href="#python-lab">Try the starter code in the Python Lab</a></div>
+  <h3>Learning objectives</h3>
+  <ul>
+    <li>Set up a fair comparison: one train/test split, cross-validation on the training set only, and a baseline.</li>
+    <li>Fit and interpret linear, polynomial and regularized (Ridge, Lasso) regression.</li>
+    <li>Tune decision trees, random forests and gradient boosting.</li>
+    <li>Evaluate with MAE, RMSE and R&sup2;, analyze residuals, and justify a final model.</li>
+  </ul>
+  <h3>Dataset</h3>
+  <ul>
+    <li><a href="housing_sample_dataset.csv"><code>housing_sample_dataset.csv</code></a>: 1,000 home sales with 12 features (size, rooms, age, garage, lot, distance, school rating, pool, renovation, energy score, neighborhood). Target: <code>price_usd</code>.</li>
+  </ul>
+  <h3>Tasks</h3>
+  <div class="c604-task">
+    <h4><span>Task 1: Set up a fair experiment</span><span class="c604-pts">15 pts</span></h4>
+    <p>Prepare data and an evaluation protocol that every later model will share.</p>
+    <ol><li>Split 80/20 with <code>random_state=42</code>. The test set is touched only once, in Task 5.</li><li>Build a <code>ColumnTransformer</code> that imputes and scales numeric features and one-hot encodes <code>neighborhood</code>.</li><li>Write a helper <code>evaluate(model)</code> that returns 5-fold CV MAE, RMSE and R&sup2; on the training set.</li><li>Evaluate a <code>DummyRegressor</code> (predicts the mean) as the baseline.</li></ol>
+  </div>
+  <div class="c604-task">
+    <h4><span>Task 2: Linear and polynomial regression</span><span class="c604-pts">20 pts</span></h4>
+    <p>Start simple.</p>
+    <ol><li>Evaluate linear regression with all features.</li><li>Report the five coefficients with the largest absolute value and interpret two of them in dollars.</li><li>Add <code>PolynomialFeatures</code> of degree 2 and 3 (after scaling) and evaluate both. Report how the number of features grows.</li></ol>
+    <p><b>Answer in writing:</b></p><ul><li>Did the polynomial models help or hurt? Use the train-versus-CV gap to explain why.</li></ul>
+  </div>
+  <div class="c604-task">
+    <h4><span>Task 3: Regularization</span><span class="c604-pts">20 pts</span></h4>
+    <p>Control complexity with Ridge and Lasso.</p>
+    <ol><li>Tune <code>alpha</code> for Ridge and Lasso with cross-validation (for example <code>RidgeCV</code>/<code>LassoCV</code> or <code>GridSearchCV</code>) on the degree-2 polynomial features.</li><li>Report the best alpha and CV scores for each.</li><li>Count how many coefficients Lasso set to exactly zero and list five features it kept.</li></ol>
+    <p><b>Answer in writing:</b></p><ul><li>When would you prefer Lasso over Ridge for this business problem?</li></ul>
+  </div>
+  <div class="c604-task">
+    <h4><span>Task 4: Trees and ensembles</span><span class="c604-pts">25 pts</span></h4>
+    <p>Try non-linear models.</p>
+    <ol><li>Tune a <code>DecisionTreeRegressor</code> over <code>max_depth</code> and <code>min_samples_leaf</code> with <code>GridSearchCV</code>.</li><li>Tune a <code>RandomForestRegressor</code> over at least two hyperparameters.</li><li>Tune <code>HistGradientBoostingRegressor</code> over learning rate and depth (or max leaf nodes). Optional: compare with <code>XGBRegressor</code>.</li><li>Show a feature-importance chart for your best ensemble.</li></ol>
+    <p><b>Answer in writing:</b></p><ul><li>Which hyperparameter mattered most for each model, and why?</li></ul>
+  </div>
+  <div class="c604-task">
+    <h4><span>Task 5: Choose, test and explain</span><span class="c604-pts">20 pts</span></h4>
+    <p>Bring it together.</p>
+    <ol><li>Make one comparison table of every model's CV MAE, RMSE and R&sup2; (including the baseline), sorted by MAE.</li><li>Pick a final model, refit it on the full training set and evaluate it once on the test set.</li><li>Plot residuals against predicted price and report the median absolute error by neighborhood.</li><li>Find the three worst predictions and describe what makes those homes hard to price.</li></ol>
+    <p><b>Answer in writing:</b></p><ul><li>Write a short note (150 to 200 words) to the real-estate firm: which model, how accurate in dollars, where it is less reliable, and one way to improve it.</li></ul>
+  </div>
+  <h3>What to submit</h3>
+  <ul>
+    <li>Your completed <code>Module05_Assignment.ipynb</code>, run from top to bottom with all outputs showing.</li>
+    <li>The model comparison table and the note to the firm.</li>
+    <li>Labeled charts: polynomial comparison (optional), feature importance, residuals.</li>
+  </ul>
+  <h3>Grading rubric</h3>
+  <div class="c604-tblwrap"><table><thead><tr><th>Task</th><th>Points</th><th>Full credit looks like</th></tr></thead><tbody>
+    <tr><td>1. Fair experiment</td><td>15</td><td>Correct split, leak-free preprocessing, reusable evaluation helper, baseline reported.</td></tr>
+    <tr><td>2. Linear and polynomial</td><td>20</td><td>Correct models and metrics; coefficients interpreted in dollars; overfitting explained with evidence.</td></tr>
+    <tr><td>3. Regularization</td><td>20</td><td>Alphas tuned by CV; Lasso sparsity reported; sound comparison.</td></tr>
+    <tr><td>4. Trees and ensembles</td><td>25</td><td>Three tuned models with sensible grids; importance chart; insight into hyperparameters.</td></tr>
+    <tr><td>5. Choose and explain</td><td>20</td><td>Complete table, single honest test evaluation, residual analysis, clear business note.</td></tr>
+    <tr><th>Total</th><th>100</th><th></th></tr>
+  </tbody></table></div>
+  <p><i>Write your own code and explanations. If you use an AI assistant or any outside source, say where and how in a short note at the end of your notebook.</i></p>
+</section>
+<script src="js/pylab.js?v=3" defer></script>
+<!-- c604-lab:end -->
 </body>
 </html>
