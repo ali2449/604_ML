@@ -151,7 +151,18 @@ def esc(s):
     return html.escape(s, quote=True)
 
 
+def lab_only_block(spec, nl):
+    return nl.join([START,
+        '<section class="c604-lab" id="python-lab" data-lab="labs/m%02d.json" aria-labelledby="python-lab-title">' % spec["num"],
+        '  <h2 id="python-lab-title">%s</h2>' % spec["lab_title"],
+        '  <p>%s</p>' % spec["lab_intro"],
+        '  <noscript><p class="c604-note">The Python Lab needs JavaScript. You can run the same code in the starter notebook in Colab.</p></noscript>',
+        '</section>', SCRIPT_TAG, END])
+
+
 def page_block(spec, nl):
+    if spec.get("lab_only"):
+        return lab_only_block(spec, nl)
     n = spec["num"]
     nb = spec["nb_name"]
     colab = "https://colab.research.google.com/github/%s/blob/main/assignments/%s" % (REPO, nb)
@@ -212,7 +223,7 @@ def update_page(spec):
     # Links to the lab and assignment in the notebook bar at the top of the page.
     if 'href="#python-lab"' not in raw.split(START)[0]:
         raw = re.sub(r'(<aside class="c604-nb"[^>]*>.*?)(</aside>)',
-                     lambda m: m.group(1) + ' <a href="#python-lab">Python Lab &darr;</a> <a href="#assignment">Assignment &darr;</a>' + m.group(2),
+                     lambda m: m.group(1) + ' <a href="#python-lab">Python Lab &darr;</a>' + ('' if spec.get("lab_only") else ' <a href="#assignment">Assignment &darr;</a>') + m.group(2),
                      raw, count=1, flags=re.S)
     open(path, "wb").write(raw.encode("utf-8"))
 
@@ -221,16 +232,18 @@ def build(num):
     spec = load_spec(num)
     samples = load_samples(num)
     samples.append({"id": "scratch", "title": "Blank scratch pad: write your own code", "file": "scratch.py", "code": SCRATCH})
-    samples.append({"id": "assignment", "title": "Assignment %d starter code" % num,
-                    "file": "assignment%02d_starter.py" % num, "code": starter_code(spec)})
+    if not spec.get("lab_only"):
+        samples.append({"id": "assignment", "title": "Assignment %d starter code" % num,
+                        "file": "assignment%02d_starter.py" % num, "code": starter_code(spec)})
     data = {"module": num, "samples": samples}
     os.makedirs(os.path.join(ROOT, "labs"), exist_ok=True)
     with open(os.path.join(ROOT, "labs", "m%02d.json" % num), "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=1)
         f.write("\n")
-    with open(os.path.join(ROOT, "assignments", spec["nb_name"]), "w", encoding="utf-8") as f:
-        json.dump(build_notebook(spec), f, ensure_ascii=False, indent=1)
-        f.write("\n")
+    if not spec.get("lab_only"):
+        with open(os.path.join(ROOT, "assignments", spec["nb_name"]), "w", encoding="utf-8") as f:
+            json.dump(build_notebook(spec), f, ensure_ascii=False, indent=1)
+            f.write("\n")
     update_page(spec)
     print("built module", num, "->", spec["file"], "(%d samples)" % len(samples))
 
