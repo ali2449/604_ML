@@ -43,7 +43,9 @@ html { scroll-padding-top: 64px; }
   position: static !important; top: auto !important; right: auto !important; left: auto !important; bottom: auto !important;
   transform: none !important; margin: 0 !important; box-shadow: none !important; z-index: auto !important;
 }
-.c604-tslot .theme-toggle { padding: 6px 12px !important; font-size: 13px !important; min-height: 36px; line-height: 1.2 !important; gap: 6px !important; }
+.c604-tslot .theme-toggle { padding: 6px 12px !important; font-size: 13px !important; min-height: 36px; line-height: 1.2 !important; gap: 6px !important;
+  background: #1E293B !important; color: #F1F5F9 !important; border: 1px solid rgba(148,163,184,.5) !important; }
+.c604-tslot .theme-toggle *, .c604-tslot .theme-toggle::before { color: #F1F5F9 !important; -webkit-text-fill-color: #F1F5F9 !important; }
 .c604-top :focus-visible, .c604-drawer :focus-visible, .c604-done :focus-visible, .c604-quiz :focus-visible, .c604-home :focus-visible {
   outline: 3px solid #60A5FA !important; outline-offset: 2px;
 }
