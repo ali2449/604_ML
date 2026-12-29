@@ -1,0 +1,59 @@
+{
+ "module": 2,
+ "samples": [
+  {
+   "id": "descriptive",
+   "title": "1. Descriptive statistics: center, spread and shape",
+   "file": "01_descriptive.py",
+   "code": "import pandas as pd\n\nBASE_URL = \"https://raw.githubusercontent.com/ali2449/604_ML/main/\"\ndf = pd.read_csv(BASE_URL + \"data/m02_ab_test_ecommerce.csv\")\nprint(df.shape)\nprint(df.head(), \"\\n\")\n\ncol = df[\"time_on_site_min\"]\nq1, q3 = col.quantile([0.25, 0.75])\nprint(f\"Mean     {col.mean():6.2f} min\")\nprint(f\"Median   {col.median():6.2f} min   (mean > median means a right skew)\")\nprint(f\"Std dev  {col.std():6.2f}\")\nprint(f\"IQR      {q3 - q1:6.2f}   (Q1 = {q1:.2f}, Q3 = {q3:.2f})\")\nprint(f\"Skewness {col.skew():6.2f}\")\n\n# Revenue is zero for most visitors: the mean hides that\nrev = df[\"revenue\"]\nprint(f\"\\nShare of visitors with revenue = 0: {(rev == 0).mean():.1%}\")\nprint(f\"Mean revenue ${rev.mean():.2f}  vs  median ${rev.median():.2f}\")\nprint(\"\\nBy device:\")\nprint(df.groupby(\"device\")[[\"time_on_site_min\", \"converted\", \"revenue\"]].mean().round(3))\n"
+  },
+  {
+   "id": "clt",
+   "title": "2. The Central Limit Theorem, by simulation",
+   "file": "02_clt.py",
+   "code": "import numpy as np\nimport matplotlib.pyplot as plt\n\nrng = np.random.default_rng(0)\npopulation = rng.exponential(scale=7, size=100_000)   # a skewed population (like time on site)\n\nfig, axes = plt.subplots(1, 3, figsize=(12, 3.5))\naxes[0].hist(population, bins=60, color=\"gray\")\naxes[0].set_title(\"Population (skewed)\")\n\nfor ax, n in zip(axes[1:], [5, 50]):\n    means = [rng.choice(population, size=n).mean() for _ in range(2000)]\n    ax.hist(means, bins=40, color=\"tab:blue\")\n    ax.set_title(f\"2,000 sample means, n = {n}\")\n    print(f\"n={n:>2}: SD of sample means = {np.std(means):.2f}  \"\n          f\"(theory: sigma/sqrt(n) = {population.std() / np.sqrt(n):.2f})\")\n\nplt.tight_layout()\nplt.show()\n# Try it: change n to 200. What happens to the shape and the spread?\n"
+  },
+  {
+   "id": "outliers",
+   "title": "3. Outlier detection: z-score and IQR rules",
+   "file": "03_outliers.py",
+   "code": "import pandas as pd\nimport matplotlib.pyplot as plt\n\nBASE_URL = \"https://raw.githubusercontent.com/ali2449/604_ML/main/\"\ndf = pd.read_csv(BASE_URL + \"data/m02_ab_test_ecommerce.csv\")\nx = df[\"time_on_site_min\"]\n\n# Rule 1: z-score beyond 3\nz = (x - x.mean()) / x.std()\nz_flag = z.abs() > 3\n\n# Rule 2: beyond 1.5 * IQR from the quartiles\nq1, q3 = x.quantile([0.25, 0.75])\niqr = q3 - q1\nlow, high = q1 - 1.5 * iqr, q3 + 1.5 * iqr\niqr_flag = (x < low) | (x > high)\n\nprint(f\"z-score rule flags {z_flag.sum()} visits (> {x.mean() + 3 * x.std():.1f} min)\")\nprint(f\"IQR rule flags     {iqr_flag.sum()} visits (> {high:.1f} min)\")\nprint(\"Flagged by both:\", (z_flag & iqr_flag).sum())\n\nplt.figure(figsize=(8, 2.8))\nplt.boxplot(x, vert=False, widths=0.6)\nplt.axvline(high, color=\"red\", ls=\"--\", label=\"IQR upper fence\")\nplt.xlabel(\"Time on site (minutes)\")\nplt.legend()\nplt.title(\"Box plot: points past the whiskers are candidate outliers\")\nplt.show()\n"
+  },
+  {
+   "id": "sampling",
+   "title": "4. Sampling: simple random versus stratified",
+   "file": "04_sampling.py",
+   "code": "import pandas as pd\n\nBASE_URL = \"https://raw.githubusercontent.com/ali2449/604_ML/main/\"\ndf = pd.read_csv(BASE_URL + \"data/m02_ab_test_ecommerce.csv\")\n\nprint(\"Population device share:\")\nprint(df[\"device\"].value_counts(normalize=True).round(3), \"\\n\")\n\nsrs = df.sample(frac=0.02, random_state=1)                     # simple random sample\nstrat = df.groupby(\"device\").sample(frac=0.02, random_state=1)  # stratified by device\n\ncompare = pd.DataFrame({\n    \"population\": df[\"device\"].value_counts(normalize=True),\n    \"simple_random\": srs[\"device\"].value_counts(normalize=True),\n    \"stratified\": strat[\"device\"].value_counts(normalize=True),\n}).round(3)\nprint(compare)\n\n# Repeat many times: which method gives a steadier estimate of the conversion rate?\nimport numpy as np\nsrs_est = [df.sample(200, random_state=i)[\"converted\"].mean() for i in range(300)]\nstrat_est = [df.groupby(\"device\").sample(frac=0.02, random_state=i)[\"converted\"].mean() for i in range(300)]\nprint(f\"\\nTrue conversion rate: {df['converted'].mean():.4f}\")\nprint(f\"SD of estimate, simple random: {np.std(srs_est):.4f}\")\nprint(f\"SD of estimate, stratified:    {np.std(strat_est):.4f}\")\n"
+  },
+  {
+   "id": "ab_test",
+   "title": "5. A/B test: did version B convert better?",
+   "file": "05_ab_test.py",
+   "code": "import numpy as np\nimport pandas as pd\nfrom statsmodels.stats.proportion import proportions_ztest, confint_proportions_2indep\n\nBASE_URL = \"https://raw.githubusercontent.com/ali2449/604_ML/main/\"\ndf = pd.read_csv(BASE_URL + \"data/m02_ab_test_ecommerce.csv\")\n\nsummary = df.groupby(\"group\")[\"converted\"].agg(conversions=\"sum\", visitors=\"count\", rate=\"mean\")\nprint(summary, \"\\n\")\n\nconv = summary[\"conversions\"].values\nn = summary[\"visitors\"].values\nz, p = proportions_ztest(count=conv, nobs=n)   # H0: rate_A == rate_B\nlow, high = confint_proportions_2indep(conv[1], n[1], conv[0], n[0], compare=\"diff\")\n\nrate_a, rate_b = summary[\"rate\"]\nprint(f\"Lift: {rate_b - rate_a:+.4f} ({(rate_b / rate_a - 1):+.1%} relative)\")\nprint(f\"z = {z:.3f}, p-value = {p:.4f}\")\nprint(f\"95% CI for (B - A): [{low:+.4f}, {high:+.4f}]\")\nprint(\"Decision at alpha = 0.05:\", \"reject H0\" if p < 0.05 else \"fail to reject H0\")\n"
+  },
+  {
+   "id": "power",
+   "title": "6. How many visitors does an A/B test need? (power analysis)",
+   "file": "06_power.py",
+   "code": "from statsmodels.stats.power import NormalIndPower\nfrom statsmodels.stats.proportion import proportion_effectsize\n\nbaseline = 0.11          # current conversion rate\nanalysis = NormalIndPower()\n\nprint(\"Visitors needed PER GROUP (alpha = 0.05, power = 0.80):\")\nfor lift in [0.005, 0.01, 0.015, 0.02, 0.03]:\n    effect = proportion_effectsize(baseline + lift, baseline)   # Cohen's h\n    n = analysis.solve_power(effect_size=effect, alpha=0.05, power=0.80, alternative=\"two-sided\")\n    print(f\"  detect {baseline:.0%} -> {baseline + lift:.1%}:  {n:>8,.0f}\")\n\n# Smaller effects need far more data: halving the lift roughly quadruples n.\n"
+  },
+  {
+   "id": "bootstrap",
+   "title": "7. Bootstrap confidence interval for revenue per visitor",
+   "file": "07_bootstrap.py",
+   "code": "import numpy as np\nimport pandas as pd\nimport matplotlib.pyplot as plt\n\nBASE_URL = \"https://raw.githubusercontent.com/ali2449/604_ML/main/\"\ndf = pd.read_csv(BASE_URL + \"data/m02_ab_test_ecommerce.csv\")\na = df.loc[df.group == \"A\", \"revenue\"].values\nb = df.loc[df.group == \"B\", \"revenue\"].values\n\nrng = np.random.default_rng(42)\ndiffs = np.array([rng.choice(b, b.size).mean() - rng.choice(a, a.size).mean() for _ in range(2000)])\nlow, high = np.percentile(diffs, [2.5, 97.5])\n\nprint(f\"Observed difference (B - A): ${b.mean() - a.mean():.2f} per visitor\")\nprint(f\"95% bootstrap CI: [${low:.2f}, ${high:.2f}]\")\nprint(\"The interval\", \"includes\" if low < 0 < high else \"excludes\", \"zero.\")\n\nplt.hist(diffs, bins=40, color=\"tab:green\", alpha=0.8)\nplt.axvline(0, color=\"black\", lw=1)\nplt.axvline(low, color=\"red\", ls=\"--\"); plt.axvline(high, color=\"red\", ls=\"--\")\nplt.title(\"Bootstrap distribution of the revenue difference\")\nplt.xlabel(\"B - A, dollars per visitor\")\nplt.show()\n"
+  },
+  {
+   "id": "scratch",
+   "title": "Blank scratch pad: write your own code",
+   "file": "scratch.py",
+   "code": "# Write any Python here and press Run.\n# Course data files you can load with pd.read_csv(BASE_URL + \"<file name>\"):\n#   housing_sample_dataset.csv, breast_cancer_wisconsin.csv, movie_reviews.csv,\n#   data/m02_ab_test_ecommerce.csv, data/m04_messy_customers.csv,\n#   data/m07_customers.csv, data/m09_trips.csv\nBASE_URL = \"https://raw.githubusercontent.com/ali2449/604_ML/main/\"\n\nprint(\"Hello from Python in the browser!\")\n"
+  },
+  {
+   "id": "assignment",
+   "title": "Assignment 2 starter code",
+   "file": "assignment02_starter.py",
+   "code": "# Starter code for the Module 2 assignment.\n# Fill in every TODO, run it, then copy your work into the assignment notebook.\n# (Edits are saved in this browser only. Your submission is the notebook.)\n\nimport numpy as np\nimport pandas as pd\nimport matplotlib.pyplot as plt\nfrom scipy import stats\nfrom statsmodels.stats.proportion import proportions_ztest, confint_proportions_2indep\nfrom statsmodels.stats.power import NormalIndPower\nfrom statsmodels.stats.proportion import proportion_effectsize\n\nBASE_URL = \"https://raw.githubusercontent.com/ali2449/604_ML/main/\"\ndf = pd.read_csv(BASE_URL + \"data/m02_ab_test_ecommerce.csv\")\nprint(df.shape)\ndf.head()\n\n\n# ============================================================\n# Task 1: Describe the experiment (15 pts)\n# ============================================================\n# 1.1 Visitors per group\n# TODO\n\n# 1.2 Summary table by group (conversion, add-to-cart, mean/median revenue, mean time on site)\nsummary = None  # TODO: df.groupby(\"group\").agg(...)\nprint(summary)\n\n# 1.3 Share of zero-revenue visitors\n# TODO\n\n# 1.4 Overlaid histograms of time on site, one per group\n# TODO\n\n\n# ============================================================\n# Task 2: Find and handle outliers (15 pts)\n# ============================================================\nx = df[\"time_on_site_min\"]\n\n# 2.1 z-score rule and IQR rule\nz_outliers = None    # TODO: boolean Series\niqr_outliers = None  # TODO: boolean Series\n\n# 2.2 Box plot by device\n# TODO\n\n# 2.3 Your decision: keep, cap (winsorize) or remove\ndf_clean = df.copy()  # TODO: apply your choice\n\n\n# ============================================================\n# Task 3: Compare sampling methods (15 pts)\n# ============================================================\ntrue_rate = df[\"converted\"].mean()\n\n# 3.1 Simple random samples\nsrs_rates = []  # TODO: loop 300 times with random_state=i\n\n# 3.2 Stratified samples by device\nstrat_rates = []  # TODO: df.groupby(\"device\").sample(frac=0.02, random_state=i)\n\n# 3.3 Compare the spread, then plot both distributions\n# TODO\n\n\n# ============================================================\n# Task 4: Test the hypotheses (30 pts)\n# ============================================================\n# 4.1 Hypotheses: write them in the markdown cell below\n\n# 4.2 Two-proportion z-test and 95% CI for (B - A)\nz_stat, p_value = None, None  # TODO: proportions_ztest(...)\nci_low, ci_high = None, None  # TODO: confint_proportions_2indep(...)\n\n# 4.3 Conversion by device and group\nby_device = None  # TODO\nprint(by_device)\n\n# 4.4 Revenue: Welch's t-test and bootstrap CI\n# TODO: stats.ttest_ind(a, b, equal_var=False)\n# TODO: bootstrap the difference in means\n\n\n# ============================================================\n# Task 5: Power and recommendation (25 pts)\n# ============================================================\nrate_a = None  # TODO: observed conversion rate of A\nrate_b = None  # TODO: observed conversion rate of B\n\n# 5.1 Visitors per group for the observed lift\nn_needed = None  # TODO: NormalIndPower().solve_power(effect_size=proportion_effectsize(rate_b, rate_a), alpha=0.05, power=0.8)\n\n# 5.2 Visitors per group for half the lift\nn_needed_half = None  # TODO\nprint(n_needed, n_needed_half)\n"
+  }
+ ]
+}

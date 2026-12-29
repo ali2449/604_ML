@@ -1229,7 +1229,7 @@
 </head>
 
 <body data-theme="night">
-<aside class="c604-nb" aria-label="Notebook for this module"><span class="c604-nbtxt">Module 2 notebook:</span> <a href="https://colab.research.google.com/github/ali2449/604_ML/blob/main/notebooks/Module02_Statistics_Sampling.ipynb" target="_blank" rel="noopener"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open in Colab"></a> <a href="notebooks/Module02_Statistics_Sampling.ipynb" download="Module02_Statistics_Sampling.ipynb">Download .ipynb</a> <a href="https://github.com/ali2449/604_ML/blob/main/notebooks/Module02_Statistics_Sampling.ipynb" target="_blank" rel="noopener">View on GitHub</a></aside>
+<aside class="c604-nb" aria-label="Notebook for this module"><span class="c604-nbtxt">Module 2 notebook:</span> <a href="https://colab.research.google.com/github/ali2449/604_ML/blob/main/notebooks/Module02_Statistics_Sampling.ipynb" target="_blank" rel="noopener"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open in Colab"></a> <a href="notebooks/Module02_Statistics_Sampling.ipynb" download="Module02_Statistics_Sampling.ipynb">Download .ipynb</a> <a href="https://github.com/ali2449/604_ML/blob/main/notebooks/Module02_Statistics_Sampling.ipynb" target="_blank" rel="noopener">View on GitHub</a> <a href="#python-lab">Python Lab &darr;</a> <a href="#assignment">Assignment &darr;</a></aside>
   <!-- Progress bar -->
   <div class="progress-container">
     <div class="progress-bar" id="progressBar"></div>
@@ -3654,5 +3654,77 @@ print("5. Always report confidence intervals alongside point estimates")</code><
       }, 350);
     });
   </script>
+<!-- c604-lab:start -->
+<section class="c604-lab" id="python-lab" data-lab="labs/m02.json" aria-labelledby="python-lab-title">
+  <h2 id="python-lab-title">Python Lab: run this module's code in your browser</h2>
+  <p>Pick a sample, edit it and press <b>Run</b> (or Ctrl+Enter). Python, NumPy, pandas, scikit-learn and matplotlib run right here in the page; nothing to install. The first run downloads Python, which takes 10 to 30 seconds. The last sample in the list is the starter code for this module's assignment.</p>
+  <noscript><p class="c604-note">The Python Lab needs JavaScript. You can run the same code in this module's Colab notebook.</p></noscript>
+</section>
+<section class="c604-asg" id="assignment" aria-labelledby="assignment-title">
+  <h2 id="assignment-title">Module 2 Assignment: Analyze an E-commerce A/B Test</h2>
+  <div class="c604-meta"><span><b>Points:</b> 100</span><span><b>Due:</b> [Instructor: add the due date]</span><span><b>Estimated time:</b> 4 to 5 hours</span><span><b>Dataset:</b> <code>data/m02_ab_test_ecommerce.csv</code></span></div>
+  <p>An online store tested a new product page (version B) against the current one (version A). You will describe the data, handle outliers, compare sampling methods, run the hypothesis tests, and write a recommendation the product manager can act on.</p>
+  <div class="c604-links"><b>Starter notebook:</b> <a href="https://colab.research.google.com/github/ali2449/604_ML/blob/main/assignments/Module02_Assignment.ipynb" target="_blank" rel="noopener"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open the assignment in Colab"></a> <a href="assignments/Module02_Assignment.ipynb" download="Module02_Assignment.ipynb">Download .ipynb</a> <a href="https://github.com/ali2449/604_ML/blob/main/assignments/Module02_Assignment.ipynb" target="_blank" rel="noopener">View on GitHub</a> <a href="#python-lab">Try the starter code in the Python Lab</a></div>
+  <h3>Learning objectives</h3>
+  <ul>
+    <li>Summarize data with measures of center, spread and shape, and explain when the median tells a better story than the mean.</li>
+    <li>Detect outliers with the z-score and IQR rules and justify what to do with them.</li>
+    <li>Compare simple random and stratified sampling by their variability.</li>
+    <li>Run and interpret a two-proportion z-test, a confidence interval and a power calculation.</li>
+  </ul>
+  <h3>Dataset</h3>
+  <ul>
+    <li><a href="data/m02_ab_test_ecommerce.csv"><code>data/m02_ab_test_ecommerce.csv</code></a>: 10,000 synthetic visitors to an online store, randomly shown page version A or B, with device, visits, time on site, add-to-cart, conversion and revenue.</li>
+  </ul>
+  <h3>Tasks</h3>
+  <div class="c604-task">
+    <h4><span>Task 1: Describe the experiment</span><span class="c604-pts">15 pts</span></h4>
+    <p>Summarize the two groups before testing anything.</p>
+    <ol><li>Count visitors per group and check that the split is close to 50/50.</li><li>For each group, report the conversion rate, add-to-cart rate, mean and median revenue, and mean time on site.</li><li>Report the share of visitors with zero revenue, and explain why mean revenue and median revenue differ so much.</li><li>Plot the distribution of <code>time_on_site_min</code> for each group on one labeled chart.</li></ol>
+    <p><b>Answer in writing:</b></p><ul><li>Is the split balanced enough to trust the comparison? What would worry you if it were 60/40?</li></ul>
+  </div>
+  <div class="c604-task">
+    <h4><span>Task 2: Find and handle outliers</span><span class="c604-pts">15 pts</span></h4>
+    <p>Look for unusual values in <code>time_on_site_min</code>.</p>
+    <ol><li>Flag outliers with the z-score rule (|z| &gt; 3) and with the 1.5 &times; IQR rule. Report how many each rule flags and the cut-off values.</li><li>Show a box plot of time on site by device.</li><li>Decide whether to keep, cap or remove the flagged visits for the analysis in Task 4, and apply your choice to a new DataFrame <code>df_clean</code>.</li></ol>
+    <p><b>Answer in writing:</b></p><ul><li>Which rule is more suitable for this variable, and why? Justify your keep/cap/remove decision in two or three sentences.</li></ul>
+  </div>
+  <div class="c604-task">
+    <h4><span>Task 3: Compare sampling methods</span><span class="c604-pts">15 pts</span></h4>
+    <p>Suppose the analytics team can only afford to review 2% of visitors.</p>
+    <ol><li>Draw 300 simple random samples of 200 visitors each and record the conversion rate of each sample.</li><li>Draw 300 stratified samples (2% from each device) and record the conversion rate of each.</li><li>Report the mean and standard deviation of the 300 estimates for each method, and plot both sets of estimates on one chart.</li></ol>
+    <p><b>Answer in writing:</b></p><ul><li>Which method gives a more precise estimate here, and why does stratifying by device help (or not)?</li></ul>
+  </div>
+  <div class="c604-task">
+    <h4><span>Task 4: Test the hypotheses</span><span class="c604-pts">30 pts</span></h4>
+    <p>Decide whether version B changed the conversion rate.</p>
+    <ol><li>Write the null and alternative hypotheses for conversion in words and in symbols.</li><li>Run a two-proportion z-test. Report z, the p-value, the absolute and relative lift, and a 95% confidence interval for the difference (B &minus; A).</li><li>Repeat the conversion comparison within each device. Is the direction of the effect the same everywhere?</li><li>Test whether mean revenue per visitor differs between groups with Welch's t-test, and also with a bootstrap 95% CI (2,000 resamples). Compare the two conclusions.</li></ol>
+    <p><b>Answer in writing:</b></p><ul><li>State your hypotheses (4.1).</li><li>Interpret the p-value and the confidence interval in plain language for a manager who has never taken statistics.</li><li>Why can the revenue test and the conversion test reach different conclusions?</li></ul>
+  </div>
+  <div class="c604-task">
+    <h4><span>Task 5: Power and recommendation</span><span class="c604-pts">25 pts</span></h4>
+    <p>Plan the next test and advise the business.</p>
+    <ol><li>Using the observed conversion rates, compute how many visitors per group a new test would need to detect the same lift with 80% power at &alpha; = 0.05.</li><li>Compute the same for a lift half as large, and explain the difference.</li><li>Write a recommendation memo (150 to 250 words): ship B, keep A, or run another test. Include the evidence, the uncertainty and one risk.</li></ol>
+    <p><b>Answer in writing:</b></p><ul><li>Write your recommendation memo.</li></ul>
+  </div>
+  <h3>What to submit</h3>
+  <ul>
+    <li>Your completed <code>Module02_Assignment.ipynb</code>, run from top to bottom with all outputs showing.</li>
+    <li>Answers in the <b>Your answer</b> cells, including the memo in Task 5.</li>
+    <li>All charts with titles, axis labels and legends where groups are compared.</li>
+  </ul>
+  <h3>Grading rubric</h3>
+  <div class="c604-tblwrap"><table><thead><tr><th>Task</th><th>Points</th><th>Full credit looks like</th></tr></thead><tbody>
+    <tr><td>1. Describe the experiment</td><td>15</td><td>Correct group summary and zero-revenue share; clear chart; sensible answer about balance.</td></tr>
+    <tr><td>2. Outliers</td><td>15</td><td>Both rules applied with correct cut-offs; box plot; a justified decision applied to <code>df_clean</code>.</td></tr>
+    <tr><td>3. Sampling</td><td>15</td><td>Both sampling loops correct; spreads compared numerically and visually; correct explanation.</td></tr>
+    <tr><td>4. Hypothesis tests</td><td>30</td><td>Correct hypotheses, z-test, CI, device breakdown and revenue tests; plain-language interpretation.</td></tr>
+    <tr><td>5. Power and memo</td><td>25</td><td>Correct sample sizes and explanation; memo makes a clear, evidence-based recommendation with uncertainty and a risk.</td></tr>
+    <tr><th>Total</th><th>100</th><th></th></tr>
+  </tbody></table></div>
+  <p><i>Write your own code and explanations. If you use an AI assistant or any outside source, say where and how in a short note at the end of your notebook.</i></p>
+</section>
+<script src="js/pylab.js?v=3" defer></script>
+<!-- c604-lab:end -->
 </body>
 </html>
