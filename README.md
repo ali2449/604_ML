@@ -32,6 +32,10 @@ The course runs about 15 weeks: 14 modules and a final project. Four modules hav
 `course-map.html` has the week-by-week plan and what changed in the December 2026 rework, and why.
 File names of older pages are kept so existing links keep working; the module numbers students see come from the page titles, the course home (`index.html`) and `js/course-nav.js`.
 
+## Slide lessons
+
+`s_index.html` lists an interactive slide lesson for every module (`s_module1.html` ... `s_module14.html`, with `s_module8a.html` / `s_module8b.html` and so on for two-part modules). Each has runnable Python cells, narration in the browser's built-in voice, captions, practice and a self-check. They share `css/slides.css`, `js/slides.js` and the Python Lab worker `js/pylab-worker.js`. The code cells in Modules 2 to 14 are the Python Lab samples from `labs/src/`; if you change a sample there, update the matching slide too.
+
 ## Running the code
 
 Use Google Colab, or locally:

@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IAF 604 Module 13B slides: Classic NLP: Classification, Topics and Embeddings</title>
+<meta name="description" content="Interactive slide lesson for IAF 604 Module 13B: Classic NLP: Classification, Topics and Embeddings, with runnable Python cells and narration.">
+<link rel="stylesheet" href="css/slides.css?v=1">
+</head>
+<body data-module="13b">
+<header>
+<div class="mark" aria-hidden="true">ML</div>
+<div class="ttl"><b><span class="pl">IAF </span>604 · Module 13B</b><span>Machine Learning &amp; Predictive Analytics</span></div>
+<span id="rt" role="status">Python not loaded</span>
+<button id="runs" class="pri" type="button">Run slide</button>
+<button id="progb" type="button" aria-label="Your progress"><span class="pl">Progress </span><span id="pct">0%</span></button>
+<button id="theme" type="button">Dark</button>
+<button id="modb" type="button">Modules</button>
+</header>
+<main id="stage">
+<section class="slide" id="slide-1" data-title="Classic NLP: Classification, Topics and Embeddings" aria-label="Slide 1: Classic NLP: Classification, Topics and Embeddings"><p class="kick">Module 13B · Interactive slide lesson</p><h2>Classic NLP: Classification, Topics and Embeddings</h2><div class="two"><div><p class="big">Teach a model to judge a review, then find out why it was wrong.</p><p class="pills"><span>Runnable Python cells</span><span>Spoken narration</span><span>Self-paced</span></p><a class="btn" href="https://colab.research.google.com/github/ali2449/604_ML/blob/main/notebooks/Module13B_NLP_Classification_Topics_Embeddings.ipynb" target="_blank" rel="noopener">Open the Module 13B notebook in Colab</a></div><div><div class="flow" aria-hidden="true"><div class="dia">WORDS</div><b>→</b><div class="dia rnd">MODEL</div><b>→</b><div class="dia">MEANING</div></div></div></div><div class="callout"><b>How to use:</b> Read, predict the output, run the code, change one value, then explain what happened. The first run downloads Python and takes 10 to 30 seconds.</div></section>
+<section class="slide" id="slide-2" data-title="What you will be able to do" aria-label="Slide 2: What you will be able to do"><p class="kick">Learning objectives</p><h2>What you will be able to do</h2><ol class="objs"><li><b>Explain</b> how Naive Bayes scores a document.</li><li><b>Compare</b> text classifiers inside a pipeline.</li><li><b>Inspect</b> word weights and study errors.</li><li><b>Interpret</b> topics from LDA and NMF.</li><li><b>Describe</b> how word vectors capture meaning, and where classic NLP stops.</li></ol></section>
+<section class="slide" id="slide-3" data-title="Learning path for Module 13B" aria-label="Slide 3: Learning path for Module 13B"><p class="kick">Roadmap</p><h2>Learning path for Module 13B</h2><div class="steps"><div class="card"><i>1</i><h3>Classify</h3><p>Positive or negative?</p></div><div class="card"><i>2</i><h3>Compare</h3><p>Three strong baselines.</p></div><div class="card"><i>3</i><h3>Inspect</h3><p>Weights and mistakes.</p></div><div class="card"><i>4</i><h3>Topics</h3><p>Themes without labels.</p></div><div class="card"><i>5</i><h3>Meaning</h3><p>Word vectors.</p></div></div></section>
+<section class="slide" id="slide-4" data-title="Naive Bayes adds up the evidence" aria-label="Slide 4: Naive Bayes adds up the evidence"><p class="kick">Section 1 · Text classification</p><h2>Naive Bayes adds up the evidence</h2><div class="fx">score(class) = log P(class) + Σ log P(word | class)</div><div class="two"><div><div class="tw"><table><thead><tr><th>Word</th><th>Leans</th></tr></thead><tbody><tr><td data-l="Word">beautifully</td><td data-l="Leans">positive</td></tr><tr><td data-l="Word">dull</td><td data-l="Leans">negative</td></tr><tr><td data-l="Word">the</td><td data-l="Leans">neither</td></tr></tbody></table></div></div><div><div class="callout"><b>Smoothing:</b> add 1 to every count, so that one unseen word cannot reduce the whole score to zero.</div><div class="callout amber">It treats words as independent. That is false, and it works anyway.</div></div></div></section>
+<section class="slide" id="slide-5" data-title="Code: a sentiment classifier" aria-label="Slide 5: Code: a sentiment classifier"><p class="kick">Runnable example</p><h2>Code: a sentiment classifier</h2><div class="cg"><div class="cell"><div class="chead"><div><span class="clabel">Python cell 1</span><h3>Counts and Naive Bayes</h3><p>2,000 reviews, half positive.</p></div><code class="file">naive_bayes.py</code></div>
+<div class="ed"><pre class="hl" aria-hidden="true"></pre><textarea id="code-1" aria-label="Python editor 1" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off" rows="18">import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.pipeline import make_pipeline
+from sklearn.feature_extraction.text import CountVectorizer
+from sklearn.naive_bayes import MultinomialNB
+from sklearn.metrics import classification_report
+
+BASE_URL = &quot;https://raw.githubusercontent.com/ali2449/604_ML/main/&quot;
+reviews = pd.read_csv(BASE_URL + &quot;movie_reviews.csv&quot;)
+X_tr, X_te, y_tr, y_te = train_test_split(reviews[&quot;review&quot;], reviews[&quot;sentiment&quot;], test_size=0.25,
+                                          stratify=reviews[&quot;sentiment&quot;], random_state=42)
+
+nb = make_pipeline(CountVectorizer(min_df=2), MultinomialNB(alpha=1.0)).fit(X_tr, y_tr)
+print(classification_report(y_te, nb.predict(X_te), digits=3))
+
+for text in [&quot;a moving, beautifully acted film&quot;, &quot;a dull, predictable mess&quot;, &quot;not as bad as I expected&quot;]:
+    p = nb.predict_proba([text])[0]
+    print(f&quot;{text!r:42} -&gt; {nb.classes_[p.argmax()]} ({p.max():.2f})&quot;)</textarea></div>
+<div class="cbar"><button class="run" type="button">Run</button><button class="reset" type="button">Reset</button><button class="copy" type="button">Copy</button><span class="hint">Ctrl/Cmd + Enter runs this cell</span></div>
+<div class="out" aria-live="polite"><button class="show" type="button">Show expected output</button><div class="saved" hidden><pre>              precision    recall  f1-score   support
+
+    negative      0.812     0.812     0.812       250
+    positive      0.812     0.812     0.812       250
+
+    accuracy                          0.812       500
+   macro avg      0.812     0.812     0.812       500
+weighted avg      0.812     0.812     0.812       500
+
+&#x27;a moving, beautifully acted film&#x27;         -&gt; positive (0.90)
+&#x27;a dull, predictable mess&#x27;                 -&gt; negative (0.98)
+&#x27;not as bad as I expected&#x27;                 -&gt; negative (0.71)</pre></div><div class="live"></div></div></div><div class="side"><div class="card"><b>Accuracy</b><p>0.812. Guessing gives 0.500.</p></div><div class="card"><b>Good</b><p>“a dull, predictable mess”: negative, 0.98.</p></div><div class="card"><b>Fails</b><p>“not as bad as I expected”: called negative.</p></div></div></div></section>
+<section class="slide" id="slide-6" data-title="Three classic baselines" aria-label="Slide 6: Three classic baselines"><p class="kick">Section 2 · Which model?</p><h2>Three classic baselines</h2><div class="tw"><table><thead><tr><th>Model</th><th>Strength</th><th>Consider when</th></tr></thead><tbody><tr><td data-l="Model">Naive Bayes</td><td data-l="Strength">Very fast, good with little data</td><td data-l="Consider when">You need a first result today</td></tr><tr><td data-l="Model">Logistic regression</td><td data-l="Strength">Probabilities and readable weights</td><td data-l="Consider when">You must explain it</td></tr><tr><td data-l="Model">Linear SVM</td><td data-l="Strength">Often the most accurate</td><td data-l="Consider when">You need labels, not probabilities</td></tr></tbody></table></div><div class="callout">Put the vectorizer <b>inside</b> the pipeline. Otherwise it learns its vocabulary from the test reviews.</div></section>
+<section class="slide" id="slide-7" data-title="Code: compare three pipelines" aria-label="Slide 7: Code: compare three pipelines"><p class="kick">Runnable example</p><h2>Code: compare three pipelines</h2><div class="cg"><div class="cell"><div class="chead"><div><span class="clabel">Python cell 2</span><h3>Three-fold accuracy</h3><p>This can take up to a minute.</p></div><code class="file">linear_models.py</code></div>
+<div class="ed"><pre class="hl" aria-hidden="true"></pre><textarea id="code-2" aria-label="Python editor 2" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off" rows="21"># Heads-up: this sample trains several models, so it can take up to a minute in the browser.
+import pandas as pd
+from sklearn.model_selection import cross_val_score, StratifiedKFold
+from sklearn.pipeline import make_pipeline
+from sklearn.feature_extraction.text import TfidfVectorizer, CountVectorizer
+from sklearn.naive_bayes import MultinomialNB
+from sklearn.linear_model import LogisticRegression
+from sklearn.svm import LinearSVC
+
+BASE_URL = &quot;https://raw.githubusercontent.com/ali2449/604_ML/main/&quot;
+reviews = pd.read_csv(BASE_URL + &quot;movie_reviews.csv&quot;)
+X, y = reviews[&quot;review&quot;], reviews[&quot;sentiment&quot;]
+cv = StratifiedKFold(3, shuffle=True, random_state=0)
+
+models = {
+    &quot;Naive Bayes (counts)&quot;: make_pipeline(CountVectorizer(min_df=2), MultinomialNB()),
+    &quot;Logistic regression (TF-IDF)&quot;: make_pipeline(TfidfVectorizer(min_df=2, sublinear_tf=True), LogisticRegression(max_iter=1000)),
+    &quot;Linear SVM (TF-IDF, 1-2 grams)&quot;: make_pipeline(TfidfVectorizer(min_df=2, ngram_range=(1, 2), sublinear_tf=True), LinearSVC()),
+}
+for name, m in models.items():
+    print(f&quot;{name:&lt;32} 3-fold accuracy {cross_val_score(m, X, y, cv=cv).mean():.3f}&quot;)</textarea></div>
+<div class="cbar"><button class="run" type="button">Run</button><button class="reset" type="button">Reset</button><button class="copy" type="button">Copy</button><span class="hint">Ctrl/Cmd + Enter runs this cell</span></div>
+<div class="out" aria-live="polite"><button class="show" type="button">Show expected output</button><div class="saved" hidden><pre>Naive Bayes (counts)             3-fold accuracy 0.812
+Logistic regression (TF-IDF)     3-fold accuracy 0.850
+Linear SVM (TF-IDF, 1-2 grams)   3-fold accuracy 0.872</pre></div><div class="live"></div></div></div><div class="side"><div class="card"><b>Best</b><p>Linear SVM with bigrams: 0.872.</p></div><div class="card"><b>Close</b><p>Logistic regression 0.850, Naive Bayes 0.812.</p></div><div class="card"><b>Fair?</b><p>Not quite: the SVM also got bigrams. How would you check?</p></div></div></div></section>
+<section class="slide" id="slide-8" data-title="Accuracy does not tell you why" aria-label="Slide 8: Accuracy does not tell you why"><p class="kick">Section 3 · Error analysis</p><h2>Accuracy does not tell you why</h2><div class="chain" style="--n:3"><div class="card"><h3>Read the weights</h3><p>Which words push each way?</p></div><b>→</b><div class="card hot"><h3>Read the mistakes</h3><p>At least 20 of them</p></div><b>→</b><div class="card"><h3>Name the pattern</h3><p>Negation, sarcasm, mixed review</p></div></div><div class="callout">Fix the most common pattern first. An hour of reading errors often beats a day of tuning.</div></section>
+<section class="slide" id="slide-9" data-title="Code: weights and worst mistakes" aria-label="Slide 9: Code: weights and worst mistakes"><p class="kick">Runnable example</p><h2>Code: weights and worst mistakes</h2><div class="cg"><div class="cell"><div class="chead"><div><span class="clabel">Python cell 3</span><h3>What did it learn?</h3><p>Logistic regression.</p></div><code class="file">top_weights.py</code></div>
+<div class="ed"><pre class="hl" aria-hidden="true"></pre><textarea id="code-3" aria-label="Python editor 3" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off" rows="23">import numpy as np
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.linear_model import LogisticRegression
+
+BASE_URL = &quot;https://raw.githubusercontent.com/ali2449/604_ML/main/&quot;
+reviews = pd.read_csv(BASE_URL + &quot;movie_reviews.csv&quot;)
+X_tr, X_te, y_tr, y_te = train_test_split(reviews[&quot;review&quot;], reviews[&quot;sentiment&quot;], test_size=0.25,
+                                          stratify=reviews[&quot;sentiment&quot;], random_state=42)
+vec = TfidfVectorizer(min_df=3, sublinear_tf=True, stop_words=&quot;english&quot;)
+clf = LogisticRegression(max_iter=1000).fit(vec.fit_transform(X_tr), y_tr)
+
+words = vec.get_feature_names_out()
+w = clf.coef_[0]                                    # positive weight -&gt; &quot;positive&quot; class
+print(&quot;Most positive words:&quot;, list(words[np.argsort(w)[-15:][::-1]]))
+print(&quot;Most negative words:&quot;, list(words[np.argsort(w)[:15]]))
+
+proba = clf.predict_proba(vec.transform(X_te))[:, 1]
+wrong = np.where((proba &gt; 0.5) != (y_te.values == &quot;positive&quot;))[0]
+print(f&quot;\n{len(wrong)} test errors. The most confident mistake:&quot;)
+i = wrong[np.argmax(np.abs(proba[wrong] - 0.5))]
+print(f&quot;true = {y_te.iloc[i]}, P(positive) = {proba[i]:.2f}\n{X_te.iloc[i][:500]}...&quot;)</textarea></div>
+<div class="cbar"><button class="run" type="button">Run</button><button class="reset" type="button">Reset</button><button class="copy" type="button">Copy</button><span class="hint">Ctrl/Cmd + Enter runs this cell</span></div>
+<div class="out" aria-live="polite"><button class="show" type="button">Show expected output</button><div class="saved" hidden><pre>Most positive words: [&#x27;great&#x27;, &#x27;perfect&#x27;, &#x27;excellent&#x27;, &#x27;life&#x27;, &#x27;hilarious&#x27;, &#x27;overall&#x27;, &#x27;terrific&#x27;, &#x27;true&#x27;, &#x27;perfectly&#x27;, &#x27;war&#x27;, &#x27;performances&#x27;, &#x27;seen&#x27;, &#x27;world&#x27;, &#x27;memorable&#x27;, &#x27;performance&#x27;]
+Most negative words: [&#x27;bad&#x27;, &#x27;worst&#x27;, &#x27;boring&#x27;, &#x27;plot&#x27;, &#x27;script&#x27;, &#x27;supposed&#x27;, &#x27;mess&#x27;, &#x27;waste&#x27;, &#x27;ridiculous&#x27;, &#x27;reason&#x27;, &#x27;stupid&#x27;, &#x27;unfortunately&#x27;, &#x27;looks&#x27;, &#x27;wasted&#x27;, &#x27;awful&#x27;]
+
+74 test errors. The most confident mistake:
+true = positive, P(positive) = 0.34
+in october of 1997 , audiences were dazzled by the horror surprise hit i know what you did last summer .  the film went on to gross over 70 million dollars in the u . s . , and even developed a cult following , much like the previous year&#x27;s 100 million dollar grossing scream .  when the trailer hit theaters in september attached to urban legend , it looked like a wonderful follow-up .  did it live up to the first film ?  the answer is no .  jennifer love hewitt returns as julie james , a survivo...</pre></div><div class="live"></div></div></div><div class="side"><div class="card"><b>Makes sense</b><p>“great”, “excellent” against “worst”, “boring”.</p></div><div class="card"><b>Suspicious</b><p>“plot” and “script” count as negative.</p></div><div class="card"><b>The mistake</b><p>A positive review that opens with complaints.</p></div></div></div></section>
+<section class="slide" id="slide-10" data-title="Code: tune the whole pipeline" aria-label="Slide 10: Code: tune the whole pipeline"><p class="kick">Runnable example</p><h2>Code: tune the whole pipeline</h2><div class="cg"><div class="cell"><div class="chead"><div><span class="clabel">Python cell 4</span><h3>Vectorizer and model together</h3><p>This can take up to a minute.</p></div><code class="file">gridsearch.py</code></div>
+<div class="ed"><pre class="hl" aria-hidden="true"></pre><textarea id="code-4" aria-label="Python editor 4" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off" rows="19"># Heads-up: this sample trains several models, so it can take up to a minute in the browser.
+import pandas as pd
+from sklearn.model_selection import GridSearchCV, train_test_split
+from sklearn.pipeline import Pipeline
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.svm import LinearSVC
+
+BASE_URL = &quot;https://raw.githubusercontent.com/ali2449/604_ML/main/&quot;
+reviews = pd.read_csv(BASE_URL + &quot;movie_reviews.csv&quot;)
+X_tr, X_te, y_tr, y_te = train_test_split(reviews[&quot;review&quot;], reviews[&quot;sentiment&quot;], test_size=0.25,
+                                          stratify=reviews[&quot;sentiment&quot;], random_state=42)
+
+pipe = Pipeline([(&quot;tfidf&quot;, TfidfVectorizer(sublinear_tf=True, min_df=2)), (&quot;svm&quot;, LinearSVC())])
+grid = {&quot;tfidf__ngram_range&quot;: [(1, 1), (1, 2)], &quot;svm__C&quot;: [0.1, 1.0]}
+search = GridSearchCV(pipe, grid, cv=3, scoring=&quot;f1_macro&quot;, n_jobs=1).fit(X_tr, y_tr)
+
+print(&quot;Best settings:&quot;, search.best_params_)
+print(f&quot;Best CV F1: {search.best_score_:.3f}&quot;)
+print(f&quot;Test accuracy: {search.score(X_te, y_te):.3f}&quot;)</textarea></div>
+<div class="cbar"><button class="run" type="button">Run</button><button class="reset" type="button">Reset</button><button class="copy" type="button">Copy</button><span class="hint">Ctrl/Cmd + Enter runs this cell</span></div>
+<div class="out" aria-live="polite"><button class="show" type="button">Show expected output</button><div class="saved" hidden><pre>Best settings: {&#x27;svm__C&#x27;: 1.0, &#x27;tfidf__ngram_range&#x27;: (1, 1)}
+Best CV F1: 0.859
+Test accuracy: 0.860</pre></div><div class="live"></div></div></div><div class="side"><div class="card"><b>Best</b><p>Unigrams with C = 1.0.</p></div><div class="card"><b>Scores</b><p>CV F1 0.859, test accuracy 0.860.</p></div><div class="card"><b>Good sign</b><p>CV and test agree, so tuning did not overfit.</p></div></div></div></section>
+<section class="slide" id="slide-11" data-title="Topics: themes without labels" aria-label="Slide 11: Topics: themes without labels"><p class="kick">Section 4 · Topic modeling</p><h2>Topics: themes without labels</h2><div class="two"><div><div class="g1"><div class="card"><h3>LDA</h3><p>Each document mixes topics, each topic mixes words. Uses counts.</p></div><div class="card"><h3>NMF</h3><p>Breaks the TF-IDF matrix into parts. Often sharper on short text.</p></div></div></div><div><div class="callout">You choose the number of topics, and <b>you</b> name them. The model only gives you lists of words.</div><div class="callout amber">A topic can be a mixture or plain noise. Read some documents before you name it.</div></div></div></section>
+<section class="slide" id="slide-12" data-title="Code: LDA and NMF" aria-label="Slide 12: Code: LDA and NMF"><p class="kick">Runnable example</p><h2>Code: LDA and NMF</h2><div class="cg"><div class="cell"><div class="chead"><div><span class="clabel">Python cell 5</span><h3>Six topics each</h3><p>This can take up to a minute.</p></div><code class="file">topics.py</code></div>
+<div class="ed"><pre class="hl" aria-hidden="true"></pre><textarea id="code-5" aria-label="Python editor 5" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off" rows="24"># Heads-up: this sample trains several models, so it can take up to a minute in the browser.
+import numpy as np
+import pandas as pd
+from sklearn.feature_extraction.text import CountVectorizer, TfidfVectorizer, ENGLISH_STOP_WORDS
+from sklearn.decomposition import LatentDirichletAllocation, NMF
+
+BASE_URL = &quot;https://raw.githubusercontent.com/ali2449/604_ML/main/&quot;
+reviews = pd.read_csv(BASE_URL + &quot;movie_reviews.csv&quot;)
+extra = [&quot;film&quot;, &quot;movie&quot;, &quot;one&quot;, &quot;like&quot;, &quot;just&quot;, &quot;story&quot;, &quot;character&quot;, &quot;characters&quot;, &quot;time&quot;, &quot;good&quot;, &quot;even&quot;, &quot;make&quot;, &quot;way&quot;, &quot;really&quot;, &quot;does&quot;]
+stop = list(ENGLISH_STOP_WORDS.union(extra))
+
+def show(model, words, n=8):
+    for k, comp in enumerate(model.components_):
+        print(f&quot;  topic {k}: {&#x27;, &#x27;.join(words[np.argsort(comp)[-n:][::-1]])}&quot;)
+
+cv = CountVectorizer(max_df=0.5, min_df=10, max_features=2000, stop_words=stop)
+counts = cv.fit_transform(reviews[&quot;review&quot;])
+lda = LatentDirichletAllocation(n_components=6, learning_method=&quot;batch&quot;, max_iter=10, random_state=0).fit(counts)
+print(&quot;LDA topics (word counts):&quot;); show(lda, cv.get_feature_names_out())
+
+tf = TfidfVectorizer(max_df=0.5, min_df=10, stop_words=stop)
+X = tf.fit_transform(reviews[&quot;review&quot;])
+nmf = NMF(n_components=6, init=&quot;nndsvda&quot;, solver=&quot;mu&quot;, random_state=0, max_iter=400).fit(X)
+print(&quot;\nNMF topics (TF-IDF):&quot;); show(nmf, tf.get_feature_names_out())</textarea></div>
+<div class="cbar"><button class="run" type="button">Run</button><button class="reset" type="button">Reset</button><button class="copy" type="button">Copy</button><span class="hint">Ctrl/Cmd + Enter runs this cell</span></div>
+<div class="out" aria-live="polite"><button class="show" type="button">Show expected output</button><div class="saved" hidden><pre>LDA topics (word counts):
+  topic 0: comedy, funny, star, jokes, humor, best, murphy, big
+  topic 1: action, war, men, world, director, scenes, films, man
+  topic 2: bad, don, people, know, big, think, plot, going
+  topic 3: disney, alien, new, original, films, star, human, effects
+  topic 4: life, love, man, people, scene, best, little, performance
+  topic 5: bad, plot, action, films, movies, horror, know, scenes
+
+NMF topics (TF-IDF):
+  topic 0: life, man, people, love, scene, best, great, doesn
+  topic 1: alien, effects, aliens, star, wars, planet, special, ship
+  topic 2: 10, bad, guy, plot, did, pretty, critique, ve
+  topic 3: jackie, chan, tarantino, action, hong, brown, martial, kong
+  topic 4: disney, tarzan, mulan, animated, animation, voice, family, murphy
+  topic 5: scream, horror, killer, williamson, sidney, slasher, craven, julie</pre></div><div class="live"></div></div></div><div class="side"><div class="card"><b>Clear</b><p>NMF: aliens in space, Disney animation, slasher horror.</p></div><div class="card"><b>Vague</b><p>LDA topic 2: “bad, don, people, know”.</p></div><div class="card"><b>Try changing</b><p>Use 10 topics. Better or just more?</p></div></div></div></section>
+<section class="slide" id="slide-13" data-title="Words are known by their company" aria-label="Slide 13: Words are known by their company"><p class="kick">Section 5 · Word vectors</p><h2>Words are known by their company</h2><div class="chain" style="--n:3"><div class="card"><h3>Co-occurrence</h3><p>Which words share documents?</p></div><b>→</b><div class="card hot"><h3>Compress</h3><p>100 numbers per word</p></div><b>→</b><div class="card"><h3>Compare</h3><p>Close vectors, related meaning</p></div></div><div class="tw"><table><thead><tr><th>Method</th><th>How it learns</th></tr></thead><tbody><tr><td data-l="Method">LSA</td><td data-l="How it learns">SVD of the TF-IDF matrix, a cousin of PCA</td></tr><tr><td data-l="Method">word2vec</td><td data-l="How it learns">A small neural network predicts neighboring words</td></tr></tbody></table></div><div class="callout amber">Vectors also learn the biases in the text.</div></section>
+<section class="slide" id="slide-14" data-title="Code: find related words" aria-label="Slide 14: Code: find related words"><p class="kick">Runnable example</p><h2>Code: find related words</h2><div class="cg"><div class="cell"><div class="chead"><div><span class="clabel">Python cell 6</span><h3>LSA with 100 dimensions</h3><p>Learned from reviews only.</p></div><code class="file">lsa_embeddings.py</code></div>
+<div class="ed"><pre class="hl" aria-hidden="true"></pre><textarea id="code-6" aria-label="Python editor 6" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off" rows="23">import numpy as np
+import pandas as pd
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.decomposition import TruncatedSVD
+from sklearn.preprocessing import normalize
+
+BASE_URL = &quot;https://raw.githubusercontent.com/ali2449/604_ML/main/&quot;
+reviews = pd.read_csv(BASE_URL + &quot;movie_reviews.csv&quot;)
+vec = TfidfVectorizer(min_df=5, stop_words=&quot;english&quot;, sublinear_tf=True)
+X = vec.fit_transform(reviews[&quot;review&quot;])               # documents x words
+
+svd = TruncatedSVD(n_components=100, random_state=0).fit(X)
+word_vecs = normalize(svd.components_.T)               # each word -&gt; 100-number vector
+words = vec.get_feature_names_out()
+index = {w: i for i, w in enumerate(words)}
+
+def neighbors(word, k=8):
+    sims = word_vecs @ word_vecs[index[word]]
+    return [words[j] for j in np.argsort(sims)[::-1][1:k + 1]]
+
+for w in [&quot;funny&quot;, &quot;horror&quot;, &quot;alien&quot;, &quot;boring&quot;, &quot;oscar&quot;]:
+    print(f&quot;{w:&lt;8} -&gt; {&#x27;, &#x27;.join(neighbors(w))}&quot;)
+print(&quot;\nword2vec (gensim) learns similar vectors with a neural network; gensim does not run in the browser, so use the Colab notebook for it.&quot;)</textarea></div>
+<div class="cbar"><button class="run" type="button">Run</button><button class="reset" type="button">Reset</button><button class="copy" type="button">Copy</button><span class="hint">Ctrl/Cmd + Enter runs this cell</span></div>
+<div class="out" aria-live="polite"><button class="show" type="button">Show expected output</button><div class="saved" hidden><pre>funny    -&gt; comedy, laughs, jokes, hilarious, gags, comedies, laugh, humor
+horror   -&gt; scary, scares, slasher, halloween, scare, scream, stalking, scared
+alien    -&gt; aliens, ripley, sigourney, weaver, resurrection, samples, newt, enclosed
+boring   -&gt; dull, worst, uninteresting, bland, plain, sucks, razzie, halfway
+oscar    -&gt; nomination, brightest, nominations, unger, award, felix, anxiety, best
+
+word2vec (gensim) learns similar vectors with a neural network; gensim does not run in the browser, so use the Colab notebook for it.</pre></div><div class="live"></div></div></div><div class="side"><div class="card"><b>Works</b><p>funny → comedy, laughs, jokes, hilarious.</p></div><div class="card"><b>Funny detail</b><p>alien → ripley, sigourney, weaver: the film.</p></div><div class="card"><b>Link</b><p>Now a search for “funny” could find “hilarious”.</p></div></div></div></section>
+<section class="slide" id="slide-15" data-title="Where classic NLP stops" aria-label="Slide 15: Where classic NLP stops"><p class="kick">Section 6 · What comes next</p><h2>Where classic NLP stops</h2><div class="two"><div><div class="card tall"><h3>Still a good choice</h3><ul><li>Small labeled data</li><li>You must explain it</li><li>Fast and cheap at large scale</li><li>As a baseline, always</li></ul></div></div><div><div class="card tall"><h3>Consider a language model</h3><ul><li>Word order and context matter</li><li>Few or no labels</li><li>Summaries or questions</li></ul></div></div></div><div class="callout amber">In 13B each word has one vector, so a river bank and a savings bank look the same. Transformers read the context.</div></section>
+<section class="slide" id="slide-16" data-title="Practice: from foundation to mastery" aria-label="Slide 16: Practice: from foundation to mastery"><p class="kick">Work through the levels</p><h2>Practice: from foundation to mastery</h2><div class="g3 six"><div class="card"><h3>1. Foundation</h3><p>Sort by task: spam filter, theme discovery, related words.</p></div><div class="card"><h3>2. Building</h3><p>Score “dull but great” with two made-up word tables.</p></div><div class="card"><h3>3. Intermediate</h3><p>Give all three models the same bigrams and compare again.</p></div><div class="card"><h3>4. Applied</h3><p>Read 20 errors and group them.</p></div><div class="card"><h3>5. Mastery</h3><p>Add “not_” to words after a negation. Does accuracy improve?</p></div><div class="card"><h3>6. Explain</h3><p>Explain to a manager what an 87% accurate classifier will get wrong.</p></div></div></section>
+<section class="slide" id="slide-17" data-title="Self-check" aria-label="Slide 17: Self-check"><p class="kick">Answer aloud, then open each card</p><h2>Self-check</h2><div class="qs"><details><summary>Why does Naive Bayes need smoothing?</summary><p>A word never seen in a class would otherwise make its probability zero.</p></details><details><summary>Where does the vectorizer belong?</summary><p>Inside the pipeline, so it learns from training text only.</p></details><details><summary>Who names the topics?</summary><p>You do, after reading words and documents.</p></details><details><summary>Why do “funny” and “hilarious” get similar vectors?</summary><p>They appear in similar documents.</p></details><details><summary>Name one thing bag of words cannot handle.</summary><p>Negation, sarcasm or word order.</p></details></div></section>
+<section class="slide" id="slide-18" data-title="Summary and next steps" aria-label="Slide 18: Summary and next steps"><p class="kick">End of Module 13B</p><h2>Summary and next steps</h2><div class="g3 six"><div class="card"><h3>Baseline</h3><p>Naive Bayes in seconds.</p></div><div class="card"><h3>Compare</h3><p>Same features for all.</p></div><div class="card"><h3>Inspect</h3><p>Read weights and errors.</p></div><div class="card"><h3>Topics</h3><p>You decide what they mean.</p></div><div class="card"><h3>Vectors</h3><p>Meaning from company.</p></div><div class="card"><h3>Limits</h3><p>One vector per word.</p></div></div><div class="g2"><div class="callout"><b>Module 13B assignment:</b> build and tune a sentiment classifier, study its mistakes, find topics, and learn word vectors. 100 points, submitted on Canvas. See Canvas for the due date. <a href="NLP2.html">Open the full Module 13B page</a></div><div class="callout amber"><b>Next, Module 14:</b> Deployment, MLOps and Communicating Results. <a href="s_module14.html">Open the next lesson</a></div></div></section>
+</main>
+<footer>
+<div class="bar"><i id="pb"></i></div>
+<div class="nar"><button id="play" type="button">Play narration</button><button id="cc" type="button" aria-pressed="false">CC</button><button id="tr" type="button">Transcript</button><select id="spd" aria-label="Narration speed"><option value=".75">0.75x</option><option value="1" selected>1x</option><option value="1.25">1.25x</option><option value="1.5">1.5x</option></select></div>
+<p id="cap" aria-live="off"></p>
+<div class="nav"><button id="prev" type="button" aria-label="Previous slide">‹</button><select id="sel" aria-label="Choose slide"></select><output id="cnt"></output><button id="next" type="button" aria-label="Next slide">›</button></div>
+</footer>
+<dialog id="dmod" aria-label="Course modules"><div class="dh"><h2>Slide lessons</h2><button data-x type="button">Close</button></div><div class="lk"><a href="s_index.html"><b>All</b> Slide lesson index</a><a href="index.html"><b>Home</b> Course home</a><a href="s_module1.html"><b>1</b> Foundations: AI, ML and the Analytics Workflow</a><a href="s_module2.html"><b>2</b> Statistics and Sampling for ML</a><a href="s_module3.html"><b>3</b> Linear Algebra and Linear Regression</a><a href="s_module4.html"><b>4</b> Data Wrangling: SQL, Cleaning and Preprocessing</a><a href="s_module5.html"><b>5</b> Supervised Learning: Regression</a><a href="s_module6.html"><b>6</b> Supervised Learning: Classification</a><a href="s_module7.html"><b>7</b> Model Evaluation, Validation and Tuning</a><a href="s_module8a.html"><b>8A</b> Feature Engineering</a><a href="s_module8b.html"><b>8B</b> Feature Selection</a><a href="s_module9.html"><b>9</b> Interpretability, Fairness and Responsible AI</a><a href="s_module10a.html"><b>10A</b> Unsupervised Learning: Clustering</a><a href="s_module10b.html"><b>10B</b> Dimensionality Reduction</a><a href="s_module11.html"><b>11</b> Time Series and Forecasting</a><a href="s_module12a.html"><b>12A</b> A Simple Neural Network</a><a href="s_module12b.html"><b>12B</b> PyTorch: Regression to Neural Networks</a><a href="s_module13a.html"><b>13A</b> Classic NLP: Text Preprocessing and Representation</a><a class=seen href="s_module13b.html"><b>13B</b> Classic NLP: Classification, Topics and Embeddings</a><a href="s_module14.html"><b>14</b> Deployment, MLOps and Communicating Results</a></div></dialog>
+<dialog id="dprog" aria-label="Progress"><div class="dh"><h2>Your progress</h2><button data-x type="button">Close</button></div><p id="ptx"></p><div class="lk" id="plist"></div><p><button id="preset" type="button">Reset progress</button></p></dialog>
+<dialog id="dtr" aria-label="Transcript"><div class="dh"><h2 id="trh"></h2><button data-x type="button">Close</button></div><p id="trt"></p></dialog>
+<!-- Narration text, one entry per slide: edit here to change the spoken words, captions and transcript. -->
+<script type="application/json" id="narration">
+[
+"Welcome to Module 13 B. We use the numbers from 13 A to classify movie reviews, find topics, and learn what words mean from the company they keep.",
+"By the end of this lesson you should be able to do the following. Explain how Naive Bayes scores a document. Compare text classifiers inside a pipeline. Inspect word weights and study errors. Interpret topics from LDA and NMF. Describe how word vectors capture meaning, and where classic NLP stops.",
+"Here is the path through the lesson. Classify. Positive or negative? Compare. Three strong baselines. Inspect. Weights and mistakes. Topics. Themes without labels. Meaning. Word vectors.",
+"Naive Bayes asks how likely each word is in positive reviews and in negative ones, and adds up the evidence. It pretends that words are independent. That is clearly false, but the classifier is fast and surprisingly good. Smoothing makes sure that one new word does not ruin the score.",
+"Eighty-one percent accuracy, against fifty for guessing. The model is confident about a dull, predictable mess. But not as bad as I expected fools it. It sees the word bad and does not understand that not changes it. That is the price of ignoring word order.",
+"These three linear models are the standard starting points for text. They train in seconds and are hard to beat on small data. Keep the vectorizer inside the pipeline, so that the vocabulary is learned only from training reviews.",
+"The linear support vector machine is ahead with eighty-seven percent. But be careful. It also received bigrams, and the others did not. To know whether the model or the features made the difference, give all three the same input.",
+"After you train, open the model. Look at the strongest words, then read at least twenty mistakes and group them. You will often find a pattern such as negation, sarcasm, or a long plot summary. Reading errors is usually more useful than more tuning.",
+"The top words make sense. But plot and script lean negative. Perhaps critics mention the plot mostly to complain. Then read the most confident error. The reviewer begins by complaining and ends up liking the film. A bag of words cannot see that turn.",
+"We tune the text settings and the model settings together. The search prefers single words here. The cross-validated score and the test score agree closely. That tells you the search did not overfit.",
+"Topic models find groups of words that appear together. LDA works with counts and assumes that each document is a mixture. NMF works with TF-IDF and often gives sharper lists. Neither gives you names. You read the words and some documents, and decide whether the topic is real.",
+"NMF finds clear themes: aliens and space, animated films, slasher horror. Several of the LDA topics are vague. That is normal, and it is why you compare methods and settings. Try ten topics and judge whether you learn more.",
+"Words that appear in similar places tend to have related meanings. LSA compresses the document matrix, much like PCA in Module 10 B. Word2vec trains a small neural network to predict nearby words. Both give each word a vector. Remember that they learn from human text, including its prejudices.",
+"Nobody told the model that funny and hilarious are related. It learned that from the reviews. For alien, it found the film Alien, with Ripley and Sigourney Weaver. The meaning always comes from the text you train on. This is also what our search engine in 13 A was missing.",
+"Classic methods are fast, cheap, and explainable. They remain a good first choice and always a good baseline. Their limit is context. Here a word has only one vector, so the bank of a river and a savings bank look the same. Transformer models give each word a meaning that depends on the sentence.",
+"Practice moves from recognizing ideas to explaining them. Do the first ones quickly, then spend your time on the applied and mastery tasks. The last task matters most at work, where you will explain results to people who do not build models.",
+"Answer each question aloud before you open the card. If one is hard, use the slide menu to go back to that topic.",
+"You can now classify text, study errors, and explore meaning. In the assignment you do all of this with the movie reviews. Submit it on Canvas."
+]
+</script>
+<script src="js/slides.js?v=1"></script>
+</body>
+</html>
