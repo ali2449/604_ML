@@ -743,7 +743,7 @@ print(f"Best parameters: {best_params}")
  <!-- ================= PART 3: LOGISTIC REGRESSION – BINARY CLASSIFICATION DEEP DIVE (EXPANDED) ================= -->
 <div class="panel section">
   <h3><i class="fas fa-chart-bar"></i> 3. Logistic Regression – Binary Classification Deep Dive</h3>
-  <p>We'll use the <strong>Breast Cancer Wisconsin dataset</strong> (569 samples, 30 features) to classify tumors as malignant (0) or benign (1). Every component of the classification pipeline is explained: data preparation, model with sigmoid, loss functions (BCEWithLogitsLoss), optimizers, handling class imbalance, evaluation metrics, early stopping, and hyperparameter tuning.</p>
+  <p>We'll use the <strong>Breast Cancer Wisconsin dataset</strong> (569 samples, 30 features) to classify tumors as malignant (1) or benign (0). scikit-learn stores the labels the other way round (0 = malignant), so we recode them: in healthcare the condition we want to catch should be the <em>positive</em> class, so that recall means "share of cancers found" and <code>pos_weight</code> up-weights the cancers. Every component of the classification pipeline is explained: data preparation, model with sigmoid, loss functions (BCEWithLogitsLoss), optimizers, handling class imbalance, evaluation metrics, early stopping, and hyperparameter tuning.</p>
 
   <div class="info-box">
     <strong>📐 Logistic Regression Formula</strong><br>
@@ -762,8 +762,9 @@ from torch.utils.data import DataLoader, TensorDataset, random_split
 
 # Load dataset
 data = load_breast_cancer()
-X, y = data.data, data.target.reshape(-1, 1)   # shape (569, 30) and (569, 1)
-print(f"Classes: 0 (malignant) = {sum(y==0)[0]}, 1 (benign) = {sum(y==1)[0]}")
+# scikit-learn codes 0 = malignant, 1 = benign. Recode so the disease is the positive class.
+X, y = data.data, (1 - data.target).reshape(-1, 1)   # shape (569, 30) and (569, 1)
+print(f"Classes: 1 (malignant) = {sum(y==1)[0]}, 0 (benign) = {sum(y==0)[0]}")   # 212 and 357
 
 # Train (60%), validation (20%), test (20%)
 X_temp, X_test, y_temp, y_test = train_test_split(X, y, test_size=0.2, random_state=42, stratify=y)
@@ -978,7 +979,7 @@ print(f"Recall:    {recall_score(all_labels, preds):.4f}")
 print(f"F1 Score:  {f1_score(all_labels, preds):.4f}")
 print(f"AUC:       {roc_auc_score(all_labels, all_probs):.4f}")
 print("\nClassification Report:")
-print(classification_report(all_labels, preds, target_names=['Malignant', 'Benign']))
+print(classification_report(all_labels, preds, target_names=['Benign', 'Malignant']))
 
 # Confusion matrix
 cm = confusion_matrix(all_labels, preds)

@@ -6017,8 +6017,8 @@ plt.show()</code></pre>
       
       <div style="margin-top: 15px;">
         <p><strong>Macro F1:</strong> (0.87 + 0.80 + 0.90)/3 = <span class="highlight">0.857</span></p>
-        <p><strong>Micro F1:</strong> (All TP)/(All TP + 0.5×(All FP + All FN)) = <span class="highlight">0.863</span></p>
-        <p><strong>Weighted F1:</strong> (0.87×100 + 0.80×150 + 0.90×50)/(100+150+50) = <span class="highlight">0.835</span></p>
+        <p><strong>Micro F1:</strong> (All TP)/(All TP + 0.5×(All FP + All FN)). With one label per example this equals accuracy: TP = recall × support = 90 + 123 + 44 = 257, and 257/300 = <span class="highlight">0.857</span></p>
+        <p><strong>Weighted F1:</strong> (0.87×100 + 0.80×150 + 0.90×50)/(100+150+50) = 252/300 = <span class="highlight">0.840</span></p>
       </div>
     </div>
   </div>
