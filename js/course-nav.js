@@ -117,6 +117,8 @@
   /* ---------- top bar ---------- */
   document.documentElement.classList.add("c604-has-top");
   var body = document.body;
+  // Plain-HTML copies of the bar and menu written by tools/build_nav.py: replace them with the interactive versions.
+  Array.prototype.forEach.call(document.querySelectorAll(".c604-top.c604-static, .c604-spacer.c604-static"), function (n) { n.parentNode.removeChild(n); });
   var top = el("div", { cls: "c604-top", id: "c604-top" });
   var menuBtn = el("button", { cls: "c604-menubtn", type: "button", "aria-expanded": "false", "aria-controls": "c604-drawer", "aria-haspopup": "dialog" },
     [el("span", { cls: "c604-burger", "aria-hidden": "true" }), el("span", { text: "Menu" })]);
@@ -387,6 +389,8 @@
     }
     var saved = sync();
 
+    var oldBox = document.querySelector(".c604-quiz.c604-static");
+    if (oldBox) oldBox.parentNode.removeChild(oldBox);
     var box = el("div", { cls: "c604-quiz", id: "knowledge-check", role: "region", "aria-labelledby": "c604-kc-title" });
     box.appendChild(el("h2", { id: "c604-kc-title", text: "Check your knowledge: " + cur.label }));
     box.appendChild(el("p", { text: n + " questions on " + cur.title + ". Pick an answer, or type a number and press Check, to see right away whether you are right and why." + (HAS_OWN_QUIZ[id] ? " These add to the quiz earlier on this page." : "") + " Your first answer to each question counts toward your progress; Clear my answers lets you start over." }));

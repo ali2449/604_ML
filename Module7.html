@@ -332,10 +332,19 @@
     .metric-interpretation { color: var(--muted); }
 
   </style>
-  <script src="js/course-nav.js?v=5" defer></script>
-  <link rel="stylesheet" href="css/course.css?v=5">
+  <script src="js/course-nav.js?v=6" defer></script>
+  <link rel="stylesheet" href="css/course.css?v=6">
 </head>
 <body data-theme="night">
+<!-- c604-nav:start -->
+<div class="c604-top c604-static" aria-label="Course navigation">
+<details class="c604-smenu"><summary class="c604-menubtn"><span class="c604-burger" aria-hidden="true"></span><span>Menu</span></summary>
+<nav aria-label="All course pages"><ul><li><a href="index.html">Course home</a></li><li><a href="Module1.html"><b>Module 1</b> Foundations: AI, ML, Tools, Python &amp; Cloud</a></li><li><a href="Module3.html"><b>Module 2</b> Statistics &amp; Sampling for ML</a><ul><li><a href="Module3_section1.html">1. Statistics as ML Foundation</a></li><li><a href="Module3_section2.html">2. Descriptive Statistics</a></li><li><a href="Module3_section3.html">3. A/B Testing</a></li><li><a href="Module3_section4.html">4. Outlier Detection</a></li><li><a href="Module3_section5.html">5. Sampling Techniques</a></li><li><a href="Module3_section6.html">6. Interactive Python Notebook</a></li><li><a href="Module3_section7.html">7. Sampling &amp; A/B Testing in Python</a></li><li><a href="Module3_section8.html">8. Case Study: E-commerce</a></li></ul></li><li><a href="LR.html"><b>Module 3</b> Linear Algebra &amp; Linear Regression</a></li><li><a href="Module4.html"><b>Module 4</b> Data Cleaning &amp; Preprocessing</a></li><li><a href="Module5.html"><b>Module 5</b> Supervised Learning: Regression</a></li><li><a href="Module6.html"><b>Module 6</b> Supervised Learning: Classification</a></li><li><a href="Module7.html" aria-current="page"><b>Module 7</b> Unsupervised Learning: Clustering</a></li><li><a href="Module8.html"><b>Module 8</b> Feature Selection</a></li><li><a href="Module12.html"><b>Module 9</b> Feature Engineering</a></li><li><a href="Module9.html"><b>Module 10</b> Dimensionality Reduction</a></li><li><a href="Module10.html"><b>Module 11</b> Simple Neural Network</a></li><li><a href="PyTorch.html"><b>Module 12</b> PyTorch: Regression to Neural Networks</a></li><li><a href="NLP1.html"><b>Module 13</b> Classic NLP I: Text Preprocessing &amp; Representation</a></li><li><a href="NLP2.html"><b>Module 14</b> Classic NLP II: Classification, Topics &amp; Embeddings</a></li><li><a href="Project01.html"><b>Final Project</b> Random Forest &amp; XGBoost</a></li></ul></nav></details>
+<a class="c604-brand" href="index.html">IAF 604</a><span class="c604-where"><b>Module 7</b><i>: Unsupervised Learning: Clustering</i></span>
+</div>
+<div class="c604-spacer c604-static" aria-hidden="true"></div>
+<!-- c604-nav:end -->
+
 <aside class="c604-nb" aria-label="Notebook for this module"><span class="c604-nbtxt">Module 7 notebook:</span> <a href="https://colab.research.google.com/github/ali2449/604_ML/blob/main/notebooks/Module07_Clustering.ipynb" target="_blank" rel="noopener"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open in Colab"></a> <a href="notebooks/Module07_Clustering.ipynb" download="Module07_Clustering.ipynb">Download .ipynb</a> <a href="https://github.com/ali2449/604_ML/blob/main/notebooks/Module07_Clustering.ipynb" target="_blank" rel="noopener">View on GitHub</a> <a href="#python-lab">Python Lab &darr;</a> <a href="#assignment">Assignment &darr;</a></aside>
   <div class="theme-toggle-container">
     <button class="theme-toggle" id="themeToggle"><span class="label">Night Mode</span></button>
@@ -4655,6 +4664,23 @@ print(<span class="string">"\n✅ Results saved to 'customer_segments.csv'"</spa
 <script src="js/metrics.js" defer></script>
 <script src="js/app.js" defer></script>
 
+<!-- c604-kc:start -->
+<div class="c604-quiz c604-static" id="knowledge-check" role="region" aria-labelledby="c604-kc-title">
+<h2 id="c604-kc-title">Check your knowledge: Module 7</h2>
+<p>9 questions on Unsupervised Learning: Clustering. Work out your answer, then open Show answer to check it.</p>
+<ol class="c604-qlist">
+<li class="c604-q"><p class="c604-qtext">Q1. How does clustering differ from classification?</p><ol class="c604-sopts"><li>A) Clustering needs more labels</li><li>B) Clustering has no labels; it groups similar points on its own</li><li>C) Clustering only works on text</li><li>D) There is no difference</li></ol><details><summary>Show answer</summary><p><b>Answer: B) Clustering has no labels; it groups similar points on its own.</b> Clustering is unsupervised: it discovers structure without a target column.</p></details></li>
+<li class="c604-q"><p class="c604-qtext">Q2. Which data shape is hardest for k-means?</p><ol class="c604-sopts"><li>A) Round, similar-size blobs</li><li>B) Two interleaved half-moons</li><li>C) Well-separated groups</li><li>D) Three clusters of equal size</li></ol><details><summary>Show answer</summary><p><b>Answer: B) Two interleaved half-moons.</b> K-means assigns points to the nearest centroid, which favors round, similar-size clusters. Curved shapes suit DBSCAN or hierarchical clustering with single linkage.</p></details></li>
+<li class="c604-q"><p class="c604-qtext">Q3. A cluster contains (2, 1), (4, 3) and (6, 8). In the k-means update step, what is the new centroid&#x27;s y-coordinate?</p><details><summary>Show answer</summary><p><b>Answer: 4.</b> The centroid is the mean of the points: y = (1 + 3 + 8) / 3 = 4 (and x = 4).</p></details></li>
+<li class="c604-q"><p class="c604-qtext">Q4. What does the elbow method look for?</p><ol class="c604-sopts"><li>A) The k with the lowest inertia</li><li>B) The k after which inertia stops dropping sharply</li><li>C) The k where silhouette is negative</li><li>D) The largest possible k</li></ol><details><summary>Show answer</summary><p><b>Answer: B) The k after which inertia stops dropping sharply.</b> Inertia always falls as k grows. The bend in the curve marks where extra clusters add little.</p></details></li>
+<li class="c604-q"><p class="c604-qtext">Q5. In DBSCAN, a point has fewer than MinPts neighbors within ε and is not within ε of any core point. What is it?</p><ol class="c604-sopts"><li>A) A core point</li><li>B) A border point</li><li>C) Noise</li><li>D) A centroid</li></ol><details><summary>Show answer</summary><p><b>Answer: C) Noise.</b> Core points have at least MinPts neighbors; border points are near a core point; everything else is labeled noise (−1 in scikit-learn).</p></details></li>
+<li class="c604-q"><p class="c604-qtext">Q6. What is an advantage of DBSCAN over k-means?</p><ol class="c604-sopts"><li>A) It finds clusters of any shape and flags noise, without choosing k</li><li>B) It is always faster</li><li>C) It needs no parameters at all</li><li>D) It works best with one dense blob</li></ol><details><summary>Show answer</summary><p><b>Answer: A) It finds clusters of any shape and flags noise, without choosing k.</b> DBSCAN grows clusters through dense regions. You set ε and MinPts instead of k.</p></details></li>
+<li class="c604-q"><p class="c604-qtext">Q7. How do you get a set number of clusters from a dendrogram?</p><ol class="c604-sopts"><li>A) Count the leaves</li><li>B) Cut the tree at a height; the branches below the cut are the clusters</li><li>C) Pick the tallest leaf</li><li>D) Dendrograms cannot give clusters</li></ol><details><summary>Show answer</summary><p><b>Answer: B) Cut the tree at a height; the branches below the cut are the clusters.</b> Each horizontal cut gives a flat clustering. Large vertical gaps suggest natural places to cut.</p></details></li>
+<li class="c604-q"><p class="c604-qtext">Q8. A point&#x27;s mean distance to its own cluster is a = 2, and to the nearest other cluster b = 5. What is its silhouette score?</p><details><summary>Show answer</summary><p><b>Answer: 0.6.</b> s = (b − a) / max(a, b) = (5 − 2) / 5 = 0.6. Values near 1 mean the point sits well inside its cluster.</p></details></li>
+<li class="c604-q"><p class="c604-qtext">Q9. Which method handles clusters of very different densities better than DBSCAN?</p><ol class="c604-sopts"><li>A) K-means</li><li>B) HDBSCAN</li><li>C) PCA</li><li>D) Linear regression</li></ol><details><summary>Show answer</summary><p><b>Answer: B) HDBSCAN.</b> DBSCAN uses one ε for all clusters. HDBSCAN builds a hierarchy over densities and keeps the most stable clusters.</p></details></li>
+</ol>
+</div>
+<!-- c604-kc:end -->
 <!-- c604-lab:start -->
 <section class="c604-lab" id="python-lab" data-lab="labs/m07.json" aria-labelledby="python-lab-title">
   <h2 id="python-lab-title">Python Lab: run this module's code in your browser</h2>

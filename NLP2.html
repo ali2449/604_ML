@@ -122,10 +122,19 @@
     .theme-toggle { color: var(--text); }
     img.figure { max-width: 100%; border-radius: 12px; border: 1px solid var(--border); background: #fff; display: block; margin: 8px auto 20px; }
   </style>
-  <script src="js/course-nav.js?v=5" defer></script>
-  <link rel="stylesheet" href="css/course.css?v=5">
+  <script src="js/course-nav.js?v=6" defer></script>
+  <link rel="stylesheet" href="css/course.css?v=6">
 </head>
 <body data-theme="night">
+<!-- c604-nav:start -->
+<div class="c604-top c604-static" aria-label="Course navigation">
+<details class="c604-smenu"><summary class="c604-menubtn"><span class="c604-burger" aria-hidden="true"></span><span>Menu</span></summary>
+<nav aria-label="All course pages"><ul><li><a href="index.html">Course home</a></li><li><a href="Module1.html"><b>Module 1</b> Foundations: AI, ML, Tools, Python &amp; Cloud</a></li><li><a href="Module3.html"><b>Module 2</b> Statistics &amp; Sampling for ML</a><ul><li><a href="Module3_section1.html">1. Statistics as ML Foundation</a></li><li><a href="Module3_section2.html">2. Descriptive Statistics</a></li><li><a href="Module3_section3.html">3. A/B Testing</a></li><li><a href="Module3_section4.html">4. Outlier Detection</a></li><li><a href="Module3_section5.html">5. Sampling Techniques</a></li><li><a href="Module3_section6.html">6. Interactive Python Notebook</a></li><li><a href="Module3_section7.html">7. Sampling &amp; A/B Testing in Python</a></li><li><a href="Module3_section8.html">8. Case Study: E-commerce</a></li></ul></li><li><a href="LR.html"><b>Module 3</b> Linear Algebra &amp; Linear Regression</a></li><li><a href="Module4.html"><b>Module 4</b> Data Cleaning &amp; Preprocessing</a></li><li><a href="Module5.html"><b>Module 5</b> Supervised Learning: Regression</a></li><li><a href="Module6.html"><b>Module 6</b> Supervised Learning: Classification</a></li><li><a href="Module7.html"><b>Module 7</b> Unsupervised Learning: Clustering</a></li><li><a href="Module8.html"><b>Module 8</b> Feature Selection</a></li><li><a href="Module12.html"><b>Module 9</b> Feature Engineering</a></li><li><a href="Module9.html"><b>Module 10</b> Dimensionality Reduction</a></li><li><a href="Module10.html"><b>Module 11</b> Simple Neural Network</a></li><li><a href="PyTorch.html"><b>Module 12</b> PyTorch: Regression to Neural Networks</a></li><li><a href="NLP1.html"><b>Module 13</b> Classic NLP I: Text Preprocessing &amp; Representation</a></li><li><a href="NLP2.html" aria-current="page"><b>Module 14</b> Classic NLP II: Classification, Topics &amp; Embeddings</a></li><li><a href="Project01.html"><b>Final Project</b> Random Forest &amp; XGBoost</a></li></ul></nav></details>
+<a class="c604-brand" href="index.html">IAF 604</a><span class="c604-where"><b>Module 14</b><i>: Classic NLP II: Classification, Topics &amp; Embeddings</i></span>
+</div>
+<div class="c604-spacer c604-static" aria-hidden="true"></div>
+<!-- c604-nav:end -->
+
 <aside class="c604-nb" aria-label="Notebook for this module"><span class="c604-nbtxt">Module 14 notebook:</span> <a href="https://colab.research.google.com/github/ali2449/604_ML/blob/main/notebooks/Module14_NLP_Classification_Topics_Embeddings.ipynb" target="_blank" rel="noopener"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open in Colab"></a> <a href="notebooks/Module14_NLP_Classification_Topics_Embeddings.ipynb" download="Module14_NLP_Classification_Topics_Embeddings.ipynb">Download .ipynb</a> <a href="https://github.com/ali2449/604_ML/blob/main/notebooks/Module14_NLP_Classification_Topics_Embeddings.ipynb" target="_blank" rel="noopener">View on GitHub</a> <a href="#python-lab">Python Lab &darr;</a> <a href="#assignment">Assignment &darr;</a></aside>
 <div class="theme-toggle-container"><button class="theme-toggle" id="themeToggle" aria-label="Switch between night and day mode"><span class="label">Night Mode</span></button></div>
 <div class="container">
@@ -773,6 +782,22 @@ k = 12
   document.getElementById('sentText').addEventListener('input', scoreReview);
   scoreReview();
 </script>
+<!-- c604-kc:start -->
+<div class="c604-quiz c604-static" id="knowledge-check" role="region" aria-labelledby="c604-kc-title">
+<h2 id="c604-kc-title">Check your knowledge: Module 14</h2>
+<p>8 questions on Classic NLP II: Classification, Topics &amp; Embeddings. Work out your answer, then open Show answer to check it. These add to the quiz earlier on this page.</p>
+<ol class="c604-qlist">
+<li class="c604-q"><p class="c604-qtext">Q1. P(spam) = 0.4, P(&quot;free&quot; | spam) = 0.5 and P(&quot;free&quot; | ham) = 0.1. What is P(spam | &quot;free&quot;)? (Two decimals.)</p><details><summary>Show answer</summary><p><b>Answer: 0.769.</b> Numerator 0.4 × 0.5 = 0.2. Evidence 0.2 + 0.6 × 0.1 = 0.26. Posterior 0.2 / 0.26 ≈ 0.77.</p></details></li>
+<li class="c604-q"><p class="c604-qtext">Q2. With add-one smoothing, a word never seen in a class (count 0) whose class has 100 word tokens, with a vocabulary of 50 words, gets what probability? (Four decimals.)</p><details><summary>Show answer</summary><p><b>Answer: 0.00667.</b> (0 + 1) / (100 + 50) = 1/150 ≈ 0.0067.</p></details></li>
+<li class="c604-q"><p class="c604-qtext">Q3. Your classes are 90% negative and 10% positive. Which metric gives a fairer single number than accuracy?</p><ol class="c604-sopts"><li>A) Training loss</li><li>B) F1 (or macro-F1)</li><li>C) Number of features</li><li>D) Vocabulary size</li></ol><details><summary>Show answer</summary><p><b>Answer: B) F1 (or macro-F1).</b> F1 combines precision and recall on the rare class; macro-F1 averages F1 across classes so the small class counts equally.</p></details></li>
+<li class="c604-q"><p class="c604-qtext">Q4. What does error analysis of a sentiment classifier mean in practice?</p><ol class="c604-sopts"><li>A) Rerunning the model with a new seed</li><li>B) Reading the misclassified reviews to find patterns such as sarcasm, negation or mixed opinions</li><li>C) Deleting the hard examples</li><li>D) Counting the vocabulary</li></ol><details><summary>Show answer</summary><p><b>Answer: B) Reading the misclassified reviews to find patterns such as sarcasm, negation or mixed opinions.</b> Looking at mistakes tells you which features or preprocessing to change next. Scores alone don&#x27;t.</p></details></li>
+<li class="c604-q"><p class="c604-qtext">Q5. Which topic model is commonly run on a TF-IDF matrix?</p><ol class="c604-sopts"><li>A) LDA</li><li>B) NMF</li><li>C) K-nearest neighbors</li><li>D) Naive Bayes</li></ol><details><summary>Show answer</summary><p><b>Answer: B) NMF.</b> NMF factorizes any non-negative matrix, so TF-IDF works well. LDA is a probabilistic model of word counts.</p></details></li>
+<li class="c604-q"><p class="c604-qtext">Q6. In a logistic regression sentiment model, &quot;excellent&quot; has a large positive weight. What does that mean?</p><ol class="c604-sopts"><li>A) &quot;excellent&quot; appears in every review</li><li>B) Its presence raises the log-odds of the positive class</li><li>C) It is a stopword</li><li>D) It lowers the chance of positive</li></ol><details><summary>Show answer</summary><p><b>Answer: B) Its presence raises the log-odds of the positive class.</b> Each occurrence adds its weight to the log-odds. Large positive weights push predictions toward positive.</p></details></li>
+<li class="c604-q"><p class="c604-qtext">Q7. In GridSearchCV over LinearSVC&#x27;s C, what does a smaller C mean?</p><ol class="c604-sopts"><li>A) Weaker regularization</li><li>B) Stronger regularization: a simpler model that may underfit</li><li>C) More features</li><li>D) No effect</li></ol><details><summary>Show answer</summary><p><b>Answer: B) Stronger regularization: a simpler model that may underfit.</b> C is the inverse of regularization strength. Small C tolerates more training errors for a wider margin.</p></details></li>
+<li class="c604-q"><p class="c604-qtext">Q8. What idea is word2vec built on?</p><ol class="c604-sopts"><li>A) Words that appear in similar contexts get similar vectors</li><li>B) Each word gets a random vector</li><li>C) Words are sorted alphabetically</li><li>D) Only word length matters</li></ol><details><summary>Show answer</summary><p><b>Answer: A) Words that appear in similar contexts get similar vectors.</b> Predicting a word from its neighbors (or the reverse) gives vectors where related words sit close together, enabling analogies like king − man + woman ≈ queen.</p></details></li>
+</ol>
+</div>
+<!-- c604-kc:end -->
 <!-- c604-lab:start -->
 <section class="c604-lab" id="python-lab" data-lab="labs/m14.json" aria-labelledby="python-lab-title">
   <h2 id="python-lab-title">Python Lab: run this module's code in your browser</h2>

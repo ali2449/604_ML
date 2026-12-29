@@ -114,10 +114,19 @@
       to { opacity: 1; transform: translateY(0); }
     }
   </style>
-  <script src="js/course-nav.js?v=5" defer></script>
-  <link rel="stylesheet" href="css/course.css?v=5">
+  <script src="js/course-nav.js?v=6" defer></script>
+  <link rel="stylesheet" href="css/course.css?v=6">
 </head>
 <body data-theme="night">
+<!-- c604-nav:start -->
+<div class="c604-top c604-static" aria-label="Course navigation">
+<details class="c604-smenu"><summary class="c604-menubtn"><span class="c604-burger" aria-hidden="true"></span><span>Menu</span></summary>
+<nav aria-label="All course pages"><ul><li><a href="index.html">Course home</a></li><li><a href="Module1.html"><b>Module 1</b> Foundations: AI, ML, Tools, Python &amp; Cloud</a></li><li><a href="Module3.html"><b>Module 2</b> Statistics &amp; Sampling for ML</a><ul><li><a href="Module3_section1.html">1. Statistics as ML Foundation</a></li><li><a href="Module3_section2.html">2. Descriptive Statistics</a></li><li><a href="Module3_section3.html">3. A/B Testing</a></li><li><a href="Module3_section4.html">4. Outlier Detection</a></li><li><a href="Module3_section5.html">5. Sampling Techniques</a></li><li><a href="Module3_section6.html">6. Interactive Python Notebook</a></li><li><a href="Module3_section7.html">7. Sampling &amp; A/B Testing in Python</a></li><li><a href="Module3_section8.html">8. Case Study: E-commerce</a></li></ul></li><li><a href="LR.html"><b>Module 3</b> Linear Algebra &amp; Linear Regression</a></li><li><a href="Module4.html"><b>Module 4</b> Data Cleaning &amp; Preprocessing</a></li><li><a href="Module5.html"><b>Module 5</b> Supervised Learning: Regression</a></li><li><a href="Module6.html"><b>Module 6</b> Supervised Learning: Classification</a></li><li><a href="Module7.html"><b>Module 7</b> Unsupervised Learning: Clustering</a></li><li><a href="Module8.html"><b>Module 8</b> Feature Selection</a></li><li><a href="Module12.html"><b>Module 9</b> Feature Engineering</a></li><li><a href="Module9.html"><b>Module 10</b> Dimensionality Reduction</a></li><li><a href="Module10.html"><b>Module 11</b> Simple Neural Network</a></li><li><a href="PyTorch.html" aria-current="page"><b>Module 12</b> PyTorch: Regression to Neural Networks</a></li><li><a href="NLP1.html"><b>Module 13</b> Classic NLP I: Text Preprocessing &amp; Representation</a></li><li><a href="NLP2.html"><b>Module 14</b> Classic NLP II: Classification, Topics &amp; Embeddings</a></li><li><a href="Project01.html"><b>Final Project</b> Random Forest &amp; XGBoost</a></li></ul></nav></details>
+<a class="c604-brand" href="index.html">IAF 604</a><span class="c604-where"><b>Module 12</b><i>: PyTorch: Regression to Neural Networks</i></span>
+</div>
+<div class="c604-spacer c604-static" aria-hidden="true"></div>
+<!-- c604-nav:end -->
+
 <aside class="c604-nb" aria-label="Notebook for this module"><span class="c604-nbtxt">Module 12 notebook:</span> <a href="https://colab.research.google.com/github/ali2449/604_ML/blob/main/notebooks/Module12_PyTorch.ipynb" target="_blank" rel="noopener"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open in Colab"></a> <a href="notebooks/Module12_PyTorch.ipynb" download="Module12_PyTorch.ipynb">Download .ipynb</a> <a href="https://github.com/ali2449/604_ML/blob/main/notebooks/Module12_PyTorch.ipynb" target="_blank" rel="noopener">View on GitHub</a> <a href="#python-lab">Python Lab &darr;</a> <a href="#assignment">Assignment &darr;</a></aside>
 <div class="theme-toggle-container"><button class="theme-toggle" id="themeToggle"><span class="label">Night Mode</span></button></div>
 <div class="container">
@@ -1406,6 +1415,22 @@ study.optimize(objective, n_trials=50)
     });
   });
 </script>
+<!-- c604-kc:start -->
+<div class="c604-quiz c604-static" id="knowledge-check" role="region" aria-labelledby="c604-kc-title">
+<h2 id="c604-kc-title">Check your knowledge: Module 12</h2>
+<p>8 questions on PyTorch: Regression to Neural Networks. Work out your answer, then open Show answer to check it.</p>
+<ol class="c604-qlist">
+<li class="c604-q"><p class="c604-qtext">Q1. What does loss.backward() do in PyTorch?</p><ol class="c604-sopts"><li>A) Updates the weights</li><li>B) Computes gradients and stores them in each parameter&#x27;s .grad</li><li>C) Resets the model</li><li>D) Loads the data</li></ol><details><summary>Show answer</summary><p><b>Answer: B) Computes gradients and stores them in each parameter&#x27;s .grad.</b> Autograd fills .grad. The optimizer&#x27;s step() then uses those gradients to update the weights.</p></details></li>
+<li class="c604-q"><p class="c604-qtext">Q2. Why call optimizer.zero_grad() at every training step?</p><ol class="c604-sopts"><li>A) To free GPU memory</li><li>B) Gradients add up across backward() calls by default</li><li>C) To shuffle the data</li><li>D) To set the learning rate</li></ol><details><summary>Show answer</summary><p><b>Answer: B) Gradients add up across backward() calls by default.</b> Without clearing, each step&#x27;s gradients would include all earlier steps&#x27; gradients.</p></details></li>
+<li class="c604-q"><p class="c604-qtext">Q3. Your model outputs raw scores (logits) for a binary label. Which loss fits best?</p><ol class="c604-sopts"><li>A) nn.MSELoss</li><li>B) nn.BCEWithLogitsLoss</li><li>C) nn.L1Loss</li><li>D) nn.CrossEntropyLoss with one output</li></ol><details><summary>Show answer</summary><p><b>Answer: B) nn.BCEWithLogitsLoss.</b> BCEWithLogitsLoss applies the sigmoid inside the loss in a numerically stable way, so the model&#x27;s last layer needs no sigmoid.</p></details></li>
+<li class="c604-q"><p class="c604-qtext">Q4. How many trainable parameters does nn.Linear(10, 5) have?</p><details><summary>Show answer</summary><p><b>Answer: 55.</b> 10 × 5 weights + 5 biases = 55.</p></details></li>
+<li class="c604-q"><p class="c604-qtext">Q5. What do model.eval() and torch.no_grad() do when you evaluate?</p><ol class="c604-sopts"><li>A) Train faster</li><li>B) Switch layers such as dropout and batch norm to evaluation behavior, and stop tracking gradients</li><li>C) Delete the model</li><li>D) Shuffle the test set</li></ol><details><summary>Show answer</summary><p><b>Answer: B) Switch layers such as dropout and batch norm to evaluation behavior, and stop tracking gradients.</b> eval() changes how some layers behave; no_grad() saves memory and time because no graph is built.</p></details></li>
+<li class="c604-q"><p class="c604-qtext">Q6. 1,000 samples, batch size 32, drop_last=False. How many batches are in one epoch?</p><details><summary>Show answer</summary><p><b>Answer: 32.</b> 1000 / 32 = 31.25, so 31 full batches plus one partial batch of 8 = 32.</p></details></li>
+<li class="c604-q"><p class="c604-qtext">Q7. What is the usual tensor shape for a batch of 64 samples with 10 features each?</p><ol class="c604-sopts"><li>A) (10, 64)</li><li>B) (64, 10)</li><li>C) (640,)</li><li>D) (64, 10, 1, 1)</li></ol><details><summary>Show answer</summary><p><b>Answer: B) (64, 10).</b> PyTorch puts the batch dimension first: (batch_size, features).</p></details></li>
+<li class="c604-q"><p class="c604-qtext">Q8. Gradient descent: w = 2, gradient = 0.5, learning rate = 0.1. What is w after one step?</p><details><summary>Show answer</summary><p><b>Answer: 1.95.</b> w ← w − lr × grad = 2 − 0.1 × 0.5 = 1.95.</p></details></li>
+</ol>
+</div>
+<!-- c604-kc:end -->
 <!-- c604-lab:start -->
 <section class="c604-lab" id="python-lab" data-lab="labs/m12.json" aria-labelledby="python-lab-title">
   <h2 id="python-lab-title">Python Lab: run this module's code in your browser</h2>

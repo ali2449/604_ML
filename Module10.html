@@ -207,10 +207,19 @@
             flex-wrap: wrap;
         }
     </style>
-  <script src="js/course-nav.js?v=5" defer></script>
-  <link rel="stylesheet" href="css/course.css?v=5">
+  <script src="js/course-nav.js?v=6" defer></script>
+  <link rel="stylesheet" href="css/course.css?v=6">
 </head>
 <body>
+<!-- c604-nav:start -->
+<div class="c604-top c604-static" aria-label="Course navigation">
+<details class="c604-smenu"><summary class="c604-menubtn"><span class="c604-burger" aria-hidden="true"></span><span>Menu</span></summary>
+<nav aria-label="All course pages"><ul><li><a href="index.html">Course home</a></li><li><a href="Module1.html"><b>Module 1</b> Foundations: AI, ML, Tools, Python &amp; Cloud</a></li><li><a href="Module3.html"><b>Module 2</b> Statistics &amp; Sampling for ML</a><ul><li><a href="Module3_section1.html">1. Statistics as ML Foundation</a></li><li><a href="Module3_section2.html">2. Descriptive Statistics</a></li><li><a href="Module3_section3.html">3. A/B Testing</a></li><li><a href="Module3_section4.html">4. Outlier Detection</a></li><li><a href="Module3_section5.html">5. Sampling Techniques</a></li><li><a href="Module3_section6.html">6. Interactive Python Notebook</a></li><li><a href="Module3_section7.html">7. Sampling &amp; A/B Testing in Python</a></li><li><a href="Module3_section8.html">8. Case Study: E-commerce</a></li></ul></li><li><a href="LR.html"><b>Module 3</b> Linear Algebra &amp; Linear Regression</a></li><li><a href="Module4.html"><b>Module 4</b> Data Cleaning &amp; Preprocessing</a></li><li><a href="Module5.html"><b>Module 5</b> Supervised Learning: Regression</a></li><li><a href="Module6.html"><b>Module 6</b> Supervised Learning: Classification</a></li><li><a href="Module7.html"><b>Module 7</b> Unsupervised Learning: Clustering</a></li><li><a href="Module8.html"><b>Module 8</b> Feature Selection</a></li><li><a href="Module12.html"><b>Module 9</b> Feature Engineering</a></li><li><a href="Module9.html"><b>Module 10</b> Dimensionality Reduction</a></li><li><a href="Module10.html" aria-current="page"><b>Module 11</b> Simple Neural Network</a></li><li><a href="PyTorch.html"><b>Module 12</b> PyTorch: Regression to Neural Networks</a></li><li><a href="NLP1.html"><b>Module 13</b> Classic NLP I: Text Preprocessing &amp; Representation</a></li><li><a href="NLP2.html"><b>Module 14</b> Classic NLP II: Classification, Topics &amp; Embeddings</a></li><li><a href="Project01.html"><b>Final Project</b> Random Forest &amp; XGBoost</a></li></ul></nav></details>
+<a class="c604-brand" href="index.html">IAF 604</a><span class="c604-where"><b>Module 11</b><i>: Simple Neural Network</i></span>
+</div>
+<div class="c604-spacer c604-static" aria-hidden="true"></div>
+<!-- c604-nav:end -->
+
 <aside class="c604-nb" aria-label="Notebook for this module"><span class="c604-nbtxt">Module 11 notebook:</span> <a href="https://colab.research.google.com/github/ali2449/604_ML/blob/main/notebooks/Module11_Simple_Neural_Network.ipynb" target="_blank" rel="noopener"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open in Colab"></a> <a href="notebooks/Module11_Simple_Neural_Network.ipynb" download="Module11_Simple_Neural_Network.ipynb">Download .ipynb</a> <a href="https://github.com/ali2449/604_ML/blob/main/notebooks/Module11_Simple_Neural_Network.ipynb" target="_blank" rel="noopener">View on GitHub</a> <a href="#python-lab">Python Lab &darr;</a> <a href="#assignment">Assignment &darr;</a></aside>
 <div class="container">
     <div class="theme-toggle" id="themeToggle" aria-label="Switch between dark and light mode">🌓 Dark/Light</div>
@@ -815,6 +824,23 @@
         observer.observe(document.body, { attributes: true, attributeFilter: ['class'] });
     })();
 </script>
+<!-- c604-kc:start -->
+<div class="c604-quiz c604-static" id="knowledge-check" role="region" aria-labelledby="c604-kc-title">
+<h2 id="c604-kc-title">Check your knowledge: Module 11</h2>
+<p>9 questions on Simple Neural Network. Work out your answer, then open Show answer to check it.</p>
+<ol class="c604-qlist">
+<li class="c604-q"><p class="c604-qtext">Q1. What is ReLU(−2.5)?</p><details><summary>Show answer</summary><p><b>Answer: 0.</b> ReLU(z) = max(0, z), so any negative input becomes 0.</p></details></li>
+<li class="c604-q"><p class="c604-qtext">Q2. A neuron has weights [0.5, −1], bias 0.5 and input [2, 1]. What is z = w·x + b?</p><details><summary>Show answer</summary><p><b>Answer: 0.5.</b> 0.5×2 + (−1)×1 + 0.5 = 1 − 1 + 0.5 = 0.5.</p></details></li>
+<li class="c604-q"><p class="c604-qtext">Q3. How many trainable parameters (weights plus biases) does a 2-3-1 network have?</p><details><summary>Show answer</summary><p><b>Answer: 13.</b> Input→hidden: 2×3 weights + 3 biases = 9. Hidden→output: 3 weights + 1 bias = 4. Total 13.</p></details></li>
+<li class="c604-q"><p class="c604-qtext">Q4. What is the derivative of the sigmoid at z = 0?</p><details><summary>Show answer</summary><p><b>Answer: 0.25.</b> σ′(z) = σ(z)(1 − σ(z)) = 0.5 × 0.5 = 0.25, the largest the sigmoid&#x27;s slope ever gets.</p></details></li>
+<li class="c604-q"><p class="c604-qtext">Q5. Without nonlinear activation functions, a network with many layers is equivalent to what?</p><ol class="c604-sopts"><li>A) A deeper, more powerful network</li><li>B) A single linear model</li><li>C) A decision tree</li><li>D) K-means</li></ol><details><summary>Show answer</summary><p><b>Answer: B) A single linear model.</b> A chain of linear maps is still one linear map. Nonlinear activations are what let networks learn curved boundaries.</p></details></li>
+<li class="c604-q"><p class="c604-qtext">Q6. When is softmax used as the output activation?</p><ol class="c604-sopts"><li>A) Binary yes/no output</li><li>B) Multi-class output, giving probabilities that add up to 1</li><li>C) Regression output</li><li>D) Hidden layers only</li></ol><details><summary>Show answer</summary><p><b>Answer: B) Multi-class output, giving probabilities that add up to 1.</b> Softmax turns K scores into K probabilities. For a single yes/no output, a sigmoid is used.</p></details></li>
+<li class="c604-q"><p class="c604-qtext">Q7. What does backpropagation compute?</p><ol class="c604-sopts"><li>A) The predictions</li><li>B) The gradient of the loss with respect to every weight, using the chain rule</li><li>C) The best number of layers</li><li>D) The training data</li></ol><details><summary>Show answer</summary><p><b>Answer: B) The gradient of the loss with respect to every weight, using the chain rule.</b> Backprop sends the error backward layer by layer; gradient descent then uses those gradients to update the weights.</p></details></li>
+<li class="c604-q"><p class="c604-qtext">Q8. The training loss jumps around and grows instead of falling. What is the most likely cause?</p><ol class="c604-sopts"><li>A) Learning rate too large</li><li>B) Too few epochs</li><li>C) Too much data</li><li>D) Learning rate too small</li></ol><details><summary>Show answer</summary><p><b>Answer: A) Learning rate too large.</b> Large steps overshoot the minimum. Lower the learning rate; a too-small rate instead makes the loss fall very slowly.</p></details></li>
+<li class="c604-q"><p class="c604-qtext">Q9. Why do deep networks often use ReLU instead of sigmoid in hidden layers?</p><ol class="c604-sopts"><li>A) ReLU outputs probabilities</li><li>B) Sigmoid gradients are at most 0.25 and shrink layer after layer (vanishing gradients)</li><li>C) ReLU has more parameters</li><li>D) Sigmoid cannot be differentiated</li></ol><details><summary>Show answer</summary><p><b>Answer: B) Sigmoid gradients are at most 0.25 and shrink layer after layer (vanishing gradients).</b> Multiplying many small sigmoid slopes makes early layers learn very slowly. ReLU&#x27;s slope is 1 for positive inputs.</p></details></li>
+</ol>
+</div>
+<!-- c604-kc:end -->
 <!-- c604-lab:start -->
 <section class="c604-lab" id="python-lab" data-lab="labs/m11.json" aria-labelledby="python-lab-title">
   <h2 id="python-lab-title">Python Lab: run this module's code in your browser</h2>

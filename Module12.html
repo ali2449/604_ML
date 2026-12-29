@@ -93,10 +93,19 @@
     .badge-success { background: var(--success); color: #000; padding: 4px 8px; border-radius: 20px; font-size: 12px; }
     footer { text-align: center; margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--border); color: var(--muted); }
   </style>
-  <script src="js/course-nav.js?v=5" defer></script>
-  <link rel="stylesheet" href="css/course.css?v=5">
+  <script src="js/course-nav.js?v=6" defer></script>
+  <link rel="stylesheet" href="css/course.css?v=6">
 </head>
 <body data-theme="night">
+<!-- c604-nav:start -->
+<div class="c604-top c604-static" aria-label="Course navigation">
+<details class="c604-smenu"><summary class="c604-menubtn"><span class="c604-burger" aria-hidden="true"></span><span>Menu</span></summary>
+<nav aria-label="All course pages"><ul><li><a href="index.html">Course home</a></li><li><a href="Module1.html"><b>Module 1</b> Foundations: AI, ML, Tools, Python &amp; Cloud</a></li><li><a href="Module3.html"><b>Module 2</b> Statistics &amp; Sampling for ML</a><ul><li><a href="Module3_section1.html">1. Statistics as ML Foundation</a></li><li><a href="Module3_section2.html">2. Descriptive Statistics</a></li><li><a href="Module3_section3.html">3. A/B Testing</a></li><li><a href="Module3_section4.html">4. Outlier Detection</a></li><li><a href="Module3_section5.html">5. Sampling Techniques</a></li><li><a href="Module3_section6.html">6. Interactive Python Notebook</a></li><li><a href="Module3_section7.html">7. Sampling &amp; A/B Testing in Python</a></li><li><a href="Module3_section8.html">8. Case Study: E-commerce</a></li></ul></li><li><a href="LR.html"><b>Module 3</b> Linear Algebra &amp; Linear Regression</a></li><li><a href="Module4.html"><b>Module 4</b> Data Cleaning &amp; Preprocessing</a></li><li><a href="Module5.html"><b>Module 5</b> Supervised Learning: Regression</a></li><li><a href="Module6.html"><b>Module 6</b> Supervised Learning: Classification</a></li><li><a href="Module7.html"><b>Module 7</b> Unsupervised Learning: Clustering</a></li><li><a href="Module8.html"><b>Module 8</b> Feature Selection</a></li><li><a href="Module12.html" aria-current="page"><b>Module 9</b> Feature Engineering</a></li><li><a href="Module9.html"><b>Module 10</b> Dimensionality Reduction</a></li><li><a href="Module10.html"><b>Module 11</b> Simple Neural Network</a></li><li><a href="PyTorch.html"><b>Module 12</b> PyTorch: Regression to Neural Networks</a></li><li><a href="NLP1.html"><b>Module 13</b> Classic NLP I: Text Preprocessing &amp; Representation</a></li><li><a href="NLP2.html"><b>Module 14</b> Classic NLP II: Classification, Topics &amp; Embeddings</a></li><li><a href="Project01.html"><b>Final Project</b> Random Forest &amp; XGBoost</a></li></ul></nav></details>
+<a class="c604-brand" href="index.html">IAF 604</a><span class="c604-where"><b>Module 9</b><i>: Feature Engineering</i></span>
+</div>
+<div class="c604-spacer c604-static" aria-hidden="true"></div>
+<!-- c604-nav:end -->
+
 <aside class="c604-nb" aria-label="Notebook for this module"><span class="c604-nbtxt">Module 9 notebook:</span> <a href="https://colab.research.google.com/github/ali2449/604_ML/blob/main/notebooks/Module09_Feature_Engineering.ipynb" target="_blank" rel="noopener"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open in Colab"></a> <a href="notebooks/Module09_Feature_Engineering.ipynb" download="Module09_Feature_Engineering.ipynb">Download .ipynb</a> <a href="https://github.com/ali2449/604_ML/blob/main/notebooks/Module09_Feature_Engineering.ipynb" target="_blank" rel="noopener">View on GitHub</a> <a href="#python-lab">Python Lab &darr;</a> <a href="#assignment">Assignment &darr;</a></aside>
 <div class="theme-toggle-container"><button class="theme-toggle" id="themeToggle"><span class="label">Night Mode</span></button></div>
 <div class="container">
@@ -5401,6 +5410,22 @@ if (typeof ClipboardJS !== 'undefined') {
 
 </script>
 
+<!-- c604-kc:start -->
+<div class="c604-quiz c604-static" id="knowledge-check" role="region" aria-labelledby="c604-kc-title">
+<h2 id="c604-kc-title">Check your knowledge: Module 9</h2>
+<p>8 questions on Feature Engineering. Work out your answer, then open Show answer to check it. These add to the quiz earlier on this page.</p>
+<ol class="c604-qlist">
+<li class="c604-q"><p class="c604-qtext">Q1. PolynomialFeatures(degree=2, include_bias=False) is applied to 3 features. How many columns come out?</p><details><summary>Show answer</summary><p><b>Answer: 9.</b> 3 original + 3 squares + 3 pairwise products (ab, ac, bc) = 9.</p></details></li>
+<li class="c604-q"><p class="c604-qtext">Q2. Hour of day is encoded as cos(2π × hour / 24). What is the value for hour = 12?</p><details><summary>Show answer</summary><p><b>Answer: -1.</b> cos(2π × 12 / 24) = cos(π) = −1. Noon sits opposite midnight (cos = 1) on the circle.</p></details></li>
+<li class="c604-q"><p class="c604-qtext">Q3. A house sells for $300,000 and has 1,500 square feet. What is the engineered feature price per square foot?</p><details><summary>Show answer</summary><p><b>Answer: 200.</b> 300,000 / 1,500 = 200. Ratio features often capture what raw columns hide.</p></details></li>
+<li class="c604-q"><p class="c604-qtext">Q4. A patient weighs 80 kg and is 2.0 m tall. What is the domain feature BMI = weight / height²?</p><details><summary>Show answer</summary><p><b>Answer: 20.</b> 80 / 2.0² = 80 / 4 = 20.</p></details></li>
+<li class="c604-q"><p class="c604-qtext">Q5. What is the main risk of target (mean) encoding?</p><ol class="c604-sopts"><li>A) It creates too many columns</li><li>B) Leakage and overfitting if category means are computed using the rows being predicted</li><li>C) It only works for numbers</li><li>D) It removes all categories</li></ol><details><summary>Show answer</summary><p><b>Answer: B) Leakage and overfitting if category means are computed using the rows being predicted.</b> Compute the encoding out-of-fold (or inside cross-validation) and add smoothing for rare categories.</p></details></li>
+<li class="c604-q"><p class="c604-qtext">Q6. From a timestamp such as 2026-12-25 18:30, which set of features is usually most useful?</p><ol class="c604-sopts"><li>A) The raw string only</li><li>B) Day of week, month, hour, a holiday flag and time since an event</li><li>C) The number of characters</li><li>D) A random number</li></ol><details><summary>Show answer</summary><p><b>Answer: B) Day of week, month, hour, a holiday flag and time since an event.</b> Models can&#x27;t read dates directly. Breaking them into calendar parts and elapsed times exposes patterns such as weekends and holidays.</p></details></li>
+<li class="c604-q"><p class="c604-qtext">Q7. What does the Box-Cox transformation require?</p><ol class="c604-sopts"><li>A) Strictly positive values</li><li>B) Categorical values</li><li>C) Values between −1 and 1</li><li>D) No requirement</li></ol><details><summary>Show answer</summary><p><b>Answer: A) Strictly positive values.</b> Box-Cox uses logs and powers that need x &gt; 0. Yeo-Johnson is the variant that accepts zero and negative values.</p></details></li>
+<li class="c604-q"><p class="c604-qtext">Q8. Why add an x² column to a linear regression?</p><ol class="c604-sopts"><li>A) To make training slower</li><li>B) So a linear model can fit a curved relationship</li><li>C) To remove the intercept</li><li>D) It changes the target</li></ol><details><summary>Show answer</summary><p><b>Answer: B) So a linear model can fit a curved relationship.</b> The model stays linear in its coefficients but can bend along x. Trees find such curves on their own; linear models need the help.</p></details></li>
+</ol>
+</div>
+<!-- c604-kc:end -->
 <!-- c604-lab:start -->
 <section class="c604-lab" id="python-lab" data-lab="labs/m09.json" aria-labelledby="python-lab-title">
   <h2 id="python-lab-title">Python Lab: run this module's code in your browser</h2>

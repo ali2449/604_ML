@@ -122,10 +122,19 @@
     .theme-toggle { color: var(--text); }
     img.figure { max-width: 100%; border-radius: 12px; border: 1px solid var(--border); background: #fff; display: block; margin: 8px auto 20px; }
   </style>
-  <script src="js/course-nav.js?v=5" defer></script>
-  <link rel="stylesheet" href="css/course.css?v=5">
+  <script src="js/course-nav.js?v=6" defer></script>
+  <link rel="stylesheet" href="css/course.css?v=6">
 </head>
 <body data-theme="night">
+<!-- c604-nav:start -->
+<div class="c604-top c604-static" aria-label="Course navigation">
+<details class="c604-smenu"><summary class="c604-menubtn"><span class="c604-burger" aria-hidden="true"></span><span>Menu</span></summary>
+<nav aria-label="All course pages"><ul><li><a href="index.html">Course home</a></li><li><a href="Module1.html"><b>Module 1</b> Foundations: AI, ML, Tools, Python &amp; Cloud</a></li><li><a href="Module3.html"><b>Module 2</b> Statistics &amp; Sampling for ML</a><ul><li><a href="Module3_section1.html">1. Statistics as ML Foundation</a></li><li><a href="Module3_section2.html">2. Descriptive Statistics</a></li><li><a href="Module3_section3.html">3. A/B Testing</a></li><li><a href="Module3_section4.html">4. Outlier Detection</a></li><li><a href="Module3_section5.html">5. Sampling Techniques</a></li><li><a href="Module3_section6.html">6. Interactive Python Notebook</a></li><li><a href="Module3_section7.html">7. Sampling &amp; A/B Testing in Python</a></li><li><a href="Module3_section8.html">8. Case Study: E-commerce</a></li></ul></li><li><a href="LR.html"><b>Module 3</b> Linear Algebra &amp; Linear Regression</a></li><li><a href="Module4.html"><b>Module 4</b> Data Cleaning &amp; Preprocessing</a></li><li><a href="Module5.html"><b>Module 5</b> Supervised Learning: Regression</a></li><li><a href="Module6.html"><b>Module 6</b> Supervised Learning: Classification</a></li><li><a href="Module7.html"><b>Module 7</b> Unsupervised Learning: Clustering</a></li><li><a href="Module8.html"><b>Module 8</b> Feature Selection</a></li><li><a href="Module12.html"><b>Module 9</b> Feature Engineering</a></li><li><a href="Module9.html"><b>Module 10</b> Dimensionality Reduction</a></li><li><a href="Module10.html"><b>Module 11</b> Simple Neural Network</a></li><li><a href="PyTorch.html"><b>Module 12</b> PyTorch: Regression to Neural Networks</a></li><li><a href="NLP1.html" aria-current="page"><b>Module 13</b> Classic NLP I: Text Preprocessing &amp; Representation</a></li><li><a href="NLP2.html"><b>Module 14</b> Classic NLP II: Classification, Topics &amp; Embeddings</a></li><li><a href="Project01.html"><b>Final Project</b> Random Forest &amp; XGBoost</a></li></ul></nav></details>
+<a class="c604-brand" href="index.html">IAF 604</a><span class="c604-where"><b>Module 13</b><i>: Classic NLP I: Text Preprocessing &amp; Representation</i></span>
+</div>
+<div class="c604-spacer c604-static" aria-hidden="true"></div>
+<!-- c604-nav:end -->
+
 <aside class="c604-nb" aria-label="Notebook for this module"><span class="c604-nbtxt">Module 13 notebook:</span> <a href="https://colab.research.google.com/github/ali2449/604_ML/blob/main/notebooks/Module13_NLP_Text_Preprocessing.ipynb" target="_blank" rel="noopener"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open in Colab"></a> <a href="notebooks/Module13_NLP_Text_Preprocessing.ipynb" download="Module13_NLP_Text_Preprocessing.ipynb">Download .ipynb</a> <a href="https://github.com/ali2449/604_ML/blob/main/notebooks/Module13_NLP_Text_Preprocessing.ipynb" target="_blank" rel="noopener">View on GitHub</a> <a href="#python-lab">Python Lab &darr;</a> <a href="#assignment">Assignment &darr;</a></aside>
 <div class="theme-toggle-container"><button class="theme-toggle" id="themeToggle" aria-label="Switch between night and day mode"><span class="label">Night Mode</span></button></div>
 <div class="container">
@@ -910,6 +919,22 @@ Vocabulary - mine: 16377 | default: 18597
   document.getElementById('srQuery').addEventListener('input', runSearch);
   runSearch();
 </script>
+<!-- c604-kc:start -->
+<div class="c604-quiz c604-static" id="knowledge-check" role="region" aria-labelledby="c604-kc-title">
+<h2 id="c604-kc-title">Check your knowledge: Module 13</h2>
+<p>8 questions on Classic NLP I: Text Preprocessing &amp; Representation. Work out your answer, then open Show answer to check it. These add to the quiz earlier on this page.</p>
+<ol class="c604-qlist">
+<li class="c604-q"><p class="c604-qtext">Q1. The sentence &quot;the movie was not good&quot; has 5 tokens. How many word bigrams does it have?</p><details><summary>Show answer</summary><p><b>Answer: 4.</b> n tokens give n − 1 bigrams: the movie, movie was, was not, not good.</p></details></li>
+<li class="c604-q"><p class="c604-qtext">Q2. Using idf = log10(N / df), a term appears in 2 of 10 documents. What is its idf? (Two decimals.)</p><details><summary>Show answer</summary><p><b>Answer: 0.699.</b> log10(10 / 2) = log10(5) ≈ 0.70. scikit-learn uses a smoothed natural-log version, but the idea is the same.</p></details></li>
+<li class="c604-q"><p class="c604-qtext">Q3. A term appears 3 times in a 100-word document (tf = 3/100) and its idf is 2. What is its tf-idf?</p><details><summary>Show answer</summary><p><b>Answer: 0.06.</b> 0.03 × 2 = 0.06.</p></details></li>
+<li class="c604-q"><p class="c604-qtext">Q4. What is the cosine similarity of the vectors [1, 0, 1] and [1, 1, 0]?</p><details><summary>Show answer</summary><p><b>Answer: 0.5.</b> Dot product = 1. Each length is √2, so cos = 1 / (√2 × √2) = 0.5.</p></details></li>
+<li class="c604-q"><p class="c604-qtext">Q5. What does a bag-of-words representation throw away?</p><ol class="c604-sopts"><li>A) Word counts</li><li>B) Word order</li><li>C) The vocabulary</li><li>D) Document length entirely</li></ol><details><summary>Show answer</summary><p><b>Answer: B) Word order.</b> &quot;dog bites man&quot; and &quot;man bites dog&quot; get the same vector. N-grams bring back some local order.</p></details></li>
+<li class="c604-q"><p class="c604-qtext">Q6. What can go wrong when you lowercase all text?</p><ol class="c604-sopts"><li>A) Nothing ever</li><li>B) Distinct words merge, such as &quot;US&quot; (country) and &quot;us&quot;</li><li>C) Numbers disappear</li><li>D) Documents get longer</li></ol><details><summary>Show answer</summary><p><b>Answer: B) Distinct words merge, such as &quot;US&quot; (country) and &quot;us&quot;.</b> Lowercasing usually helps by merging Movie and movie, but it can erase meaning carried by case.</p></details></li>
+<li class="c604-q"><p class="c604-qtext">Q7. What does CountVectorizer(min_df=5) do?</p><ol class="c604-sopts"><li>A) Keeps only the 5 most common words</li><li>B) Drops terms that appear in fewer than 5 documents</li><li>C) Drops documents shorter than 5 words</li><li>D) Uses 5-grams</li></ol><details><summary>Show answer</summary><p><b>Answer: B) Drops terms that appear in fewer than 5 documents.</b> Rare terms add many columns and little signal. min_df prunes them; max_df prunes very common ones.</p></details></li>
+<li class="c604-q"><p class="c604-qtext">Q8. What does Zipf&#x27;s law say about word frequencies?</p><ol class="c604-sopts"><li>A) All words are equally common</li><li>B) Frequency falls roughly as 1 / rank: a few words are very common and most words are rare</li><li>C) Longer words are more common</li><li>D) Frequency grows with rank</li></ol><details><summary>Show answer</summary><p><b>Answer: B) Frequency falls roughly as 1 / rank: a few words are very common and most words are rare.</b> That long tail is why vocabularies are huge, most words are rare and pruning rare terms barely hurts.</p></details></li>
+</ol>
+</div>
+<!-- c604-kc:end -->
 <!-- c604-lab:start -->
 <section class="c604-lab" id="python-lab" data-lab="labs/m13.json" aria-labelledby="python-lab-title">
   <h2 id="python-lab-title">Python Lab: run this module's code in your browser</h2>

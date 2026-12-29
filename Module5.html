@@ -731,11 +731,20 @@
     a { color: var(--primary); }
     a:hover { opacity: 0.9; }
   </style>
-  <script src="js/course-nav.js?v=5" defer></script>
-  <link rel="stylesheet" href="css/course.css?v=5">
+  <script src="js/course-nav.js?v=6" defer></script>
+  <link rel="stylesheet" href="css/course.css?v=6">
 </head>
 
 <body data-theme="night">
+<!-- c604-nav:start -->
+<div class="c604-top c604-static" aria-label="Course navigation">
+<details class="c604-smenu"><summary class="c604-menubtn"><span class="c604-burger" aria-hidden="true"></span><span>Menu</span></summary>
+<nav aria-label="All course pages"><ul><li><a href="index.html">Course home</a></li><li><a href="Module1.html"><b>Module 1</b> Foundations: AI, ML, Tools, Python &amp; Cloud</a></li><li><a href="Module3.html"><b>Module 2</b> Statistics &amp; Sampling for ML</a><ul><li><a href="Module3_section1.html">1. Statistics as ML Foundation</a></li><li><a href="Module3_section2.html">2. Descriptive Statistics</a></li><li><a href="Module3_section3.html">3. A/B Testing</a></li><li><a href="Module3_section4.html">4. Outlier Detection</a></li><li><a href="Module3_section5.html">5. Sampling Techniques</a></li><li><a href="Module3_section6.html">6. Interactive Python Notebook</a></li><li><a href="Module3_section7.html">7. Sampling &amp; A/B Testing in Python</a></li><li><a href="Module3_section8.html">8. Case Study: E-commerce</a></li></ul></li><li><a href="LR.html"><b>Module 3</b> Linear Algebra &amp; Linear Regression</a></li><li><a href="Module4.html"><b>Module 4</b> Data Cleaning &amp; Preprocessing</a></li><li><a href="Module5.html" aria-current="page"><b>Module 5</b> Supervised Learning: Regression</a></li><li><a href="Module6.html"><b>Module 6</b> Supervised Learning: Classification</a></li><li><a href="Module7.html"><b>Module 7</b> Unsupervised Learning: Clustering</a></li><li><a href="Module8.html"><b>Module 8</b> Feature Selection</a></li><li><a href="Module12.html"><b>Module 9</b> Feature Engineering</a></li><li><a href="Module9.html"><b>Module 10</b> Dimensionality Reduction</a></li><li><a href="Module10.html"><b>Module 11</b> Simple Neural Network</a></li><li><a href="PyTorch.html"><b>Module 12</b> PyTorch: Regression to Neural Networks</a></li><li><a href="NLP1.html"><b>Module 13</b> Classic NLP I: Text Preprocessing &amp; Representation</a></li><li><a href="NLP2.html"><b>Module 14</b> Classic NLP II: Classification, Topics &amp; Embeddings</a></li><li><a href="Project01.html"><b>Final Project</b> Random Forest &amp; XGBoost</a></li></ul></nav></details>
+<a class="c604-brand" href="index.html">IAF 604</a><span class="c604-where"><b>Module 5</b><i>: Supervised Learning: Regression</i></span>
+</div>
+<div class="c604-spacer c604-static" aria-hidden="true"></div>
+<!-- c604-nav:end -->
+
 <aside class="c604-nb" aria-label="Notebook for this module"><span class="c604-nbtxt">Module 5 notebook:</span> <a href="https://colab.research.google.com/github/ali2449/604_ML/blob/main/notebooks/Module05_Regression.ipynb" target="_blank" rel="noopener"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open in Colab"></a> <a href="notebooks/Module05_Regression.ipynb" download="Module05_Regression.ipynb">Download .ipynb</a> <a href="https://github.com/ali2449/604_ML/blob/main/notebooks/Module05_Regression.ipynb" target="_blank" rel="noopener">View on GitHub</a> <a href="#python-lab">Python Lab &darr;</a> <a href="#assignment">Assignment &darr;</a></aside>
   <!-- Theme Toggle -->
   <div class="theme-toggle-container">
@@ -3172,6 +3181,23 @@ scores = cross_val_score(model, X, y, cv=cv, scoring='r2')  <span class="comment
     window.generateComparisonData = generateComparisonData;
     window.downloadDataset = downloadDataset;
   </script>
+<!-- c604-kc:start -->
+<div class="c604-quiz c604-static" id="knowledge-check" role="region" aria-labelledby="c604-kc-title">
+<h2 id="c604-kc-title">Check your knowledge: Module 5</h2>
+<p>9 questions on Supervised Learning: Regression. Work out your answer, then open Show answer to check it.</p>
+<ol class="c604-qlist">
+<li class="c604-q"><p class="c604-qtext">Q1. A model&#x27;s sum of squared errors is 20 and the total sum of squares is 100. What is R²?</p><details><summary>Show answer</summary><p><b>Answer: 0.8.</b> R² = 1 − SSE/SST = 1 − 20/100 = 0.8: the model explains 80% of the variance around the mean.</p></details></li>
+<li class="c604-q"><p class="c604-qtext">Q2. Errors are 2, −2, 4 and −4. What is the RMSE? (Two decimals.)</p><details><summary>Show answer</summary><p><b>Answer: 3.162.</b> Squares: 4, 4, 16, 16; their mean is 10, and √10 ≈ 3.16.</p></details></li>
+<li class="c604-q"><p class="c604-qtext">Q3. For the same errors (2, −2, 4, −4), what is the mean absolute error (MAE)?</p><details><summary>Show answer</summary><p><b>Answer: 3.</b> (2 + 2 + 4 + 4) / 4 = 3. RMSE (3.16) is larger because it weights big errors more.</p></details></li>
+<li class="c604-q"><p class="c604-qtext">Q4. A degree-15 polynomial fit to 20 points has near-zero training error and large test error. What is happening?</p><ol class="c604-sopts"><li>A) Underfitting</li><li>B) Overfitting: the curve memorizes noise</li><li>C) Data leakage</li><li>D) The test set is too large</li></ol><details><summary>Show answer</summary><p><b>Answer: B) Overfitting: the curve memorizes noise.</b> High flexibility lets the model chase noise. Use a lower degree, regularization or cross-validation to choose the degree.</p></details></li>
+<li class="c604-q"><p class="c604-qtext">Q5. What happens as you increase alpha in Ridge regression?</p><ol class="c604-sopts"><li>A) Coefficients shrink toward zero: more bias, less variance</li><li>B) Coefficients grow larger</li><li>C) More features are added</li><li>D) Nothing; alpha only affects speed</li></ol><details><summary>Show answer</summary><p><b>Answer: A) Coefficients shrink toward zero: more bias, less variance.</b> Alpha scales the L2 penalty. Larger alpha means smaller, more stable coefficients that may underfit if alpha is too large.</p></details></li>
+<li class="c604-q"><p class="c604-qtext">Q6. How does a random forest reduce variance compared with one decision tree?</p><ol class="c604-sopts"><li>A) It uses one very deep tree</li><li>B) It averages many trees grown on bootstrap samples with random subsets of features</li><li>C) It removes all outliers</li><li>D) It fits trees one after another to the residuals</li></ol><details><summary>Show answer</summary><p><b>Answer: B) It averages many trees grown on bootstrap samples with random subsets of features.</b> Bagging plus random feature choice makes the trees different; averaging them cancels much of each tree&#x27;s noise.</p></details></li>
+<li class="c604-q"><p class="c604-qtext">Q7. How does gradient boosting (for example XGBoost) build its trees?</p><ol class="c604-sopts"><li>A) All at once, independently</li><li>B) One after another, each new tree correcting the errors of the trees so far</li><li>C) By averaging random trees</li><li>D) By clustering the data first</li></ol><details><summary>Show answer</summary><p><b>Answer: B) One after another, each new tree correcting the errors of the trees so far.</b> Boosting is sequential: each small tree fits the remaining errors (gradients), scaled by a learning rate.</p></details></li>
+<li class="c604-q"><p class="c604-qtext">Q8. Why use k-fold cross-validation instead of one train/test split?</p><ol class="c604-sopts"><li>A) It trains a better final model automatically</li><li>B) One split can be lucky or unlucky; averaging over k folds gives a more reliable estimate</li><li>C) It removes the need for a test set forever</li><li>D) It makes training faster</li></ol><details><summary>Show answer</summary><p><b>Answer: B) One split can be lucky or unlucky; averaging over k folds gives a more reliable estimate.</b> Every row is used for validation once, and the spread of fold scores shows how stable the estimate is.</p></details></li>
+<li class="c604-q"><p class="c604-qtext">Q9. In a multiple regression, the coefficient on bedrooms is 12,000. What does it mean?</p><ol class="c604-sopts"><li>A) Each house has 12,000 bedrooms</li><li>B) Price rises by 12,000 for each extra bedroom, holding the other features fixed</li><li>C) Bedrooms explain 12% of price</li><li>D) Bedrooms cause the price to rise</li></ol><details><summary>Show answer</summary><p><b>Answer: B) Price rises by 12,000 for each extra bedroom, holding the other features fixed.</b> A coefficient is the expected change in the target for a one-unit change in that feature with the other features held constant. It is an association, not proof of cause.</p></details></li>
+</ol>
+</div>
+<!-- c604-kc:end -->
 <!-- c604-lab:start -->
 <section class="c604-lab" id="python-lab" data-lab="labs/m05.json" aria-labelledby="python-lab-title">
   <h2 id="python-lab-title">Python Lab: run this module's code in your browser</h2>

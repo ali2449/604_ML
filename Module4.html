@@ -973,11 +973,20 @@
     .sklearn-badge { background: rgba(231, 76, 60, 0.1); color: #E74C3C; border: 1px solid rgba(231, 76, 60, 0.3); }
     .numpy-badge { background: rgba(76, 175, 80, 0.1); color: #4CAF50; border: 1px solid rgba(76, 175, 80, 0.3); }
   </style>
-  <script src="js/course-nav.js?v=5" defer></script>
-  <link rel="stylesheet" href="css/course.css?v=5">
+  <script src="js/course-nav.js?v=6" defer></script>
+  <link rel="stylesheet" href="css/course.css?v=6">
 </head>
 
 <body data-theme="night">
+<!-- c604-nav:start -->
+<div class="c604-top c604-static" aria-label="Course navigation">
+<details class="c604-smenu"><summary class="c604-menubtn"><span class="c604-burger" aria-hidden="true"></span><span>Menu</span></summary>
+<nav aria-label="All course pages"><ul><li><a href="index.html">Course home</a></li><li><a href="Module1.html"><b>Module 1</b> Foundations: AI, ML, Tools, Python &amp; Cloud</a></li><li><a href="Module3.html"><b>Module 2</b> Statistics &amp; Sampling for ML</a><ul><li><a href="Module3_section1.html">1. Statistics as ML Foundation</a></li><li><a href="Module3_section2.html">2. Descriptive Statistics</a></li><li><a href="Module3_section3.html">3. A/B Testing</a></li><li><a href="Module3_section4.html">4. Outlier Detection</a></li><li><a href="Module3_section5.html">5. Sampling Techniques</a></li><li><a href="Module3_section6.html">6. Interactive Python Notebook</a></li><li><a href="Module3_section7.html">7. Sampling &amp; A/B Testing in Python</a></li><li><a href="Module3_section8.html">8. Case Study: E-commerce</a></li></ul></li><li><a href="LR.html"><b>Module 3</b> Linear Algebra &amp; Linear Regression</a></li><li><a href="Module4.html" aria-current="page"><b>Module 4</b> Data Cleaning &amp; Preprocessing</a></li><li><a href="Module5.html"><b>Module 5</b> Supervised Learning: Regression</a></li><li><a href="Module6.html"><b>Module 6</b> Supervised Learning: Classification</a></li><li><a href="Module7.html"><b>Module 7</b> Unsupervised Learning: Clustering</a></li><li><a href="Module8.html"><b>Module 8</b> Feature Selection</a></li><li><a href="Module12.html"><b>Module 9</b> Feature Engineering</a></li><li><a href="Module9.html"><b>Module 10</b> Dimensionality Reduction</a></li><li><a href="Module10.html"><b>Module 11</b> Simple Neural Network</a></li><li><a href="PyTorch.html"><b>Module 12</b> PyTorch: Regression to Neural Networks</a></li><li><a href="NLP1.html"><b>Module 13</b> Classic NLP I: Text Preprocessing &amp; Representation</a></li><li><a href="NLP2.html"><b>Module 14</b> Classic NLP II: Classification, Topics &amp; Embeddings</a></li><li><a href="Project01.html"><b>Final Project</b> Random Forest &amp; XGBoost</a></li></ul></nav></details>
+<a class="c604-brand" href="index.html">IAF 604</a><span class="c604-where"><b>Module 4</b><i>: Data Cleaning &amp; Preprocessing</i></span>
+</div>
+<div class="c604-spacer c604-static" aria-hidden="true"></div>
+<!-- c604-nav:end -->
+
 <aside class="c604-nb" aria-label="Notebook for this module"><span class="c604-nbtxt">Module 4 notebook:</span> <a href="https://colab.research.google.com/github/ali2449/604_ML/blob/main/notebooks/Module04_Data_Cleaning_Preprocessing.ipynb" target="_blank" rel="noopener"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open in Colab"></a> <a href="notebooks/Module04_Data_Cleaning_Preprocessing.ipynb" download="Module04_Data_Cleaning_Preprocessing.ipynb">Download .ipynb</a> <a href="https://github.com/ali2449/604_ML/blob/main/notebooks/Module04_Data_Cleaning_Preprocessing.ipynb" target="_blank" rel="noopener">View on GitHub</a> <a href="#python-lab">Python Lab &darr;</a> <a href="#assignment">Assignment &darr;</a></aside>
   <!-- Theme Toggle -->
   <div class="theme-toggle-container">
@@ -3335,6 +3344,23 @@ print("Data cleaning complete! Ready for ML modeling.")`);
     window.trainModel = trainModel;
     window.resetModel = resetModel;
   </script>
+<!-- c604-kc:start -->
+<div class="c604-quiz c604-static" id="knowledge-check" role="region" aria-labelledby="c604-kc-title">
+<h2 id="c604-kc-title">Check your knowledge: Module 4</h2>
+<p>9 questions on Data Cleaning &amp; Preprocessing. Work out your answer, then open Show answer to check it.</p>
+<ol class="c604-qlist">
+<li class="c604-q"><p class="c604-qtext">Q1. High earners are more likely to leave the income question blank. What type of missingness is this?</p><ol class="c604-sopts"><li>A) Missing completely at random (MCAR)</li><li>B) Missing at random (MAR)</li><li>C) Missing not at random (MNAR)</li><li>D) Not missing at all</li></ol><details><summary>Show answer</summary><p><b>Answer: C) Missing not at random (MNAR).</b> The chance of being missing depends on the missing value itself, which is MNAR. Simple imputation will bias the results.</p></details></li>
+<li class="c604-q"><p class="c604-qtext">Q2. Why should an imputer or scaler be fit on the training data only?</p><ol class="c604-sopts"><li>A) It runs faster</li><li>B) Fitting on all data leaks information from the test set into training</li><li>C) Test data cannot contain missing values</li><li>D) scikit-learn does not allow fitting on test data</li></ol><details><summary>Show answer</summary><p><b>Answer: B) Fitting on all data leaks information from the test set into training.</b> Means, medians and scales learned from the test rows make the evaluation optimistic. Fit on training, then transform both (a Pipeline does this for you).</p></details></li>
+<li class="c604-q"><p class="c604-qtext">Q3. Min-max scale x = 30 when the training minimum is 10 and the maximum is 60.</p><details><summary>Show answer</summary><p><b>Answer: 0.4.</b> (30 − 10) / (60 − 10) = 20 / 50 = 0.4.</p></details></li>
+<li class="c604-q"><p class="c604-qtext">Q4. Standardize x = 85 when the training mean is 70 and the standard deviation is 5.</p><details><summary>Show answer</summary><p><b>Answer: 3.</b> (85 − 70) / 5 = 3.</p></details></li>
+<li class="c604-q"><p class="c604-qtext">Q5. Which encoding suits a nominal feature such as color (red, green, blue) in a linear model?</p><ol class="c604-sopts"><li>A) Label encoding 1, 2, 3</li><li>B) One-hot encoding</li><li>C) Leave it as text</li><li>D) Min-max scaling</li></ol><details><summary>Show answer</summary><p><b>Answer: B) One-hot encoding.</b> Numbers 1, 2, 3 would imply an order and equal spacing that colors do not have. One-hot gives each color its own 0/1 column.</p></details></li>
+<li class="c604-q"><p class="c604-qtext">Q6. Which encoding suits an ordinal feature such as size (small &lt; medium &lt; large)?</p><ol class="c604-sopts"><li>A) Ordinal encoding that keeps the order, such as 0, 1, 2</li><li>B) Random numbers</li><li>C) Dropping the feature</li><li>D) Hashing</li></ol><details><summary>Show answer</summary><p><b>Answer: A) Ordinal encoding that keeps the order, such as 0, 1, 2.</b> The order carries information, so map the levels to increasing integers in the right order.</p></details></li>
+<li class="c604-q"><p class="c604-qtext">Q7. A column with 5 categories is one-hot encoded with drop=&#x27;first&#x27;. How many columns does it become?</p><details><summary>Show answer</summary><p><b>Answer: 4.</b> One category is dropped as the baseline, so 5 − 1 = 4 columns remain.</p></details></li>
+<li class="c604-q"><p class="c604-qtext">Q8. Which models usually do not need feature scaling?</p><ol class="c604-sopts"><li>A) K-nearest neighbors</li><li>B) Support vector machines</li><li>C) Tree-based models such as decision trees and random forests</li><li>D) Regularized linear regression</li></ol><details><summary>Show answer</summary><p><b>Answer: C) Tree-based models such as decision trees and random forests.</b> Trees split on thresholds one feature at a time, so the units don&#x27;t matter. Distance- and penalty-based models do need scaling.</p></details></li>
+<li class="c604-q"><p class="c604-qtext">Q9. A column is 40% missing and you fill every gap with the mean. What is the main side effect?</p><ol class="c604-sopts"><li>A) The column&#x27;s variance shrinks and its relationships with other features weaken</li><li>B) The mean changes a lot</li><li>C) The column becomes categorical</li><li>D) Nothing changes</li></ol><details><summary>Show answer</summary><p><b>Answer: A) The column&#x27;s variance shrinks and its relationships with other features weaken.</b> Many identical values squeeze the spread. Consider a missing-indicator column, a model-based imputer, or asking why the data is missing.</p></details></li>
+</ol>
+</div>
+<!-- c604-kc:end -->
 <!-- c604-lab:start -->
 <section class="c604-lab" id="python-lab" data-lab="labs/m04.json" aria-labelledby="python-lab-title">
   <h2 id="python-lab-title">Python Lab: run this module's code in your browser</h2>

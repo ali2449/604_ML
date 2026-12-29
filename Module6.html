@@ -672,11 +672,20 @@
     }
     .sklearn-badge { background: rgba(231, 76, 60, 0.1); color: #E74C3C; border: 1px solid rgba(231, 76, 60, 0.3); }
   </style>
-  <script src="js/course-nav.js?v=5" defer></script>
-  <link rel="stylesheet" href="css/course.css?v=5">
+  <script src="js/course-nav.js?v=6" defer></script>
+  <link rel="stylesheet" href="css/course.css?v=6">
 </head>
 
 <body data-theme="night">
+<!-- c604-nav:start -->
+<div class="c604-top c604-static" aria-label="Course navigation">
+<details class="c604-smenu"><summary class="c604-menubtn"><span class="c604-burger" aria-hidden="true"></span><span>Menu</span></summary>
+<nav aria-label="All course pages"><ul><li><a href="index.html">Course home</a></li><li><a href="Module1.html"><b>Module 1</b> Foundations: AI, ML, Tools, Python &amp; Cloud</a></li><li><a href="Module3.html"><b>Module 2</b> Statistics &amp; Sampling for ML</a><ul><li><a href="Module3_section1.html">1. Statistics as ML Foundation</a></li><li><a href="Module3_section2.html">2. Descriptive Statistics</a></li><li><a href="Module3_section3.html">3. A/B Testing</a></li><li><a href="Module3_section4.html">4. Outlier Detection</a></li><li><a href="Module3_section5.html">5. Sampling Techniques</a></li><li><a href="Module3_section6.html">6. Interactive Python Notebook</a></li><li><a href="Module3_section7.html">7. Sampling &amp; A/B Testing in Python</a></li><li><a href="Module3_section8.html">8. Case Study: E-commerce</a></li></ul></li><li><a href="LR.html"><b>Module 3</b> Linear Algebra &amp; Linear Regression</a></li><li><a href="Module4.html"><b>Module 4</b> Data Cleaning &amp; Preprocessing</a></li><li><a href="Module5.html"><b>Module 5</b> Supervised Learning: Regression</a></li><li><a href="Module6.html" aria-current="page"><b>Module 6</b> Supervised Learning: Classification</a></li><li><a href="Module7.html"><b>Module 7</b> Unsupervised Learning: Clustering</a></li><li><a href="Module8.html"><b>Module 8</b> Feature Selection</a></li><li><a href="Module12.html"><b>Module 9</b> Feature Engineering</a></li><li><a href="Module9.html"><b>Module 10</b> Dimensionality Reduction</a></li><li><a href="Module10.html"><b>Module 11</b> Simple Neural Network</a></li><li><a href="PyTorch.html"><b>Module 12</b> PyTorch: Regression to Neural Networks</a></li><li><a href="NLP1.html"><b>Module 13</b> Classic NLP I: Text Preprocessing &amp; Representation</a></li><li><a href="NLP2.html"><b>Module 14</b> Classic NLP II: Classification, Topics &amp; Embeddings</a></li><li><a href="Project01.html"><b>Final Project</b> Random Forest &amp; XGBoost</a></li></ul></nav></details>
+<a class="c604-brand" href="index.html">IAF 604</a><span class="c604-where"><b>Module 6</b><i>: Supervised Learning: Classification</i></span>
+</div>
+<div class="c604-spacer c604-static" aria-hidden="true"></div>
+<!-- c604-nav:end -->
+
 <aside class="c604-nb" aria-label="Notebook for this module"><span class="c604-nbtxt">Module 6 notebook:</span> <a href="https://colab.research.google.com/github/ali2449/604_ML/blob/main/notebooks/Module06_Classification.ipynb" target="_blank" rel="noopener"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open in Colab"></a> <a href="notebooks/Module06_Classification.ipynb" download="Module06_Classification.ipynb">Download .ipynb</a> <a href="https://github.com/ali2449/604_ML/blob/main/notebooks/Module06_Classification.ipynb" target="_blank" rel="noopener">View on GitHub</a> <a href="#python-lab">Python Lab &darr;</a> <a href="#assignment">Assignment &darr;</a></aside>
   <!-- Theme Toggle -->
   <div class="theme-toggle-container">
@@ -9217,6 +9226,24 @@ function downloadClassDataset() {
     window.generateCompareData = generateCompareData;
     window.downloadClassDataset = downloadClassDataset;
   </script>
+<!-- c604-kc:start -->
+<div class="c604-quiz c604-static" id="knowledge-check" role="region" aria-labelledby="c604-kc-title">
+<h2 id="c604-kc-title">Check your knowledge: Module 6</h2>
+<p>10 questions on Supervised Learning: Classification. Work out your answer, then open Show answer to check it.</p>
+<ol class="c604-qlist">
+<li class="c604-q"><p class="c604-qtext">Q1. What is sigmoid(0)?</p><details><summary>Show answer</summary><p><b>Answer: 0.5.</b> σ(z) = 1 / (1 + e^(−z)). At z = 0, e^0 = 1, so σ(0) = 1/2.</p></details></li>
+<li class="c604-q"><p class="c604-qtext">Q2. A confusion matrix has TP = 40, FP = 10, FN = 20, TN = 130. What is the precision?</p><details><summary>Show answer</summary><p><b>Answer: 0.8.</b> Precision = TP / (TP + FP) = 40 / 50 = 0.8.</p></details></li>
+<li class="c604-q"><p class="c604-qtext">Q3. Same matrix (TP = 40, FP = 10, FN = 20, TN = 130). What is the recall? (Two decimals.)</p><details><summary>Show answer</summary><p><b>Answer: 0.667.</b> Recall = TP / (TP + FN) = 40 / 60 ≈ 0.67.</p></details></li>
+<li class="c604-q"><p class="c604-qtext">Q4. Same matrix. What is the F1 score? (Two decimals.)</p><details><summary>Show answer</summary><p><b>Answer: 0.727.</b> F1 = 2PR / (P + R) = 2 × 0.8 × 0.667 / 1.467 ≈ 0.73.</p></details></li>
+<li class="c604-q"><p class="c604-qtext">Q5. Same matrix. What is the accuracy?</p><details><summary>Show answer</summary><p><b>Answer: 0.85.</b> (TP + TN) / total = (40 + 130) / 200 = 0.85.</p></details></li>
+<li class="c604-q"><p class="c604-qtext">Q6. In a dataset that is 99% legitimate transactions, a model labels everything legitimate. What is true?</p><ol class="c604-sopts"><li>A) It is an excellent model with 99% accuracy</li><li>B) Accuracy is 99% but recall on fraud is 0, so accuracy is misleading here</li><li>C) Precision on fraud is 99%</li><li>D) Its ROC AUC must be 0.99</li></ol><details><summary>Show answer</summary><p><b>Answer: B) Accuracy is 99% but recall on fraud is 0, so accuracy is misleading here.</b> With rare classes, look at recall, precision, F1 and PR or ROC curves, and compare with the majority-class baseline.</p></details></li>
+<li class="c604-q"><p class="c604-qtext">Q7. What happens with KNN when k = 1?</p><ol class="c604-sopts"><li>A) Very smooth boundary, high bias</li><li>B) Very jagged boundary that follows noise: high variance</li><li>C) It becomes logistic regression</li><li>D) It ignores the training data</li></ol><details><summary>Show answer</summary><p><b>Answer: B) Very jagged boundary that follows noise: high variance.</b> Each prediction copies the single nearest point. Larger k averages more neighbors and smooths the boundary.</p></details></li>
+<li class="c604-q"><p class="c604-qtext">Q8. Why scale features before KNN or an SVM?</p><ol class="c604-sopts"><li>A) They only accept values between 0 and 1</li><li>B) They use distances, so a feature with a large range would dominate</li><li>C) Scaling adds more features</li><li>D) It changes the labels</li></ol><details><summary>Show answer</summary><p><b>Answer: B) They use distances, so a feature with a large range would dominate.</b> Income in dollars would swamp age in years when computing distances. Standardize so each feature contributes fairly.</p></details></li>
+<li class="c604-q"><p class="c604-qtext">Q9. A logistic regression coefficient is 0.7 for a feature. What does a one-unit increase do?</p><ol class="c604-sopts"><li>A) Adds 0.7 to the probability</li><li>B) Multiplies the odds by about e^0.7 ≈ 2.0</li><li>C) Multiplies the probability by 0.7</li><li>D) Nothing, coefficients have no meaning</li></ol><details><summary>Show answer</summary><p><b>Answer: B) Multiplies the odds by about e^0.7 ≈ 2.0.</b> Coefficients act on the log-odds. Exponentiating gives the odds ratio: e^0.7 ≈ 2.01, so the odds roughly double.</p></details></li>
+<li class="c604-q"><p class="c604-qtext">Q10. You lower the decision threshold from 0.5 to 0.3. What usually happens?</p><ol class="c604-sopts"><li>A) Recall goes up and precision goes down</li><li>B) Recall goes down and precision goes up</li><li>C) Both go up</li><li>D) Nothing changes</li></ol><details><summary>Show answer</summary><p><b>Answer: A) Recall goes up and precision goes down.</b> More cases are labeled positive, so you catch more true positives but also more false positives. Pick the threshold from the costs of each error.</p></details></li>
+</ol>
+</div>
+<!-- c604-kc:end -->
 <!-- c604-lab:start -->
 <section class="c604-lab" id="python-lab" data-lab="labs/m06.json" aria-labelledby="python-lab-title">
   <h2 id="python-lab-title">Python Lab: run this module's code in your browser</h2>

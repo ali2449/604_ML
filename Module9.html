@@ -85,10 +85,19 @@
     canvas { background: var(--panel2); border-radius: 12px; margin: 10px 0; width: 100%; }
     footer { text-align: center; margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--border); color: var(--muted); }
   </style>
-  <script src="js/course-nav.js?v=5" defer></script>
-  <link rel="stylesheet" href="css/course.css?v=5">
+  <script src="js/course-nav.js?v=6" defer></script>
+  <link rel="stylesheet" href="css/course.css?v=6">
 </head>
 <body data-theme="night">
+<!-- c604-nav:start -->
+<div class="c604-top c604-static" aria-label="Course navigation">
+<details class="c604-smenu"><summary class="c604-menubtn"><span class="c604-burger" aria-hidden="true"></span><span>Menu</span></summary>
+<nav aria-label="All course pages"><ul><li><a href="index.html">Course home</a></li><li><a href="Module1.html"><b>Module 1</b> Foundations: AI, ML, Tools, Python &amp; Cloud</a></li><li><a href="Module3.html"><b>Module 2</b> Statistics &amp; Sampling for ML</a><ul><li><a href="Module3_section1.html">1. Statistics as ML Foundation</a></li><li><a href="Module3_section2.html">2. Descriptive Statistics</a></li><li><a href="Module3_section3.html">3. A/B Testing</a></li><li><a href="Module3_section4.html">4. Outlier Detection</a></li><li><a href="Module3_section5.html">5. Sampling Techniques</a></li><li><a href="Module3_section6.html">6. Interactive Python Notebook</a></li><li><a href="Module3_section7.html">7. Sampling &amp; A/B Testing in Python</a></li><li><a href="Module3_section8.html">8. Case Study: E-commerce</a></li></ul></li><li><a href="LR.html"><b>Module 3</b> Linear Algebra &amp; Linear Regression</a></li><li><a href="Module4.html"><b>Module 4</b> Data Cleaning &amp; Preprocessing</a></li><li><a href="Module5.html"><b>Module 5</b> Supervised Learning: Regression</a></li><li><a href="Module6.html"><b>Module 6</b> Supervised Learning: Classification</a></li><li><a href="Module7.html"><b>Module 7</b> Unsupervised Learning: Clustering</a></li><li><a href="Module8.html"><b>Module 8</b> Feature Selection</a></li><li><a href="Module12.html"><b>Module 9</b> Feature Engineering</a></li><li><a href="Module9.html" aria-current="page"><b>Module 10</b> Dimensionality Reduction</a></li><li><a href="Module10.html"><b>Module 11</b> Simple Neural Network</a></li><li><a href="PyTorch.html"><b>Module 12</b> PyTorch: Regression to Neural Networks</a></li><li><a href="NLP1.html"><b>Module 13</b> Classic NLP I: Text Preprocessing &amp; Representation</a></li><li><a href="NLP2.html"><b>Module 14</b> Classic NLP II: Classification, Topics &amp; Embeddings</a></li><li><a href="Project01.html"><b>Final Project</b> Random Forest &amp; XGBoost</a></li></ul></nav></details>
+<a class="c604-brand" href="index.html">IAF 604</a><span class="c604-where"><b>Module 10</b><i>: Dimensionality Reduction</i></span>
+</div>
+<div class="c604-spacer c604-static" aria-hidden="true"></div>
+<!-- c604-nav:end -->
+
 <aside class="c604-nb" aria-label="Notebook for this module"><span class="c604-nbtxt">Module 10 notebook:</span> <a href="https://colab.research.google.com/github/ali2449/604_ML/blob/main/notebooks/Module10_Dimensionality_Reduction.ipynb" target="_blank" rel="noopener"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open in Colab"></a> <a href="notebooks/Module10_Dimensionality_Reduction.ipynb" download="Module10_Dimensionality_Reduction.ipynb">Download .ipynb</a> <a href="https://github.com/ali2449/604_ML/blob/main/notebooks/Module10_Dimensionality_Reduction.ipynb" target="_blank" rel="noopener">View on GitHub</a> <a href="#python-lab">Python Lab &darr;</a> <a href="#assignment">Assignment &darr;</a></aside>
 <div class="theme-toggle-container"><button class="theme-toggle" id="themeToggle"><span class="label">Night Mode</span></button></div>
 <div class="container">
@@ -4220,6 +4229,22 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 
 </script>
+<!-- c604-kc:start -->
+<div class="c604-quiz c604-static" id="knowledge-check" role="region" aria-labelledby="c604-kc-title">
+<h2 id="c604-kc-title">Check your knowledge: Module 10</h2>
+<p>8 questions on Dimensionality Reduction. Work out your answer, then open Show answer to check it. These add to the quiz earlier on this page.</p>
+<ol class="c604-qlist">
+<li class="c604-q"><p class="c604-qtext">Q1. PCA gives eigenvalues 5, 3, 1 and 1. What share of the variance does the first component explain?</p><details><summary>Show answer</summary><p><b>Answer: 0.5.</b> 5 / (5 + 3 + 1 + 1) = 5 / 10 = 0.5.</p></details></li>
+<li class="c604-q"><p class="c604-qtext">Q2. With those eigenvalues (5, 3, 1, 1), how many components do you need to keep at least 80% of the variance?</p><details><summary>Show answer</summary><p><b>Answer: 2.</b> Cumulative shares: 0.5, then 0.8. Two components reach 80%.</p></details></li>
+<li class="c604-q"><p class="c604-qtext">Q3. How are principal components related to each other?</p><ol class="c604-sopts"><li>A) They are orthogonal, so their scores are uncorrelated</li><li>B) They are always equal</li><li>C) Each is a copy of an original feature</li><li>D) They are random directions</li></ol><details><summary>Show answer</summary><p><b>Answer: A) They are orthogonal, so their scores are uncorrelated.</b> Each new component points in the direction of most remaining variance at right angles to the earlier ones.</p></details></li>
+<li class="c604-q"><p class="c604-qtext">Q4. You fit t-SNE on your training data. Can you map new test points with the same model in scikit-learn?</p><ol class="c604-sopts"><li>A) Yes, with tsne.transform(X_test)</li><li>B) No; scikit-learn&#x27;s TSNE has no transform for new data, unlike PCA</li><li>C) Only if perplexity is 30</li><li>D) Only for images</li></ol><details><summary>Show answer</summary><p><b>Answer: B) No; scikit-learn&#x27;s TSNE has no transform for new data, unlike PCA.</b> t-SNE optimizes positions for the points it was given. Use it to visualize; use PCA (or UMAP) when you must transform new data.</p></details></li>
+<li class="c604-q"><p class="c604-qtext">Q5. Your data lies on two concentric circles. Which method can separate them?</p><ol class="c604-sopts"><li>A) Standard PCA</li><li>B) Kernel PCA with an RBF kernel</li><li>C) Dropping a feature</li><li>D) Min-max scaling</li></ol><details><summary>Show answer</summary><p><b>Answer: B) Kernel PCA with an RBF kernel.</b> Standard PCA only finds straight directions. The RBF kernel maps the points into a space where the rings become separable.</p></details></li>
+<li class="c604-q"><p class="c604-qtext">Q6. How should PCA be used with a train/test split?</p><ol class="c604-sopts"><li>A) Fit on all data, then split</li><li>B) Fit on the training set, then transform both sets</li><li>C) Fit separately on each set</li><li>D) Fit on the test set</li></ol><details><summary>Show answer</summary><p><b>Answer: B) Fit on the training set, then transform both sets.</b> Fitting on all data leaks test information into the components. Put PCA in a Pipeline.</p></details></li>
+<li class="c604-q"><p class="c604-qtext">Q7. A linear autoencoder (no nonlinear activations) trained with mean squared error learns what?</p><ol class="c604-sopts"><li>A) Clusters</li><li>B) The same subspace PCA finds</li><li>C) A classification boundary</li><li>D) Random noise</li></ol><details><summary>Show answer</summary><p><b>Answer: B) The same subspace PCA finds.</b> With linear layers and MSE, the best bottleneck spans the top principal components. Nonlinear activations are what let autoencoders go beyond PCA.</p></details></li>
+<li class="c604-q"><p class="c604-qtext">Q8. In 10 dimensions, a cube with side 0.9 sits inside the unit cube. What fraction of the unit cube&#x27;s volume does it cover? (Two decimals.)</p><details><summary>Show answer</summary><p><b>Answer: 0.349.</b> 0.9¹⁰ ≈ 0.35. Most of the volume is near the edges in high dimensions, one face of the curse of dimensionality.</p></details></li>
+</ol>
+</div>
+<!-- c604-kc:end -->
 <!-- c604-lab:start -->
 <section class="c604-lab" id="python-lab" data-lab="labs/m10.json" aria-labelledby="python-lab-title">
   <h2 id="python-lab-title">Python Lab: run this module's code in your browser</h2>

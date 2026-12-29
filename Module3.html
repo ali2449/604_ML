@@ -1225,11 +1225,20 @@
       }
     }
   </style>
-  <script src="js/course-nav.js?v=5" defer></script>
-  <link rel="stylesheet" href="css/course.css?v=5">
+  <script src="js/course-nav.js?v=6" defer></script>
+  <link rel="stylesheet" href="css/course.css?v=6">
 </head>
 
 <body data-theme="night">
+<!-- c604-nav:start -->
+<div class="c604-top c604-static" aria-label="Course navigation">
+<details class="c604-smenu"><summary class="c604-menubtn"><span class="c604-burger" aria-hidden="true"></span><span>Menu</span></summary>
+<nav aria-label="All course pages"><ul><li><a href="index.html">Course home</a></li><li><a href="Module1.html"><b>Module 1</b> Foundations: AI, ML, Tools, Python &amp; Cloud</a></li><li><a href="Module3.html" aria-current="page"><b>Module 2</b> Statistics &amp; Sampling for ML</a><ul><li><a href="Module3_section1.html">1. Statistics as ML Foundation</a></li><li><a href="Module3_section2.html">2. Descriptive Statistics</a></li><li><a href="Module3_section3.html">3. A/B Testing</a></li><li><a href="Module3_section4.html">4. Outlier Detection</a></li><li><a href="Module3_section5.html">5. Sampling Techniques</a></li><li><a href="Module3_section6.html">6. Interactive Python Notebook</a></li><li><a href="Module3_section7.html">7. Sampling &amp; A/B Testing in Python</a></li><li><a href="Module3_section8.html">8. Case Study: E-commerce</a></li></ul></li><li><a href="LR.html"><b>Module 3</b> Linear Algebra &amp; Linear Regression</a></li><li><a href="Module4.html"><b>Module 4</b> Data Cleaning &amp; Preprocessing</a></li><li><a href="Module5.html"><b>Module 5</b> Supervised Learning: Regression</a></li><li><a href="Module6.html"><b>Module 6</b> Supervised Learning: Classification</a></li><li><a href="Module7.html"><b>Module 7</b> Unsupervised Learning: Clustering</a></li><li><a href="Module8.html"><b>Module 8</b> Feature Selection</a></li><li><a href="Module12.html"><b>Module 9</b> Feature Engineering</a></li><li><a href="Module9.html"><b>Module 10</b> Dimensionality Reduction</a></li><li><a href="Module10.html"><b>Module 11</b> Simple Neural Network</a></li><li><a href="PyTorch.html"><b>Module 12</b> PyTorch: Regression to Neural Networks</a></li><li><a href="NLP1.html"><b>Module 13</b> Classic NLP I: Text Preprocessing &amp; Representation</a></li><li><a href="NLP2.html"><b>Module 14</b> Classic NLP II: Classification, Topics &amp; Embeddings</a></li><li><a href="Project01.html"><b>Final Project</b> Random Forest &amp; XGBoost</a></li></ul></nav></details>
+<a class="c604-brand" href="index.html">IAF 604</a><span class="c604-where"><b>Module 2</b><i>: Statistics &amp; Sampling for ML</i></span>
+</div>
+<div class="c604-spacer c604-static" aria-hidden="true"></div>
+<!-- c604-nav:end -->
+
 <aside class="c604-nb" aria-label="Notebook for this module"><span class="c604-nbtxt">Module 2 notebook:</span> <a href="https://colab.research.google.com/github/ali2449/604_ML/blob/main/notebooks/Module02_Statistics_Sampling.ipynb" target="_blank" rel="noopener"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open in Colab"></a> <a href="notebooks/Module02_Statistics_Sampling.ipynb" download="Module02_Statistics_Sampling.ipynb">Download .ipynb</a> <a href="https://github.com/ali2449/604_ML/blob/main/notebooks/Module02_Statistics_Sampling.ipynb" target="_blank" rel="noopener">View on GitHub</a> <a href="#python-lab">Python Lab &darr;</a> <a href="#assignment">Assignment &darr;</a></aside>
   <!-- Progress bar -->
   <div class="progress-container">
@@ -3655,6 +3664,24 @@ print("5. Always report confidence intervals alongside point estimates")</code><
       }, 350);
     });
   </script>
+<!-- c604-kc:start -->
+<div class="c604-quiz c604-static" id="knowledge-check" role="region" aria-labelledby="c604-kc-title">
+<h2 id="c604-kc-title">Check your knowledge: Module 2</h2>
+<p>10 questions on Statistics &amp; Sampling for ML. Work out your answer, then open Show answer to check it.</p>
+<ol class="c604-qlist">
+<li class="c604-q"><p class="c604-qtext">Q1. What is the mean of 2, 4, 4, 4, 5, 5, 7, 9?</p><details><summary>Show answer</summary><p><b>Answer: 5.</b> The values add up to 40, and 40 / 8 = 5.</p></details></li>
+<li class="c604-q"><p class="c604-qtext">Q2. For the same values (2, 4, 4, 4, 5, 5, 7, 9), what is the population standard deviation (divide by n)?</p><details><summary>Show answer</summary><p><b>Answer: 2.</b> Deviations from 5 are −3, −1, −1, −1, 0, 0, 2, 4. Their squares add to 32; 32 / 8 = 4 is the variance, and √4 = 2.</p></details></li>
+<li class="c604-q"><p class="c604-qtext">Q3. What is the median of 3, 8, 1, 9, 4, 7?</p><details><summary>Show answer</summary><p><b>Answer: 5.5.</b> Sorted: 1, 3, 4, 7, 8, 9. With an even count, the median is the average of the two middle values: (4 + 7) / 2 = 5.5.</p></details></li>
+<li class="c604-q"><p class="c604-qtext">Q4. Household income is strongly right-skewed. Which statement is usually true?</p><ol class="c604-sopts"><li>A) Mean = median</li><li>B) Mean &lt; median, so report the mean</li><li>C) Mean &gt; median, so the median better describes a typical household</li><li>D) Skew does not affect the mean</li></ol><details><summary>Show answer</summary><p><b>Answer: C) Mean &gt; median, so the median better describes a typical household.</b> A few very high incomes pull the mean up. The median is robust to that long right tail.</p></details></li>
+<li class="c604-q"><p class="c604-qtext">Q5. With the IQR rule, Q1 = 20 and Q3 = 40. Above what value is a point flagged as an outlier (the upper fence)?</p><details><summary>Show answer</summary><p><b>Answer: 70.</b> IQR = 40 − 20 = 20. Upper fence = Q3 + 1.5 × IQR = 40 + 30 = 70.</p></details></li>
+<li class="c604-q"><p class="c604-qtext">Q6. A value is 130 in a feature with mean 100 and standard deviation 15. What is its z-score?</p><details><summary>Show answer</summary><p><b>Answer: 2.</b> z = (130 − 100) / 15 = 2, so it lies two standard deviations above the mean.</p></details></li>
+<li class="c604-q"><p class="c604-qtext">Q7. An A/B test gives p = 0.03 with α = 0.05. What does the p-value mean?</p><ol class="c604-sopts"><li>A) There is a 97% chance that version B is better</li><li>B) There is a 3% chance that the null hypothesis is true</li><li>C) If there were no real difference, a difference at least this large would appear about 3% of the time</li><li>D) Version B improves the metric by 3%</li></ol><details><summary>Show answer</summary><p><b>Answer: C) If there were no real difference, a difference at least this large would appear about 3% of the time.</b> A p-value is computed assuming the null is true. Since 0.03 &lt; 0.05 we reject the null, but p is not the probability that either hypothesis is true.</p></details></li>
+<li class="c604-q"><p class="c604-qtext">Q8. A team checks its A/B test every day and stops as soon as p &lt; 0.05. What is the problem?</p><ol class="c604-sopts"><li>A) Nothing; stopping early saves money</li><li>B) Repeated peeking inflates the false-positive rate</li><li>C) It lowers the false-positive rate</li><li>D) It makes the sample too large</li></ol><details><summary>Show answer</summary><p><b>Answer: B) Repeated peeking inflates the false-positive rate.</b> Each look is another chance for noise to cross the line. Fix the sample size in advance (from a power calculation) or use a sequential method.</p></details></li>
+<li class="c604-q"><p class="c604-qtext">Q9. Only 2% of transactions are fraud. How should you split them into training and test sets?</p><ol class="c604-sopts"><li>A) Take the first 80% of rows for training</li><li>B) Use stratified sampling so both sets keep about 2% fraud</li><li>C) Use cluster sampling by customer</li><li>D) Remove most fraud cases first</li></ol><details><summary>Show answer</summary><p><b>Answer: B) Use stratified sampling so both sets keep about 2% fraud.</b> Stratifying on the label keeps the class balance the same in both sets, so the test estimate is not distorted by chance.</p></details></li>
+<li class="c604-q"><p class="c604-qtext">Q10. What is bootstrapping?</p><ol class="c604-sopts"><li>A) Sampling the data with replacement many times to estimate the uncertainty of a statistic</li><li>B) Sampling without replacement until the data runs out</li><li>C) Choosing every k-th record</li><li>D) Starting a model from pretrained weights</li></ol><details><summary>Show answer</summary><p><b>Answer: A) Sampling the data with replacement many times to estimate the uncertainty of a statistic.</b> Each bootstrap sample has n rows drawn with replacement. The spread of the statistic across samples estimates its standard error or a confidence interval.</p></details></li>
+</ol>
+</div>
+<!-- c604-kc:end -->
 <!-- c604-lab:start -->
 <section class="c604-lab" id="python-lab" data-lab="labs/m02.json" aria-labelledby="python-lab-title">
   <h2 id="python-lab-title">Python Lab: run this module's code in your browser</h2>
